@@ -1,11 +1,6 @@
 import { z } from 'astro/zod';
 
 import {
-  categories,
-  getTaxonomyByName,
-  tags,
-} from '../config/taxonomy';
-import {
   isContentDateString,
   parseContentDate,
 } from '../utils/content-date';
@@ -27,20 +22,8 @@ export function createBlogSchema(image: ImageSchemaFactory) {
       description: z.string().trim().min(1),
       pubDate: contentDateSchema,
       updatedDate: contentDateSchema.optional(),
-      category: z
-        .string()
-        .refine((value) => getTaxonomyByName(categories, value) !== undefined, {
-          message: 'Category must be declared in src/config/taxonomy.ts.',
-        }),
-      tags: z
-        .array(
-          z
-            .string()
-            .refine((value) => getTaxonomyByName(tags, value) !== undefined, {
-              message: 'Every tag must be declared in src/config/taxonomy.ts.',
-            }),
-        )
-        .default([]),
+      category: z.string().trim().min(1),
+      tags: z.array(z.string().trim().min(1)).default([]),
       cover: image().optional(),
       coverAlt: z.string().trim().min(1).optional(),
       draft: z.boolean().default(false),

@@ -1,111 +1,265 @@
 ---
+import { categories, resolveTaxonomyEntry } from '../../config/taxonomy';
 import type { ArchiveYear } from '../../utils/blog';
 import { formatContentDate, toArticlePath } from '../../utils/posts';
+import { calculateReadingTime } from '../../utils/reading-time';
 
 export interface Props {
   groups: readonly ArchiveYear[];
+  filterable?: boolean;
 }
 
-const { groups } = Astro.props;
+const { groups, filterable = false } = Astro.props;
 ---
 
-<div class="archive-list">
-  {groups.map((group) => (
-    <section class="archive-year" aria-labelledby={`archive-${group.year}`}>
-      <h2 id={`archive-${group.year}`}>{group.year}</h2>
-      <div class="archive-year__months">
-        {group.months.map((month) => (
-          <section class="archive-month" aria-labelledby={`archive-${group.year}-${month.month}`}>
-            <h3 id={`archive-${group.year}-${month.month}`}>{month.label}</h3>
-            <ol>
-              {month.posts.map((post) => (
-                <li>
-                  <time datetime={post.data.pubDate.toISOString()}>{formatContentDate(post.data.pubDate)}</time>
-                  <a href={toArticlePath(post.id)}>{post.data.title}</a>
-                  <span>{post.data.category}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
-    </section>
-  ))}
+<div class="archive-list" data-archive-list>
+  {groups.map((group) => {
+    const posts = group.months.flatMap((month) => month.posts);
+
+    return (
+      <section
+        class="archive-year"
+        aria-labelledby={`archive-${group.year}`}
+        data-archive-year
+      >
+        <div class="archive-year__marker">
+          <h2 id={`archive-${group.year}`}>
+            <span class="visually-hidden">{group.year} 年</span>
+            <span class="archive-year__digits" aria-hidden="true">
+              {group.year.split('').map((digit) => <span>{digit}</span>)}
+            </span>
+          </h2>
+        </div>
+
+        <ol class="archive-year__posts">
+          {posts.map((post) => {
+            const category = resolveTaxonomyEntry(post.data.category, categories);
+            const tagSlugs = post.data.tags.map((tag) => resolveTaxonomyEntry(tag).slug);
+            const readingTime = calculateReadingTime(post.body ?? '').label;
+
+            return (
+              <li
+                data-blog-post={filterable ? '' : undefined}
+                data-post-id={filterable ? post.id : undefined}
+                data-post-category={filterable ? category.slug : undefined}
+                data-post-tags={filterable ? tagSlugs.join(' ') : undefined}
+                data-post-title={filterable ? post.data.title : undefined}
+                data-post-description={filterable ? post.data.description : undefined}
+              >
+                <a class="archive-post" href={toArticlePath(post.id)}>
+                  <time datetime={post.data.pubDate.toISOString()}>
+                    {formatContentDate(post.data.pubDate)}
+                  </time>
+                  <span class="archive-post__copy">
+                    <strong>{post.data.title}</strong>
+                    <span>{post.data.description}</span>
+                  </span>
+                  <span class="archive-post__meta">
+                    <span>{category.displayName}</span>
+                    <span>{readingTime}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    );
+  })}
 </div>
 
 <style>
-  .archive-list,
-  .archive-year__months {
+  .archive-list {
     display: grid;
-    gap: var(--space-8);
+    gap: clamp(3.5rem, 9vw, 7rem);
   }
 
   .archive-year {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(5rem, 0.25fr) minmax(0, 1fr);
-    gap: var(--space-8);
+    grid-template-columns: minmax(13rem, 0.34fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 5vw, 4.5rem);
+    min-width: 0;
   }
 
-  .archive-year > h2 {
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: clamp(1.5rem, 4vw, 2.5rem);
+  .archive-year__marker {
+    position: relative;
+    min-height: 7rem;
   }
 
-  .archive-month {
+  .archive-year h2 {
+    position: sticky;
+    top: calc(var(--site-header-height) + var(--space-6));
+    overflow: visible;
+  }
+
+  .archive-year__digits {
+    display: inline-flex;
+    gap: 0.035em;
+    color: color-mix(in srgb, var(--color-ink) 3%, transparent);
+    font-size: clamp(5.4rem, 10vw, 9rem);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.78;
+    letter-spacing: -0.08em;
+    white-space: nowrap;
+    -webkit-text-stroke: 1.35px color-mix(in srgb, var(--color-ink) 25%, transparent);
+    paint-order: stroke fill;
+  }
+
+  .archive-year__digits > span {
+    display: inline-block;
+    min-width: 0.56em;
+    text-align: center;
+  }
+
+  .archive-year__posts {
     display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr);
-    gap: var(--space-4);
-  }
-
-  .archive-month h3 {
-    color: var(--color-text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-  }
-
-  ol {
-    display: grid;
-    gap: var(--space-3);
+    align-content: start;
+    gap: var(--space-2);
+    min-width: 0;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  li {
+  .archive-post {
+    position: relative;
     display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: var(--space-4);
+    grid-template-columns: minmax(7.5rem, 0.25fr) minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-5);
+    margin-inline: calc(-1 * var(--space-4));
     padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-  }
-
-  time,
-  li span {
-    color: var(--color-text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-  }
-
-  li a {
-    color: var(--color-text);
-    font-weight: 700;
+    overflow: hidden;
+    color: var(--color-ink);
     text-decoration: none;
+    isolation: isolate;
+  }
+
+  .archive-post::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-pink) 14%, transparent),
+      transparent 82%
+    );
+    content: '';
+    opacity: 0;
+    transform: scaleX(0.15);
+    transform-origin: left;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-normal) var(--ease-out);
+  }
+
+  .archive-post time,
+  .archive-post__meta {
+    padding-top: 0.28rem;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .archive-post__copy,
+  .archive-post__meta {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-2);
+  }
+
+  .archive-post__copy strong {
+    font-size: clamp(1.05rem, 2vw, 1.35rem);
+    line-height: 1.35;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .archive-post__copy > span {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: 0.86rem;
+    line-height: 1.7;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .archive-post__meta {
+    min-width: 6.5rem;
+    text-align: right;
+  }
+
+  .archive-post:hover::before,
+  .archive-post:focus-visible::before {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .archive-post:hover .archive-post__copy strong,
+  .archive-post:focus-visible .archive-post__copy strong {
+    color: var(--color-pink);
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 63.99rem) {
+    .archive-year {
+      grid-template-columns: minmax(10rem, 0.28fr) minmax(0, 1fr);
+    }
+
+    .archive-post {
+      grid-template-columns: minmax(6.8rem, 0.25fr) minmax(0, 1fr);
+    }
+
+    .archive-post__meta {
+      grid-column: 2;
+      grid-auto-flow: column;
+      justify-content: start;
+      min-width: 0;
+      padding-top: 0;
+      text-align: left;
+    }
   }
 
   @media (max-width: 47.99rem) {
-    .archive-year,
-    .archive-month {
+    .archive-year {
       grid-template-columns: 1fr;
-      gap: var(--space-4);
+      gap: var(--space-5);
     }
 
-    li {
+    .archive-year__marker {
+      min-height: auto;
+    }
+
+    .archive-year h2 {
+      position: static;
+    }
+
+    .archive-year__digits {
+      font-size: clamp(4.6rem, 25vw, 7rem);
+    }
+  }
+
+  @media (max-width: 31.99rem) {
+    .archive-post {
       grid-template-columns: 1fr;
       gap: var(--space-2);
+      margin-inline: calc(-1 * var(--space-2));
+      padding-inline: var(--space-2);
+    }
+
+    .archive-post__meta {
+      grid-column: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .archive-post::before,
+    .archive-post__copy strong {
+      transition: none;
     }
   }
 </style>

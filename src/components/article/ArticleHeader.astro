@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 
-import { categories, getTaxonomyByName, tags } from '../../config/taxonomy';
+import { categories, resolveTaxonomyEntry } from '../../config/taxonomy';
 import type { PostRecord } from '../../types/content';
 import type { ReadingTimeResult } from '../../utils/reading-time';
 import { sitePaths } from '../../utils/paths';
@@ -13,11 +13,8 @@ export interface Props {
 }
 
 const { post, readingTime } = Astro.props;
-const category = getTaxonomyByName(categories, post.data.category);
-const postTags = post.data.tags.flatMap((name) => {
-  const tag = getTaxonomyByName(tags, name);
-  return tag ? [tag] : [];
-});
+const category = resolveTaxonomyEntry(post.data.category, categories);
+const postTags = post.data.tags.map((name) => resolveTaxonomyEntry(name));
 ---
 
 <header class="article-header">
@@ -43,9 +40,7 @@ const postTags = post.data.tags.flatMap((name) => {
       </time>
     )}
     <span>{readingTime.label}</span>
-    {category && (
-      <a href={sitePaths.page(`/categories/${category.slug}/`)}>{category.displayName}</a>
-    )}
+    <a href={sitePaths.page(`/categories/${category.slug}/`)}>{category.displayName}</a>
   </div>
 
   {postTags.length > 0 && (

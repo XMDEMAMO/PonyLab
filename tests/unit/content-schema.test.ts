@@ -39,13 +39,13 @@ describe('blog content schema', () => {
     ).toBe(true);
   });
 
-  it('rejects unknown categories, tags, and ambiguous dates', () => {
+  it('accepts new taxonomy values without configuration and rejects ambiguous dates', () => {
     expect(
       schema.safeParse({ ...validFrontmatter, category: '未配置分类' }).success,
-    ).toBe(false);
+    ).toBe(true);
     expect(
       schema.safeParse({ ...validFrontmatter, tags: ['未配置标签'] }).success,
-    ).toBe(false);
+    ).toBe(true);
     expect(
       schema.safeParse({ ...validFrontmatter, pubDate: '2026-07-22T10:00:00' })
         .success,

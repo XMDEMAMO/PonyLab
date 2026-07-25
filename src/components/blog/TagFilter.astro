@@ -17,46 +17,54 @@ const {
   selectedCategory,
   enhanced = false,
 } = Astro.props;
+const keepTagsOpen = tags.length <= 8 || Boolean(selectedTag);
 ---
 
 <div class="taxonomy-filters" aria-label="文章筛选">
-  <section aria-labelledby="category-filter-title">
-    <h2 id="category-filter-title">分类</h2>
-    <ul role="list">
-      {categories.map((category) => (
-        <li>
-          <a
-            href={sitePaths.page(`/categories/${category.slug}/`)}
-            data-filter-kind={enhanced ? 'category' : undefined}
-            data-filter-value={enhanced ? category.slug : undefined}
-            data-active={selectedCategory === category.slug ? true : undefined}
-            aria-current={selectedCategory === category.slug ? 'page' : undefined}
-          >
-            <span>{category.displayName}</span><small>{category.count}</small>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+  {categories.length > 0 && (
+    <section aria-labelledby="category-filter-title">
+      <h2 id="category-filter-title">分类</h2>
+      <ul role="list">
+        {categories.map((category) => (
+          <li>
+            <a
+              href={sitePaths.page(`/categories/${category.slug}/`)}
+              data-filter-kind={enhanced ? 'category' : undefined}
+              data-filter-value={enhanced ? category.slug : undefined}
+              data-active={selectedCategory === category.slug ? true : undefined}
+              aria-current={selectedCategory === category.slug ? 'page' : undefined}
+            >
+              <span>{category.displayName}</span><small>{category.count}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
-  <section aria-labelledby="tag-filter-title">
-    <h2 id="tag-filter-title">标签</h2>
-    <ul role="list">
-      {tags.map((tag) => (
-        <li>
-          <a
-            href={sitePaths.page(`/tags/${tag.slug}/`)}
-            data-filter-kind={enhanced ? 'tag' : undefined}
-            data-filter-value={enhanced ? tag.slug : undefined}
-            data-active={selectedTag === tag.slug ? true : undefined}
-            aria-current={selectedTag === tag.slug ? 'page' : undefined}
-          >
-            <span>#{tag.displayName}</span><small>{tag.count}</small>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+  {tags.length > 0 && (
+    <details class="taxonomy-filters__tags" open={keepTagsOpen}>
+      <summary>
+        <span>Tag</span>
+        <small>{tags.length} 种</small>
+      </summary>
+      <ul role="list">
+        {tags.map((tag) => (
+          <li>
+            <a
+              href={sitePaths.page(`/tags/${tag.slug}/`)}
+              data-filter-kind={enhanced ? 'tag' : undefined}
+              data-filter-value={enhanced ? tag.slug : undefined}
+              data-active={selectedTag === tag.slug ? true : undefined}
+              aria-current={selectedTag === tag.slug ? 'page' : undefined}
+            >
+              <span>#{tag.displayName}</span><small>{tag.count}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
 </div>
 
 <style>
@@ -66,16 +74,33 @@ const {
     gap: var(--space-6);
   }
 
-  section {
+  section,
+  details {
     min-width: 0;
   }
 
-  h2 {
-    color: var(--color-text-muted);
+  h2,
+  summary {
+    color: var(--color-muted);
     font-family: var(--font-mono);
     font-size: 0.75rem;
+    font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+  }
+
+  summary {
+    display: flex;
+    min-height: 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    cursor: pointer;
+  }
+
+  summary small {
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   ul {
@@ -91,18 +116,27 @@ const {
     align-items: center;
     gap: var(--space-2);
     padding: 0.45rem 0.8rem;
-    color: var(--color-text-muted);
+    color: var(--color-muted);
     text-decoration: none;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-line);
     border-radius: var(--radius-pill);
-    background: var(--color-surface);
+    background: transparent;
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      background var(--duration-fast) var(--ease-standard);
   }
 
   a[data-active],
   a[aria-current='page'] {
-    color: var(--color-bg-elevated);
-    border-color: var(--color-focus);
-    background: var(--color-focus);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+  }
+
+  a:hover {
+    color: var(--color-ink);
+    border-color: color-mix(in srgb, var(--color-pink) 55%, var(--color-line));
   }
 
   small {
@@ -111,20 +145,6 @@ const {
     font-family: var(--font-mono);
     text-align: center;
     opacity: 0.74;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    a {
-      transition:
-        color var(--duration-fast) var(--ease-standard),
-        border-color var(--duration-fast) var(--ease-standard),
-        background var(--duration-fast) var(--ease-standard);
-    }
-
-    a:hover {
-      color: var(--color-text);
-      border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
-    }
   }
 
   @media (max-width: 47.99rem) {

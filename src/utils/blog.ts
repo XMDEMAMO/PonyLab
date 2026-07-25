@@ -1,15 +1,15 @@
 import {
   categories,
-  getTaxonomyByName,
-  getTaxonomyBySlug,
-  tags,
-  type TaxonomyEntry,
+  isTaxonomySlug,
+  resolveTaxonomyEntry,
+  toTaxonomySlug,
 } from '../config/taxonomy';
 import { siteConfig } from '../config/site';
 import type { PostRecord } from '../types/content';
-import { filterPublishedPosts, sortPosts } from './posts';
+import { filterPublishedPosts, sortPosts, toArticleSlug } from './posts';
+import { calculateReadingTime } from './reading-time';
 
-export const BLOG_PAGE_SIZE = 8;
+export const BLOG_PAGE_SIZE = 12;
 
 export interface BlogSearchState {
   q?: string;
@@ -47,6 +47,19 @@ function normalizePage(page: number): number {
   return Number.isSafeInteger(page) && page > 0 ? page : 1;
 }
 
+export interface SearchPost {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  tags: string[];
+  tagSlugs: string[];
+  pubDate: string;
+  readingTime: string;
+  category: string;
+  categorySlug: string;
+}
+
 function normalizeQuery(query: string | null | undefined): string | undefined {
   const normalized = query?.trim().replace(/\s+/g, ' ').slice(0, 120);
 
@@ -54,19 +67,27 @@ function normalizeQuery(query: string | null | undefined): string | undefined {
 }
 
 function getPostTagSlugs(post: PostRecord): string[] {
-  return post.data.tags.flatMap((name) => {
-    const entry = getTaxonomyByName(tags, name);
-
-    return entry ? [entry.slug] : [];
-  });
+  return [...new Set(post.data.tags.map(toTaxonomySlug))];
 }
 
-function getPostCategorySlug(post: PostRecord): string | undefined {
-  return getTaxonomyByName(categories, post.data.category)?.slug;
+function getPostCategorySlug(post: PostRecord): string {
+  return resolveTaxonomyEntry(post.data.category, categories).slug;
 }
 
 function matchesSearchState(post: PostRecord, state: BlogSearchState): boolean {
+  const terms = normalizeQuery(state.q)
+    ?.toLocaleLowerCase(siteConfig.language)
+    .split(' ')
+    .filter(Boolean) ?? [];
+  const searchableText = [
+    post.data.title,
+    post.data.description,
+    post.data.category,
+    ...post.data.tags,
+  ].join(' ').normalize('NFKC').toLocaleLowerCase(siteConfig.language);
+
   return (
+    terms.every((term) => searchableText.includes(term)) &&
     (!state.tag || getPostTagSlugs(post).includes(state.tag)) &&
     (!state.category || getPostCategorySlug(post) === state.category)
   );
@@ -98,32 +119,70 @@ export function getBlogResults<TPost extends PostRecord>(
   };
 }
 
-function getTaxonomyCounts<TPost extends PostRecord>(
+function getDerivedTaxonomyCounts<TPost extends PostRecord>(
   posts: readonly TPost[],
-  entries: readonly TaxonomyEntry[],
   selectNames: (post: TPost) => readonly string[],
+  resolveSlug: (displayName: string) => string = toTaxonomySlug,
 ): TaxonomyCount[] {
-  const publishedPosts = filterPublishedPosts(posts);
+  const counts = new Map<string, TaxonomyCount>();
 
-  return entries.map(({ displayName, slug }) => ({
-    displayName,
-    slug,
-    count: publishedPosts.filter((post) =>
-      selectNames(post).includes(displayName),
-    ).length,
-  }));
+  for (const post of filterPublishedPosts(posts)) {
+    const postNames = new Map<string, string>();
+
+    for (const rawName of selectNames(post)) {
+      const displayName = rawName.normalize('NFKC').trim().replace(/\s+/gu, ' ');
+      const key = displayName.toLocaleLowerCase(siteConfig.language);
+
+      if (!postNames.has(key)) postNames.set(key, displayName);
+    }
+
+    for (const [key, displayName] of postNames) {
+      const current = counts.get(key);
+      counts.set(key, {
+        displayName: current?.displayName ?? displayName,
+        slug: resolveSlug(displayName),
+        count: (current?.count ?? 0) + 1,
+      });
+    }
+  }
+
+  return [...counts.values()].sort((left, right) =>
+    right.count - left.count ||
+    left.displayName.localeCompare(right.displayName, siteConfig.language),
+  );
 }
 
 export function getTagCounts<TPost extends PostRecord>(
   posts: readonly TPost[],
 ): TaxonomyCount[] {
-  return getTaxonomyCounts(posts, tags, (post) => post.data.tags);
+  return getDerivedTaxonomyCounts(posts, (post) => post.data.tags);
 }
 
 export function getCategoryCounts<TPost extends PostRecord>(
   posts: readonly TPost[],
 ): TaxonomyCount[] {
-  return getTaxonomyCounts(posts, categories, (post) => [post.data.category]);
+  return getDerivedTaxonomyCounts(
+    posts,
+    (post) => [post.data.category],
+    (displayName) => resolveTaxonomyEntry(displayName, categories).slug,
+  );
+}
+
+export function createBlogSearchIndex<TPost extends PostRecord>(
+  posts: readonly TPost[],
+): SearchPost[] {
+  return sortPosts(filterPublishedPosts(posts)).map((post) => ({
+    id: post.id,
+    slug: toArticleSlug(post.id),
+    title: post.data.title,
+    description: post.data.description,
+    tags: [...post.data.tags],
+    tagSlugs: getPostTagSlugs(post),
+    pubDate: post.data.pubDate.toISOString(),
+    readingTime: calculateReadingTime(post.body ?? '').label,
+    category: post.data.category,
+    categorySlug: getPostCategorySlug(post),
+  }));
 }
 
 export function parseBlogSearchParams(
@@ -137,10 +196,8 @@ export function parseBlogSearchParams(
 
   return {
     ...(q ? { q } : {}),
-    ...(tag && getTaxonomyBySlug(tags, tag) ? { tag } : {}),
-    ...(category && getTaxonomyBySlug(categories, category)
-      ? { category }
-      : {}),
+    ...(tag && isTaxonomySlug(tag) ? { tag } : {}),
+    ...(category && isTaxonomySlug(category) ? { category } : {}),
     page: normalizePage(page),
   };
 }
@@ -156,11 +213,11 @@ export function serializeBlogSearchParams(
     params.set('q', q);
   }
 
-  if (state.tag && getTaxonomyBySlug(tags, state.tag)) {
+  if (state.tag && isTaxonomySlug(state.tag)) {
     params.set('tag', state.tag);
   }
 
-  if (state.category && getTaxonomyBySlug(categories, state.category)) {
+  if (state.category && isTaxonomySlug(state.category)) {
     params.set('category', state.category);
   }
 

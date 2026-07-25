@@ -52,15 +52,42 @@ export const categories = defineTaxonomy([
   },
 ] as const);
 
-export const tags = defineTaxonomy([
-  { displayName: 'Astro', slug: 'astro' },
-  { displayName: 'TypeScript', slug: 'typescript' },
-  { displayName: '前端开发', slug: 'frontend-development' },
-  { displayName: '性能优化', slug: 'performance' },
-] as const);
-
 export type CategoryName = (typeof categories)[number]['displayName'];
-export type TagName = (typeof tags)[number]['displayName'];
+
+const TAXONOMY_CONTENT_PATTERN = /[^\p{Letter}\p{Number}]+/gu;
+
+export function toTaxonomySlug(displayName: string): string {
+  const slug = displayName
+    .normalize('NFKC')
+    .trim()
+    .toLocaleLowerCase('en-US')
+    .replace(TAXONOMY_CONTENT_PATTERN, '-')
+    .replace(/^-+|-+$/gu, '');
+
+  if (!slug) {
+    throw new TypeError('Taxonomy names must contain at least one letter or number.');
+  }
+
+  return slug;
+}
+
+export function isTaxonomySlug(value: string): boolean {
+  try {
+    return toTaxonomySlug(value) === value;
+  } catch {
+    return false;
+  }
+}
+
+export function resolveTaxonomyEntry(
+  displayName: string,
+  entries: readonly TaxonomyEntry[] = [],
+): TaxonomyEntry {
+  return getTaxonomyByName(entries, displayName) ?? {
+    displayName: displayName.normalize('NFKC').trim().replace(/\s+/gu, ' '),
+    slug: toTaxonomySlug(displayName),
+  };
+}
 
 export function getTaxonomyByName<TEntry extends TaxonomyEntry>(
   entries: readonly TEntry[],
@@ -78,8 +105,4 @@ export function getTaxonomyBySlug<TEntry extends TaxonomyEntry>(
 
 export function isCategoryName(value: string): value is CategoryName {
   return getTaxonomyByName(categories, value) !== undefined;
-}
-
-export function isTagName(value: string): value is TagName {
-  return getTaxonomyByName(tags, value) !== undefined;
 }

@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 
 import defaultCover from '../../assets/placeholders/default-cover.jpg';
-import { categories, getTaxonomyByName, tags } from '../../config/taxonomy';
+import { categories, resolveTaxonomyEntry } from '../../config/taxonomy';
 import type { PostRecord } from '../../types/content';
 import { sitePaths } from '../../utils/paths';
 import { formatContentDate, toArticlePath } from '../../utils/posts';
@@ -16,12 +16,8 @@ const { post, variant = 'grid' } = Astro.props;
 const cover = post.data.cover ?? defaultCover;
 const coverAlt = post.data.cover ? (post.data.coverAlt ?? '') : '';
 const articleHref = toArticlePath(post.id);
-const category = getTaxonomyByName(categories, post.data.category);
-const postTags = post.data.tags.flatMap((name) => {
-  const tag = getTaxonomyByName(tags, name);
-
-  return tag ? [tag] : [];
-});
+const category = resolveTaxonomyEntry(post.data.category, categories);
+const postTags = post.data.tags.map((name) => resolveTaxonomyEntry(name));
 ---
 
 <article
@@ -50,11 +46,7 @@ const postTags = post.data.tags.flatMap((name) => {
 
   <div class="post-card__body">
     <div class="post-card__meta">
-      {category ? (
-        <a href={sitePaths.page(`/categories/${category.slug}/`)}>{category.displayName}</a>
-      ) : (
-        <span>{post.data.category}</span>
-      )}
+      <a href={sitePaths.page(`/categories/${category.slug}/`)}>{category.displayName}</a>
       <time datetime={post.data.pubDate.toISOString()}>{formatContentDate(post.data.pubDate)}</time>
     </div>
     <h3><a href={articleHref}>{post.data.title}</a></h3>
