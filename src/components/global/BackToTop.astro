@@ -20,7 +20,8 @@
       button.hidden =
         range < 640 ||
         window.scrollY < Math.min(640, window.innerHeight * 0.75) ||
-        document.documentElement.classList.contains('is-dialog-open');
+        document.documentElement.classList.contains('is-dialog-open') ||
+        document.documentElement.classList.contains('is-music-player-open');
     };
 
     const schedule = (): void => {
@@ -36,6 +37,7 @@
     window.addEventListener('scroll', schedule, { passive: true, signal: controller.signal });
     window.addEventListener('resize', schedule, { passive: true, signal: controller.signal });
     window.addEventListener('ponylab:modal-open', schedule, { signal: controller.signal });
+    window.addEventListener('ponylab:floating-layout-change', schedule, { signal: controller.signal });
     update();
 
     return () => {
@@ -49,8 +51,8 @@
   .back-to-top {
     position: fixed;
     z-index: 40;
-    right: max(var(--space-5), env(safe-area-inset-right));
-    bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+    right: max(var(--floating-edge-gap), env(safe-area-inset-right));
+    bottom: var(--floating-safe-bottom);
     display: grid;
     width: 2.85rem;
     height: 2.85rem;
@@ -68,8 +70,12 @@
 
   @media (max-width: 47.99rem) {
     .back-to-top {
-      right: max(var(--space-3), env(safe-area-inset-right));
-      bottom: calc(5.5rem + env(safe-area-inset-bottom));
+      right: max(var(--floating-edge-gap), env(safe-area-inset-right));
+      bottom: calc(
+        var(--floating-safe-bottom) +
+        var(--music-player-collapsed-height) +
+        var(--floating-control-gap)
+      );
     }
   }
 

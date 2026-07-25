@@ -97,6 +97,33 @@ async function readForeground(page: Page) {
   });
 }
 
+async function readProfileExitSnapshot(page: Page) {
+  return page.locator('[data-home-scroll-scene]').evaluate((root) => {
+    const layer = root.querySelector<HTMLElement>('[data-home-profile-layer]');
+    const avatar = root.querySelector<HTMLElement>('[data-profile-avatar]');
+    const card = root.querySelector<HTMLElement>('[data-profile-terminal]');
+    if (!layer || !avatar || !card) throw new Error('Missing profile exit elements');
+
+    const avatarStyle = getComputedStyle(avatar);
+    const cardStyle = getComputedStyle(card);
+
+    return {
+      progress: Number(getComputedStyle(root).getPropertyValue('--home-scroll-progress')),
+      profileExit: Number(getComputedStyle(root).getPropertyValue('--home-profile-exit')),
+      avatar: {
+        opacity: Number(avatarStyle.opacity),
+        transform: avatarStyle.transform,
+      },
+      card: {
+        opacity: Number(cardStyle.opacity),
+        transform: cardStyle.transform,
+      },
+      inert: layer.hasAttribute('inert'),
+      ariaHidden: layer.getAttribute('aria-hidden'),
+    };
+  });
+}
+
 test('wheel intent rebounds below the threshold and docks as one linked sequence', async ({
   page,
 }) => {
@@ -158,9 +185,10 @@ for (const theme of ['light', 'dark'] as const) {
     const stageOneRequestCount = sceneRequests.length;
 
     await scrollSceneTo(page, 0.48);
+    await expect(page.locator('[data-home-title-layer]')).toHaveCSS('opacity', '0');
+    await expect(page.locator('[data-home-profile-layer]')).toHaveCSS('opacity', '1');
     const stageTwoImage = await readImageSnapshot(page);
     const stageTwoForeground = await readForeground(page);
-    await page.waitForTimeout(100);
 
     expect(stageOneForeground.stage).toBe('1');
     expect(stageOneForeground.title.opacity).toBeGreaterThan(0.95);
@@ -202,6 +230,58 @@ test('stage three exits the complete hero visual and reveals content', async ({ 
   await expect(page.getByRole('heading', { level: 2, name: '最新文章' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: '最新文章' })).toBeInViewport();
 });
+
+for (const viewport of [
+  { name: 'desktop', width: 1440, height: 900 },
+  { name: 'mobile', width: 390, height: 844 },
+] as const) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`${viewport.name} ${theme} profile exit is continuous, reversible, and accessibility-safe`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await setTheme(page, theme);
+      await page.goto('./');
+
+      const samplePoints = [0.62, 0.7, 0.76, 0.82, 0.88];
+      const forward = [];
+      for (const progress of samplePoints) {
+        await scrollSceneTo(page, progress);
+        forward.push(await readProfileExitSnapshot(page));
+      }
+
+      for (let index = 1; index < forward.length; index += 1) {
+        const previous = forward[index - 1]!;
+        const current = forward[index]!;
+        expect(current.profileExit).toBeGreaterThanOrEqual(previous.profileExit);
+        expect(current.avatar.opacity).toBeLessThanOrEqual(previous.avatar.opacity + 0.01);
+        expect(current.card.opacity).toBeLessThanOrEqual(previous.card.opacity + 0.01);
+        expect(previous.avatar.opacity - current.avatar.opacity).toBeLessThan(0.7);
+        expect(previous.card.opacity - current.card.opacity).toBeLessThan(0.7);
+      }
+
+      for (const snapshot of forward) {
+        const exitFinished = snapshot.profileExit >= 0.95;
+        expect(snapshot.inert).toBe(exitFinished);
+        expect(snapshot.ariaHidden).toBe(String(exitFinished));
+      }
+      expect(new Set(forward.map((snapshot) => snapshot.avatar.transform)).size).toBeGreaterThan(2);
+      expect(new Set(forward.map((snapshot) => snapshot.card.transform)).size).toBeGreaterThan(2);
+
+      const reversed = [];
+      for (const progress of [...samplePoints].reverse()) {
+        await scrollSceneTo(page, progress);
+        reversed.unshift(await readProfileExitSnapshot(page));
+      }
+      for (let index = 0; index < forward.length; index += 1) {
+        expect(reversed[index]!.avatar.opacity).toBeCloseTo(forward[index]!.avatar.opacity, 2);
+        expect(reversed[index]!.card.opacity).toBeCloseTo(forward[index]!.card.opacity, 2);
+        expect(reversed[index]!.avatar.transform).toBe(forward[index]!.avatar.transform);
+        expect(reversed[index]!.card.transform).toBe(forward[index]!.card.transform);
+      }
+    });
+  }
+}
 
 test('theme switching in stage two changes only the source and keeps the stage', async ({
   page,

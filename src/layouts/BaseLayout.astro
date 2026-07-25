@@ -14,6 +14,7 @@ import { siteConfig } from '../config/site';
 import { homeConfig } from '../config/home';
 import { themeConfig } from '../config/theme';
 import { sitePaths } from '../utils/paths';
+import { createThemeBootstrapScript } from '../utils/theme-bootstrap';
 
 export interface Props {
   title: string;
@@ -47,26 +48,7 @@ const defaultOgImage = await getImage({
 });
 const ogImageHref = new URL(defaultOgImage.src, Astro.site).toString();
 const hasOverlay = Astro.slots.has('overlay');
-const themeInitConfig = JSON.stringify({
-  modes: themeConfig.modes,
-  defaultMode: themeConfig.defaultMode,
-  storageKey: themeConfig.storageKey,
-  colors: themeConfig.themeColor,
-}).replaceAll('<', '\\u003c');
-const themeInitScript = `(() => {
-  const config = ${themeInitConfig};
-  const root = document.documentElement;
-  root.dataset.js = 'true';
-  let storedMode = null;
-  try { storedMode = window.localStorage.getItem(config.storageKey); } catch {}
-  const mode = config.modes.includes(storedMode) ? storedMode : config.defaultMode;
-  const resolved = mode === 'system'
-    ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-    : mode;
-  root.dataset.themeMode = mode;
-  root.dataset.theme = resolved;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', config.colors[resolved]);
-})();`;
+const themeInitScript = createThemeBootstrapScript(themeConfig);
 ---
 
 <!doctype html>

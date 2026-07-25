@@ -2,6 +2,18 @@ import { expect, test } from '@playwright/test';
 
 const articlePath = './blog/astro/ponylab-content-foundation/';
 
+function boxesOverlap(
+  left: { x: number; y: number; width: number; height: number },
+  right: { x: number; y: number; width: number; height: number },
+): boolean {
+  return !(
+    left.x + left.width <= right.x ||
+    right.x + right.width <= left.x ||
+    left.y + left.height <= right.y ||
+    right.y + right.height <= left.y
+  );
+}
+
 test('uses one auxiliary right-side progress control without replacing native scrolling', async ({ page }) => {
   await page.goto(articlePath);
   const control = page.locator('[data-scroll-progress-control]');
@@ -34,3 +46,67 @@ test('returns to the top and honors reduced motion', async ({ page }) => {
   await button.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+for (const width of [320, 390, 768, 1440]) {
+  test(`${width}px keeps the music entry and floating controls inside the viewport without overlap`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: width >= 1024 ? 900 : 844 });
+    await page.goto(articlePath);
+
+    const player = page.locator('[data-music-player]');
+    const toggle = page.locator('[data-music-toggle]');
+    await expect(toggle).toBeVisible();
+    const toggleBox = await toggle.boundingBox();
+    expect(toggleBox).not.toBeNull();
+    expect(toggleBox!.width).toBeGreaterThanOrEqual(44);
+    expect(toggleBox!.height).toBeGreaterThanOrEqual(44);
+    expect(toggleBox!.x).toBeGreaterThanOrEqual(0);
+    expect(toggleBox!.x + toggleBox!.width).toBeLessThanOrEqual(width);
+
+    await toggle.click();
+    await expect(player).toHaveAttribute('data-expanded', 'true');
+    const panelBox = await page.locator('#global-music-panel').boundingBox();
+    expect(panelBox).not.toBeNull();
+    expect(panelBox!.x).toBeGreaterThanOrEqual(0);
+    expect(panelBox!.x + panelBox!.width).toBeLessThanOrEqual(width);
+    for (const button of await page.locator('#global-music-panel button').all()) {
+      const box = await button.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+      expect(box!.y).toBeGreaterThanOrEqual(0);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    }
+    await page.getByRole('button', { name: '收起音乐播放器' }).click();
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const backToTop = page.getByRole('button', { name: '返回页面顶部' });
+    await expect(backToTop).toBeVisible();
+    const [playerBox, backBox, footerTextBox] = await Promise.all([
+      player.boundingBox(),
+      backToTop.boundingBox(),
+      page.locator('.site-footer p').first().boundingBox(),
+    ]);
+    expect(playerBox).not.toBeNull();
+    expect(backBox).not.toBeNull();
+    expect(footerTextBox).not.toBeNull();
+    expect(boxesOverlap(playerBox!, backBox!)).toBe(false);
+    expect(boxesOverlap(playerBox!, footerTextBox!)).toBe(false);
+
+    const progress = page.locator('[data-scroll-progress-control]');
+    if (width >= 1024) {
+      await expect(progress).toBeVisible();
+      const progressBox = await progress.boundingBox();
+      expect(progressBox).not.toBeNull();
+      expect(boxesOverlap(playerBox!, progressBox!)).toBe(false);
+      expect(boxesOverlap(backBox!, progressBox!)).toBe(false);
+    } else {
+      await expect(progress).toBeHidden();
+    }
+
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  });
+}

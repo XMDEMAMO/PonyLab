@@ -152,8 +152,13 @@ const postStats = getHomePostStats(allPosts);
   }
 
   :global([data-home-motion-state='content']) .home-hero__profile {
-    opacity: calc(1 - var(--home-hero-exit));
-    transform: translate3d(0, calc(var(--home-hero-exit) * -1rem), 0);
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  :global([data-home-motion-state='content']) .home-hero__profile[inert] {
+    pointer-events: none;
   }
 
   .home-content {
