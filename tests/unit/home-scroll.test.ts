@@ -56,6 +56,51 @@ describe('home scroll progress', () => {
       oneTwentyHertzSamples.filter((_, index) => index % 2 === 0).map(getHomeScrollState),
     );
   });
+
+  it('clamps profile exit and content entry to normalized progress ranges', () => {
+    expect(getHomeScrollState(-1)).toMatchObject({
+      profileExit: 0,
+      contentEnter: 0,
+    });
+    expect(getHomeScrollState(2)).toMatchObject({
+      profileExit: 1,
+      contentEnter: 1,
+    });
+  });
+
+  it('keeps profile exit monotonic, reversible, and continuous at stage boundaries', () => {
+    const samples = [0.62, 0.68, 0.7, 0.76, 0.82, 0.86, 0.88];
+    const forward = samples.map((progress) => getHomeScrollState(progress));
+    const backward = [...samples]
+      .reverse()
+      .map((progress) => getHomeScrollState(progress))
+      .reverse();
+
+    expect(backward).toEqual(forward);
+    for (let index = 1; index < forward.length; index += 1) {
+      expect(forward[index]!.profileExit).toBeGreaterThanOrEqual(
+        forward[index - 1]!.profileExit,
+      );
+      expect(forward[index]!.contentEnter).toBeGreaterThanOrEqual(
+        forward[index - 1]!.contentEnter,
+      );
+    }
+
+    for (const boundary of [0.68, 0.78, 0.86]) {
+      const before = getHomeScrollState(boundary - 0.0001);
+      const after = getHomeScrollState(boundary + 0.0001);
+      expect(Math.abs(after.profileExit - before.profileExit)).toBeLessThan(0.01);
+      expect(Math.abs(after.contentEnter - before.contentEnter)).toBeLessThan(0.01);
+    }
+  });
+
+  it('does not create a blank profile interval between enter and exit', () => {
+    for (let progress = 0.5; progress <= 0.85; progress += 0.01) {
+      const state = getHomeScrollState(progress);
+      const profileVisibility = state.profileEnter * (1 - state.profileExit);
+      expect(profileVisibility).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe('home scroll device fallback', () => {

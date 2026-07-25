@@ -70,6 +70,7 @@
 
     const setMotionState = (
       motion: 'natural' | 'intro' | 'pulling' | 'rebounding' | 'docking' | 'profile' | 'retreating' | 'content',
+      profileExit = 1,
     ) => {
       root.dataset.homeMotionState = motion;
 
@@ -87,7 +88,7 @@
 
       if (motion === 'content') {
         root.dataset.homeScrollStage = '3';
-        setProfileAvailability(false);
+        setProfileAvailability(profileExit < 0.95);
         return;
       }
 
@@ -163,6 +164,8 @@
       const state = getHomeScrollState(progress);
 
       root.style.setProperty('--home-scroll-progress', state.progress.toFixed(4));
+      root.style.setProperty('--home-profile-exit', state.profileExit.toFixed(4));
+      root.style.setProperty('--home-content-enter', state.contentEnter.toFixed(4));
       root.style.setProperty('--home-hero-exit', state.heroExit.toFixed(4));
 
       const motion = root.dataset.homeMotionState;
@@ -171,7 +174,7 @@
       }
 
       if (state.stage === 3) {
-        setMotionState('content');
+        setMotionState('content', state.profileExit);
       } else if (state.stage === 2) {
         setMotionState('profile');
       } else {
@@ -299,6 +302,8 @@
 <style>
   .home-scroll-scene {
     --home-scroll-progress: 0;
+    --home-profile-exit: 0;
+    --home-content-enter: 0;
     --home-hero-exit: 0;
     position: relative;
   }

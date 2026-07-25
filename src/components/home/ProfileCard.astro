@@ -358,6 +358,49 @@ const {
     transform: none;
   }
 
+  :global([data-home-motion-state='content']) .profile-card {
+    --profile-card-exit: clamp(
+      0,
+      calc((var(--home-profile-exit) - 0.06) / 0.94),
+      1
+    );
+    pointer-events: auto;
+  }
+
+  :global([data-home-motion-state='content']) .profile-card__avatar-shell {
+    opacity: calc(1 - var(--home-profile-exit));
+    transform:
+      translate3d(
+        calc(var(--home-profile-exit) * 0.8rem),
+        calc(var(--home-profile-exit) * 0.55rem),
+        0
+      )
+      scale(calc(1 - (var(--home-profile-exit) * 0.12)));
+  }
+
+  :global([data-home-motion-state='content']) .profile-card__connector {
+    opacity: calc(1 - var(--profile-card-exit));
+    transform: scaleX(calc(1 - var(--profile-card-exit)));
+    transform-origin: left center;
+  }
+
+  :global([data-home-motion-state='content']) .profile-card__terminal {
+    clip-path: none;
+    opacity: calc(1 - var(--profile-card-exit));
+    transform:
+      translate3d(
+        calc(var(--profile-card-exit) * -1.15rem),
+        calc(var(--profile-card-exit) * 0.35rem),
+        0
+      )
+      scale(calc(1 - (var(--profile-card-exit) * 0.08)));
+  }
+
+  :global([data-home-motion-state='content']) .profile-card__typed-line,
+  :global([data-home-motion-state='content']) .profile-card__late-line {
+    opacity: calc(1 - var(--profile-card-exit));
+  }
+
   :global([data-home-motion-state='retreating']) .profile-card__terminal {
     animation: profile-terminal-close 320ms ease-in both;
   }
@@ -519,6 +562,17 @@ const {
 
     :global([data-home-motion-state='pulling']) .profile-card__avatar-shell {
       transform: translate3d(0, 25vh, 0) scale(0.8);
+    }
+
+    :global([data-home-motion-state='content']) .profile-card__avatar-shell {
+      opacity: calc(1 - var(--home-profile-exit));
+      transform:
+        translate3d(
+          0,
+          calc(var(--home-profile-exit) * 0.45rem),
+          0
+        )
+        scale(calc(1 - (var(--home-profile-exit) * 0.12)));
     }
   }
 

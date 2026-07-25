@@ -44,7 +44,12 @@ const availableSocialLinks = socialLinks.filter(hasHref);
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3) var(--space-6);
-    padding-block: var(--space-6);
+    padding-top: var(--space-6);
+    padding-bottom: calc(
+      var(--space-6) +
+      var(--music-player-collapsed-height) +
+      var(--floating-control-gap)
+    );
     color: var(--color-text-muted);
     font-size: 0.875rem;
   }

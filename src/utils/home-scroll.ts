@@ -12,6 +12,8 @@ export interface HomeScrollState {
   stage: HomeScrollStage;
   titleExit: number;
   profileEnter: number;
+  profileExit: number;
+  contentEnter: number;
   heroExit: number;
 }
 
@@ -89,10 +91,12 @@ export function getHomeScrollState(progress: number): HomeScrollState {
 
   return {
     progress: normalizedProgress,
-    stage: normalizedProgress < 0.3 ? 1 : normalizedProgress < 0.72 ? 2 : 3,
+    stage: normalizedProgress < 0.3 ? 1 : normalizedProgress < 0.68 ? 2 : 3,
     titleExit: smoothRange(normalizedProgress, 0.18, 0.45),
     profileEnter: smoothRange(normalizedProgress, 0.28, 0.5),
-    heroExit: smoothRange(normalizedProgress, 0.72, 0.96),
+    profileExit: smoothRange(normalizedProgress, 0.68, 0.86),
+    contentEnter: smoothRange(normalizedProgress, 0.78, 1),
+    heroExit: smoothRange(normalizedProgress, 0.78, 0.98),
   };
 }
 

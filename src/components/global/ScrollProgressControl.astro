@@ -37,7 +37,8 @@
         fineDesktop.matches &&
         window.innerHeight >= 480 &&
         range > window.innerHeight * 0.5 &&
-        !document.documentElement.classList.contains('is-dialog-open');
+        !document.documentElement.classList.contains('is-dialog-open') &&
+        !document.documentElement.classList.contains('is-music-player-open');
       root.hidden = !eligible;
       if (!eligible) return;
 
@@ -62,6 +63,7 @@
     window.addEventListener('resize', schedule, { passive: true, signal: controller.signal });
     window.addEventListener('load', schedule, { once: true, signal: controller.signal });
     window.addEventListener('ponylab:modal-open', schedule, { signal: controller.signal });
+    window.addEventListener('ponylab:floating-layout-change', schedule, { signal: controller.signal });
     fineDesktop.addEventListener('change', schedule, { signal: controller.signal });
     top?.addEventListener('click', () => scrollTo('start'), { signal: controller.signal });
     bottom?.addEventListener('click', () => scrollTo('end'), { signal: controller.signal });
@@ -83,7 +85,7 @@
     position: fixed;
     z-index: 35;
     top: 50%;
-    right: max(var(--space-4), env(safe-area-inset-right));
+    right: max(var(--floating-edge-gap), env(safe-area-inset-right));
     display: grid;
     justify-items: center;
     gap: var(--space-2);
