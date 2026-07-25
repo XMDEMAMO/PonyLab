@@ -1,11 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-async function setTheme(page: Page, theme: 'light' | 'dark'): Promise<void> {
-  await page.addInitScript((selectedTheme) => {
-    localStorage.setItem('ponylab-theme', selectedTheme);
-  }, theme);
-}
-
 async function scrollHomeSceneTo(page: Page, progress: number): Promise<void> {
   await page.locator('[data-home-scroll-scene]').evaluate((root, targetProgress) => {
     const sticky = root.querySelector<HTMLElement>('[data-home-scroll-visual]');
@@ -25,23 +19,16 @@ async function scrollHomeSceneTo(page: Page, progress: number): Promise<void> {
   );
 }
 
-test('uses an accessible two-theme solid-gradient wordmark', async ({ page }) => {
-  await setTheme(page, 'light');
+test('restores the original two-line PonyLab title treatment', async ({ page }) => {
   await page.goto('./');
 
-  const wordmark = page.getByRole('img', { name: 'PonyLab' });
-  const light = page.locator('[data-home-title-theme="light"]');
-  const dark = page.locator('[data-home-title-theme="dark"]');
+  const title = page.getByRole('heading', { level: 1, name: 'PonyLab' });
 
-  await expect(wordmark).toHaveCount(1);
-  await expect(light).toHaveCount(1);
-  await expect(dark).toHaveCount(1);
-  await expect(light).toHaveCSS('opacity', '1');
-  await expect(dark).toHaveCSS('opacity', '0');
-
-  await page.getByRole('button', { name: /主题：浅色/ }).click();
-  await expect(light).toHaveCSS('opacity', '0');
-  await expect(dark).toHaveCSS('opacity', '1');
+  await expect(title).toBeVisible();
+  await expect(title.locator(':scope > span')).toHaveCount(2);
+  await expect(title.locator(':scope > span').nth(0)).toHaveText('Pony');
+  await expect(title.locator(':scope > span').nth(1)).toHaveText('Lab.');
+  await expect(page.locator('[data-home-title-theme]')).toHaveCount(0);
 });
 
 test('keeps the profile visible while the compact third stage enters', async ({ page }) => {
@@ -72,4 +59,23 @@ test('renders content-driven latest posts and the three page entries', async ({ 
   ] as const) {
     await expect(entries.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', href);
   }
+});
+
+test('keeps each outlined year digit separated on one line', async ({ page }) => {
+  await page.goto('./');
+
+  const year = page.locator('[data-latest-year]');
+  const digits = year.locator('[data-latest-year-digit]');
+
+  await expect(digits).toHaveCount(4);
+  await expect(year).toHaveCSS('white-space', 'nowrap');
+  expect(await digits.allTextContents()).toEqual(['2', '0', '2', '6']);
+
+  const boxes = await digits.evaluateAll((nodes) => nodes.map((node) => {
+    const box = node.getBoundingClientRect();
+    return { left: box.left, top: box.top };
+  }));
+
+  expect(Math.max(...boxes.map(({ top }) => top)) - Math.min(...boxes.map(({ top }) => top))).toBeLessThan(1);
+  expect(boxes.every((box, index) => index === 0 || box.left > boxes[index - 1]!.left)).toBe(true);
 });

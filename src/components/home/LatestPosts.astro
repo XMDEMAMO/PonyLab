@@ -23,6 +23,7 @@ const {
   actionLabel,
   actionHref,
 } = Astro.props;
+const yearDigits = year ? String(year).split('') : [];
 ---
 
 <section class="latest-posts" aria-labelledby="latest-posts-title">
@@ -40,7 +41,9 @@ const {
   {posts.length > 0 && year ? (
     <div class="latest-posts__archive">
       <p class="latest-posts__year" data-latest-year aria-label={`最近更新年份 ${year}`}>
-        {year}
+        {yearDigits.map((digit) => (
+          <span data-latest-year-digit aria-hidden="true">{digit}</span>
+        ))}
       </p>
       <div class="latest-posts__list">
         {posts.map((post) => (
@@ -108,20 +111,29 @@ const {
 
   .latest-posts__archive {
     display: grid;
-    grid-template-columns: minmax(9rem, 0.32fr) minmax(0, 1fr);
+    grid-template-columns: minmax(18rem, 0.38fr) minmax(0, 1fr);
     gap: clamp(1.5rem, 5vw, 4rem);
     margin-top: clamp(3rem, 8vw, 6rem);
   }
 
   .latest-posts__year {
+    display: inline-flex;
     align-self: start;
+    gap: 0.08em;
     color: color-mix(in srgb, var(--color-ink) 3%, transparent);
-    font-size: clamp(5rem, 11vw, 9rem);
+    font-size: clamp(4.5rem, 9vw, 7.5rem);
     font-weight: 900;
-    letter-spacing: -0.09em;
+    font-variant-numeric: tabular-nums;
     line-height: 0.72;
+    white-space: nowrap;
     -webkit-text-stroke: 1.2px color-mix(in srgb, var(--color-ink) 22%, transparent);
     paint-order: stroke fill;
+  }
+
+  .latest-posts__year span {
+    display: inline-block;
+    min-width: 0.56em;
+    text-align: center;
   }
 
   .latest-posts__list {
