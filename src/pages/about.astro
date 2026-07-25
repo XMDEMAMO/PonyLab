@@ -1,7 +1,7 @@
 ---
 import AboutProfile from '../components/about/AboutProfile.astro';
-import CurrentStatus from '../components/about/CurrentStatus.astro';
 import HobbyShowcase from '../components/about/HobbyShowcase.astro';
+import Timeline from '../components/about/Timeline.astro';
 import PageHeader from '../components/global/PageHeader.astro';
 import { aboutConfig } from '../config/about';
 import { siteConfig } from '../config/site';
@@ -24,12 +24,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <AboutProfile
       author={siteConfig.author}
       role={aboutConfig.role}
-      location={aboutConfig.location}
       note={aboutConfig.profileNote}
+      fields={aboutConfig.fields}
+      status={aboutConfig.status}
       socials={siteConfig.socials}
     />
 
-    <CurrentStatus {...aboutConfig.status} />
+    <Timeline {...aboutConfig.timeline} />
 
     <HobbyShowcase
       hobbies={hobbies}

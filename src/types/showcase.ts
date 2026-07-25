@@ -14,7 +14,7 @@ export interface ProjectRecord {
   isPlaceholder?: boolean;
 }
 
-export type HobbyType = 'works' | 'characters' | 'games';
+export type HobbyType = 'works' | 'characters' | 'games' | 'anime';
 
 export interface HobbyRecord {
   slug: string;

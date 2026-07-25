@@ -51,12 +51,14 @@ test.describe('about without JavaScript', () => {
     await page.goto('./about/');
 
     await expect(page.getByRole('heading', { level: 2, name: '作者名称待填写' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: '当前状态' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: '当前状态' })).toBeVisible();
+    await expect(page.locator('[data-about-timeline-item]')).toHaveCount(3);
     await expect(page.locator('[data-hobby-card]')).toHaveCount(9);
+    await expect(page.locator('[data-hobby-filter]')).toBeHidden();
   });
 });
 
-test('renders the profile, status terminal, and three hobby shelves', async ({ page }) => {
+test('renders the dossier, timeline, and one filterable hobby cabinet', async ({ page }) => {
   const response = await page.goto('./about/');
 
   expect(response?.status()).toBe(200);
@@ -64,11 +66,26 @@ test('renders the profile, status terminal, and three hobby shelves', async ({ p
   await expect(
     page.getByRole('heading', { level: 2, name: '作者名称待填写' }),
   ).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: '当前状态' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 3, name: '喜欢的作品' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 3, name: '喜欢的角色' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 3, name: '正在玩的游戏' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: '当前状态' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '时间线' })).toBeVisible();
+  await expect(page.locator('[data-about-timeline-item]')).toHaveCount(3);
+  await expect(page.locator('[data-hobby-grid]')).toHaveCount(1);
   await expect(page.locator('[data-hobby-card]')).toHaveCount(9);
+  await expect(page.locator('[data-hobby-filter-value]')).toHaveText([
+    '全部 9',
+    '作品 2',
+    '角色 3',
+    '游戏 3',
+    '番剧 1',
+  ]);
+
+  const animeFilter = page.getByRole('button', { name: /番剧 1/ });
+  await animeFilter.click();
+  await expect(animeFilter).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-hobby-card]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-hobby-filter-status]')).toHaveText(
+    '当前显示番剧 1 项。',
+  );
 
   const hobbyAlts = await page.locator('[data-hobby-card] img').evaluateAll((images) =>
     images.map((image) => image.getAttribute('alt')),
