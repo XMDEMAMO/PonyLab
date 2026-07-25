@@ -25,6 +25,7 @@
     const root = document.querySelector<HTMLElement>('[data-home-scroll-scene]');
     const sticky = root?.querySelector<HTMLElement>('[data-home-scroll-visual]');
     const profileLayer = root?.querySelector<HTMLElement>('[data-home-profile-layer]');
+    const documentRoot = document.documentElement;
 
     if (root && sticky) {
     const controller = new AbortController();
@@ -73,6 +74,7 @@
       profileExit = 1,
     ) => {
       root.dataset.homeMotionState = motion;
+      documentRoot.dataset.homeMotionState = motion;
 
       if (motion === 'natural') {
         root.dataset.homeScrollStage = 'all';
@@ -199,12 +201,14 @@
         resetIntent();
         clearMotionTimer();
         root.dataset.homeScrollMode = 'natural';
+        documentRoot.dataset.homeScrollMode = 'natural';
         root.removeAttribute('style');
         setMotionState('natural');
         return;
       }
 
       root.dataset.homeScrollMode = 'enhanced';
+      documentRoot.dataset.homeScrollMode = 'enhanced';
       updateState();
     };
 
@@ -292,6 +296,8 @@
       clearIntentTimer();
       clearMotionTimer();
       if (frameId) window.cancelAnimationFrame(frameId);
+      delete documentRoot.dataset.homeScrollMode;
+      delete documentRoot.dataset.homeMotionState;
     };
     }
 

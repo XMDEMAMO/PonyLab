@@ -56,13 +56,12 @@ export interface HomeConfig {
     actionLabel: string;
     actionHref: '/blog/';
   };
-  stats: {
-    eyebrow: string;
+  pageLinks: readonly {
+    label: string;
     title: string;
-    postLabel: string;
-    tagLabel: string;
-    projectLabel: string;
-  };
+    description: string;
+    href: '/blog/' | '/projects/' | '/about/';
+  }[];
 }
 
 export const homeConfig = {
@@ -119,18 +118,31 @@ export const homeConfig = {
     actionHref: '/about/',
   },
   latestPosts: {
-    eyebrow: 'Notebook / Latest',
-    title: '最新文章',
-    description: '从技术实践到学习随笔，按置顶与发布时间展示最近的记录。',
+    eyebrow: 'Notebook / Recent',
+    title: '最近更新',
+    description: '最新几篇记录，按置顶与发布时间自动整理。',
     emptyMessage: '当前还没有已发布文章。',
     actionLabel: '查看完整博客',
     actionHref: '/blog/',
   },
-  stats: {
-    eyebrow: 'Lab notes',
-    title: '此刻的 PonyLab',
-    postLabel: '已发布文章',
-    tagLabel: '主题标签',
-    projectLabel: '项目记录',
-  },
+  pageLinks: [
+    {
+      label: 'ARTICLES',
+      title: '文章',
+      description: '浏览归档、分类和标签。',
+      href: '/blog/',
+    },
+    {
+      label: 'PROJECTS',
+      title: '项目',
+      description: '查看正在实践与维护的项目。',
+      href: '/projects/',
+    },
+    {
+      label: 'PROFILE',
+      title: '关于',
+      description: '认识站点背后的记录者。',
+      href: '/about/',
+    },
+  ],
 } as const satisfies HomeConfig;

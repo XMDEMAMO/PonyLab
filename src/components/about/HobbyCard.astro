@@ -40,7 +40,6 @@ const { hobby, index } = Astro.props;
     border-radius: var(--radius-lg);
     background: color-mix(in srgb, var(--color-surface) 84%, transparent);
     box-shadow: var(--shadow-sm);
-    transition: transform var(--duration-normal) var(--ease-emphasized);
   }
 
   figure {
@@ -103,12 +102,10 @@ const { hobby, index } = Astro.props;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .hobby-card:hover { transform: translateY(-0.3rem); }
     .hobby-card:hover figure :global(img) { transform: scale(1.035); }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hobby-card,
     figure :global(img) { transition: none; }
   }
 </style>

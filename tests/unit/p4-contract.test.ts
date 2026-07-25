@@ -18,16 +18,15 @@ async function projectFileExists(pathname: string): Promise<boolean> {
 }
 
 describe('P4 homepage boundary', () => {
-  it('creates the approved static homepage components and shared base card', async () => {
+  it('keeps the approved homepage component boundary after the design refresh', async () => {
     const expectedFiles = [
       'src/config/home.ts',
       'src/components/home/HomeHeroScene.astro',
       'src/components/home/HeroTitle.astro',
       'src/components/home/TerminalTyping.astro',
       'src/components/home/ProfileCard.astro',
-      'src/components/home/HomeSectionTransition.astro',
       'src/components/home/LatestPosts.astro',
-      'src/components/home/SiteStats.astro',
+      'src/components/home/HomePageLinks.astro',
       'src/components/blog/PostCard.astro',
       'src/utils/home.ts',
     ];
@@ -49,9 +48,8 @@ describe('P4 homepage boundary', () => {
       'src/components/home/HeroTitle.astro',
       'src/components/home/TerminalTyping.astro',
       'src/components/home/ProfileCard.astro',
-      'src/components/home/HomeSectionTransition.astro',
       'src/components/home/LatestPosts.astro',
-      'src/components/home/SiteStats.astro',
+      'src/components/home/HomePageLinks.astro',
     ];
     const source = (
       await Promise.all(sourceFiles.map((pathname) => readProjectFile(pathname)))

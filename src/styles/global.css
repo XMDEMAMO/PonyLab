@@ -40,7 +40,7 @@ a {
 }
 
 .page-shell {
-  width: min(100% - (2 * var(--page-gutter)), var(--page-max));
+  width: min(100% - (2 * var(--page-gutter)), var(--content-width));
   margin-inline: auto;
 }
 

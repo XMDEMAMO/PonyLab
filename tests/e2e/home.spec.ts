@@ -61,7 +61,7 @@ test('renders the P4 content in title, profile, and content order', async ({ pag
 
   const title = page.getByRole('heading', { level: 1, name: 'PonyLab' });
   const profile = page.getByRole('heading', { level: 2, name: /作者名称待填写/ });
-  const latest = page.getByRole('heading', { level: 2, name: '最新文章' });
+  const latest = page.getByRole('heading', { level: 2, name: '最近更新' });
 
   await expect(title).toBeVisible();
   await expect(page.locator('[data-home-profile-layer]')).toHaveAttribute(
@@ -81,9 +81,10 @@ test('renders the P4 content in title, profile, and content order', async ({ pag
   await expect(
     page.getByRole('link', { name: /PonyLab 内容层搭建记录/ }).first(),
   ).toBeVisible();
-  const stats = page.locator('.site-stats');
-  await expect(stats.getByText('1', { exact: true })).toBeVisible();
-  await expect(stats.getByText('2', { exact: true })).toBeVisible();
+  const pageLinks = page.locator('[data-home-page-links]');
+  await expect(pageLinks.getByRole('link', { name: /文章/ })).toBeVisible();
+  await expect(pageLinks.getByRole('link', { name: /项目/ })).toBeVisible();
+  await expect(pageLinks.getByRole('link', { name: /关于/ })).toBeVisible();
 });
 
 for (const theme of ['light', 'dark'] as const) {
@@ -239,7 +240,7 @@ test.describe('without JavaScript', () => {
     await expect(
       page.getByRole('heading', { level: 2, name: /作者名称待填写/ }),
     ).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: '最新文章' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '最近更新' })).toBeVisible();
     const hero = page.locator('.home-hero');
     const fallback = page.locator('[data-home-hero-noscript] img');
     await expect(

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { homeConfig } from '../../src/config/home';
-import { getHomePostStats, selectHomePosts } from '../../src/utils/home';
+import { getHomeLatestYear, getHomePostStats, selectHomePosts } from '../../src/utils/home';
 import { postFixtures } from '../fixtures/posts';
 
 describe('homeConfig', () => {
@@ -43,6 +43,11 @@ describe('homeConfig', () => {
       expect(timing).toBeGreaterThan(0);
     }
     expect(homeConfig.latestPostCount).toBe(4);
+    expect(homeConfig.pageLinks.map(({ href }) => href)).toEqual([
+      '/blog/',
+      '/projects/',
+      '/about/',
+    ]);
     expect(Object.keys(homeConfig.heroScenes)).toEqual(['light', 'dark']);
 
     for (const scene of Object.values(homeConfig.heroScenes)) {
@@ -84,6 +89,13 @@ describe('homepage post selection', () => {
       postCount: 5,
       tagCount: 2,
     });
+  });
+
+  it('derives the displayed year from the ordered homepage posts', () => {
+    const selected = selectHomePosts(postFixtures, 4);
+
+    expect(getHomeLatestYear(selected)).toBe(2026);
+    expect(getHomeLatestYear([])).toBeNull();
   });
 
   it('rejects an invalid homepage limit', () => {
