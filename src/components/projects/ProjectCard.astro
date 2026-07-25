@@ -86,9 +86,7 @@ const demoUrl = isSafeExternalUrl(project.demo) ? project.demo : null;
     border-radius: var(--radius-lg);
     background: color-mix(in srgb, var(--color-surface) 86%, transparent);
     box-shadow: var(--shadow-card);
-    transition:
-      border-color var(--duration-normal) var(--ease-standard),
-      transform var(--duration-normal) var(--ease-emphasized);
+    transition: border-color var(--duration-normal) var(--ease-standard);
   }
 
   .project-card__visual {
@@ -247,7 +245,6 @@ const demoUrl = isSafeExternalUrl(project.demo) ? project.demo : null;
   @media (hover: hover) and (pointer: fine) {
     .project-card:hover {
       border-color: color-mix(in srgb, var(--color-accent) 48%, var(--color-border));
-      transform: translateY(-0.35rem);
     }
 
     .project-card:hover .project-card__visual :global(img) { transform: scale(1.025); }
