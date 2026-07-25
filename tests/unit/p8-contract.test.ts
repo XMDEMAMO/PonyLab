@@ -29,7 +29,7 @@ describe('P8 projects and about boundary', () => {
       'src/components/projects/ProjectGrid.astro',
       'src/components/projects/ProjectCard.astro',
       'src/components/about/AboutProfile.astro',
-      'src/components/about/CurrentStatus.astro',
+      'src/components/about/Timeline.astro',
       'src/components/about/HobbyShowcase.astro',
       'src/components/about/HobbyCard.astro',
       'src/pages/projects.astro',
@@ -78,7 +78,7 @@ describe('P8 projects and about boundary', () => {
   it('keeps an empty project collection understandable without JavaScript', async () => {
     const projectGrid = await readProjectFile('src/components/projects/ProjectGrid.astro');
 
-    expect(projectGrid).toContain('projects.length === 0');
+    expect(projectGrid).toContain('groups.length === 0');
     expect(projectGrid).toContain('data-project-empty');
   });
 

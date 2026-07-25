@@ -74,7 +74,7 @@ const demoUrl = isSafeExternalUrl(project.demo) ? project.demo : null;
     inset: 0;
     background: linear-gradient(
       90deg,
-      color-mix(in srgb, var(--color-cyan) 13%, transparent),
+      color-mix(in srgb, var(--color-blue) 13%, transparent),
       color-mix(in srgb, var(--color-pink) 8%, transparent)
     );
     content: '';
@@ -123,7 +123,7 @@ const demoUrl = isSafeExternalUrl(project.demo) ? project.demo : null;
   }
 
   .project-index__status--active > span { background: #69ad91; }
-  .project-index__status--complete > span { background: var(--color-cyan); }
+  .project-index__status--complete > span { background: var(--color-blue); }
   .project-index__status--concept > span { background: var(--color-yellow); }
 
   h3 {
@@ -181,7 +181,7 @@ const demoUrl = isSafeExternalUrl(project.demo) ? project.demo : null;
 
   .project-index:hover h3,
   .project-index:focus-within h3 {
-    color: var(--color-cyan);
+    color: var(--color-blue);
     transform: translateX(4px);
   }
 
