@@ -51,7 +51,7 @@ const { groups, filterable = false } = Astro.props;
                     {formatContentDate(post.data.pubDate)}
                   </time>
                   <span class="archive-post__copy">
-                    <strong>{post.data.title}</strong>
+                    <h3>{post.data.title}</h3>
                     <span>{post.data.description}</span>
                   </span>
                   <span class="archive-post__meta">
@@ -170,8 +170,9 @@ const { groups, filterable = false } = Astro.props;
     gap: var(--space-2);
   }
 
-  .archive-post__copy strong {
+  .archive-post__copy h3 {
     font-size: clamp(1.05rem, 2vw, 1.35rem);
+    font-weight: 700;
     line-height: 1.35;
     transition:
       color var(--duration-fast) var(--ease-out),
@@ -199,8 +200,8 @@ const { groups, filterable = false } = Astro.props;
     transform: scaleX(1);
   }
 
-  .archive-post:hover .archive-post__copy strong,
-  .archive-post:focus-visible .archive-post__copy strong {
+  .archive-post:hover .archive-post__copy h3,
+  .archive-post:focus-visible .archive-post__copy h3 {
     color: var(--color-pink);
     transform: translateX(4px);
   }
@@ -258,7 +259,7 @@ const { groups, filterable = false } = Astro.props;
 
   @media (prefers-reduced-motion: reduce) {
     .archive-post::before,
-    .archive-post__copy strong {
+    .archive-post__copy h3 {
       transition: none;
     }
   }

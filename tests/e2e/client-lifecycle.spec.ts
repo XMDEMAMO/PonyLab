@@ -17,6 +17,20 @@ async function registrySize(page: Page): Promise<number> {
   });
 }
 
+async function selectFirstProjectCategory(page: Page): Promise<number> {
+  const button = page
+    .locator('[data-project-filter-value]:not([data-project-filter-value="all"])')
+    .first();
+  const category = await button.getAttribute('data-project-filter-value');
+  expect(category).not.toBeNull();
+  const expectedCount = await page
+    .locator(`[data-project-card][data-project-category="${category}"]`)
+    .count();
+
+  await button.click();
+  return expectedCount;
+}
+
 test('reinitializes page interactions exactly once across repeated ClientRouter navigation', async ({
   page,
 }) => {
@@ -41,7 +55,7 @@ test('reinitializes page interactions exactly once across repeated ClientRouter 
   await page.locator('[data-search-form]').press('Enter');
   await expect(page.locator('[data-blog-post]:visible')).toHaveCount(1);
 
-  await page.locator('[data-blog-post] h3 a').click();
+  await page.locator('[data-blog-post] .archive-post').click();
   await expect(page).toHaveURL(/\/PonyLab\/blog\/astro\/ponylab-content-foundation\/$/);
   await expect(page.locator('.article-toc--desktop')).toBeVisible();
   const copyButton = page.locator('.code-copy-button').first();
@@ -49,8 +63,9 @@ test('reinitializes page interactions exactly once across repeated ClientRouter 
   await expect(copyButton).toHaveText('已复制');
 
   await navigate(page, '项目');
-  await page.locator('[data-project-filter-value="tool"]').click();
-  await expect(page.locator('[data-project-card]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-project-card]:visible')).toHaveCount(
+    await selectFirstProjectCategory(page),
+  );
 
   await navigate(page, '关于');
   await expect(page.locator('[data-hobby-card]')).toHaveCount(9);
@@ -65,8 +80,9 @@ test('reinitializes page interactions exactly once across repeated ClientRouter 
   await navigate(page, '博客');
   await expect(page.locator('[data-search-input]')).toBeEditable();
   await navigate(page, '项目');
-  await page.locator('[data-project-filter-value="tool"]').click();
-  await expect(page.locator('[data-project-card]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-project-card]:visible')).toHaveCount(
+    await selectFirstProjectCategory(page),
+  );
   await navigate(page, '首页');
 
   expect(await registrySize(page)).toBe(stableRegistrySize);

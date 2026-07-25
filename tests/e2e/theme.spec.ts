@@ -125,7 +125,7 @@ test('keeps dark mode through repeated ClientRouter navigation without a light a
     await expectTheme(page, 'dark');
     await navigateByPrimaryLink(page, '博客');
     await expectTheme(page, 'dark');
-    await page.locator('[data-blog-post] h3 a').click();
+    await page.locator('[data-blog-post] .archive-post').click();
     await expect(page).toHaveURL(/\/PonyLab\/blog\/astro\/ponylab-content-foundation\/$/);
     await expectTheme(page, 'dark');
     await navigateByPrimaryLink(page, '项目');
