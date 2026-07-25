@@ -1,20 +1,16 @@
-export type ProjectType = 'web' | 'tool' | 'experiment';
 export type ProjectStatus = 'active' | 'complete' | 'concept' | 'paused';
 
 export interface ProjectRecord {
   slug: string;
   name: string;
   description: string;
-  cover: ImageMetadata;
-  coverAlt: string;
   status: ProjectStatus;
-  type: ProjectType;
+  category: string;
   stack: readonly string[];
   github: HttpUrl | null;
   demo: HttpUrl | null;
-  featured: boolean;
   order: number;
-  objectPosition?: string;
+  date?: string;
   isPlaceholder?: boolean;
 }
 

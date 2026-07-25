@@ -7,6 +7,10 @@ test('filters the complete project wall as a progressive enhancement', async ({ 
   await expect(page.getByRole('heading', { level: 1, name: '项目' })).toBeVisible();
   await expect(page.locator('[data-project-card]:visible')).toHaveCount(4);
   await expect(page.locator('[data-project-filter]')).toBeVisible();
+  await expect(page.locator('[data-project-card] img')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: '网站' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '工具' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '实验' })).toBeVisible();
 
   const toolFilter = page.getByRole('button', { name: /工具 1/ });
   await toolFilter.focus();
@@ -36,7 +40,7 @@ test.describe('projects without JavaScript', () => {
 
     await expect(page.locator('[data-project-filter]')).toBeHidden();
     await expect(page.locator('[data-project-card]:visible')).toHaveCount(4);
-    await expect(page.getByRole('heading', { level: 2, name: 'PonyLab' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'PonyLab' })).toBeVisible();
   });
 });
 
@@ -91,10 +95,12 @@ test('uses the planned one, two, and three-column project grid', async ({ page }
 
   for (const [width, expectedColumns] of [[390, 1], [768, 2], [1440, 3]] as const) {
     await page.setViewportSize({ width, height: 900 });
-    const columns = await page.locator('[data-project-grid]').evaluate((grid) =>
-      getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+    const grids = page.locator('[data-project-grid]');
+    await expect(grids).toHaveCount(3);
+    const columns = await grids.evaluateAll((items) =>
+      items.map((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length),
     );
-    expect(columns).toBe(expectedColumns);
+    expect(columns.every((count) => count === expectedColumns)).toBe(true);
   }
 });
 
