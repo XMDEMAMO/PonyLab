@@ -23,7 +23,7 @@ const { groups, filterable = false } = Astro.props;
         data-archive-year
       >
         <div class="archive-year__marker">
-          <h2 id={`archive-${group.year}`}>
+          <h2 id={`archive-${group.year}`} data-archive-year-marker>
             <span class="visually-hidden">{group.year} 年</span>
             <span class="archive-year__digits" aria-hidden="true">
               {group.year.split('').map((digit) => <span>{digit}</span>)}
@@ -84,12 +84,16 @@ const { groups, filterable = false } = Astro.props;
 
   .archive-year__marker {
     position: relative;
+    align-self: stretch;
     min-height: 7rem;
   }
 
   .archive-year h2 {
     position: sticky;
     top: calc(var(--site-header-height) + var(--space-6));
+    width: max-content;
+    max-width: 100%;
+    height: max-content;
     overflow: visible;
   }
 

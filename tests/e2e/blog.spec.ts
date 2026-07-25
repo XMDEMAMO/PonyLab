@@ -154,6 +154,63 @@ test('builds direct, shareable tag, category, and archive routes', async ({ page
   }
 });
 
+test('pins each desktop year marker until its archive group leaves', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./blog/');
+
+  await page.locator('[data-archive-year]').first().evaluate((group) => {
+    const list = group.querySelector('ol')!;
+    const post = list.querySelector('li')!;
+
+    for (let index = 0; index < 14; index += 1) {
+      list.append(post.cloneNode(true));
+    }
+
+    const spacer = document.createElement('div');
+    spacer.style.height = '100vh';
+    group.after(spacer);
+  });
+
+  const marker = page.locator('[data-archive-year-marker]').first();
+  await expect(marker).toHaveCount(1);
+  const metrics = await marker.evaluate((element) => {
+    const group = element.closest<HTMLElement>('[data-archive-year]')!;
+    const style = getComputedStyle(element);
+    const groupTop = group.getBoundingClientRect().top + window.scrollY;
+
+    return {
+      position: style.position,
+      stickyTop: Number.parseFloat(style.top),
+      groupTop,
+      groupBottom: groupTop + group.offsetHeight,
+      markerHeight: element.getBoundingClientRect().height,
+    };
+  });
+
+  await page.evaluate(
+    ({ groupTop, stickyTop }) => window.scrollTo(0, groupTop - stickyTop + 120),
+    metrics,
+  );
+  await expect.poll(() => marker.evaluate((element) => element.getBoundingClientRect().top)).toBeCloseTo(
+    metrics.stickyTop,
+    0,
+  );
+
+  await page.evaluate(
+    ({ groupBottom, markerHeight, stickyTop }) =>
+      window.scrollTo(0, groupBottom - markerHeight - stickyTop + 60),
+    metrics,
+  );
+  await expect
+    .poll(() => marker.evaluate((element) => element.getBoundingClientRect().top))
+    .toBeLessThan(metrics.stickyTop);
+
+  expect(metrics.position).toBe('sticky');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => marker.evaluate((element) => getComputedStyle(element).position)).toBe('static');
+});
+
 test.describe('blog without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

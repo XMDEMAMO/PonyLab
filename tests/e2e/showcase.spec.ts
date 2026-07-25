@@ -94,6 +94,26 @@ test('renders the dossier, timeline, and one filterable hobby cabinet', async ({
   expect(hobbyAlts.every((alt) => Boolean(alt?.trim()))).toBe(true);
 });
 
+test('uses a sharp desktop dossier and keeps the full portrait visible', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./about/');
+
+  const layout = await page.locator('[data-about-profile]').evaluate((profile) => {
+    const portrait = profile.querySelector('img')!;
+    const style = getComputedStyle(profile);
+
+    return {
+      columns: style.gridTemplateColumns.split(' ').length,
+      borderRadius: style.borderRadius,
+      portraitFit: getComputedStyle(portrait).objectFit,
+    };
+  });
+
+  expect(layout.columns).toBe(3);
+  expect(layout.borderRadius).toBe('0px');
+  expect(layout.portraitFit).toBe('contain');
+});
+
 for (const route of ['./projects/', './about/'] as const) {
   test(`${route} stays inside a 320px viewport`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
@@ -119,6 +139,30 @@ test('uses the planned one, two, and three-column project grid', async ({ page }
     );
     expect(columns.every((count) => count === expectedColumns)).toBe(true);
   }
+});
+
+test('separates project category labels from complete outline titles', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./projects/');
+
+  const layouts = await page.locator('[data-project-group] > header').evaluateAll((headers) =>
+    headers.map((header) => {
+      const label = header.querySelector('p')!.getBoundingClientRect();
+      const title = header.querySelector('h2')!;
+      const titleRect = title.getBoundingClientRect();
+      const style = getComputedStyle(title);
+
+      return {
+        separated: label.bottom <= titleRect.top,
+        visibleOverflow: style.overflowX !== 'hidden' && style.overflowY !== 'hidden',
+        contained: titleRect.bottom <= header.getBoundingClientRect().bottom + 1,
+      };
+    }),
+  );
+
+  expect(layouts.every(({ separated }) => separated)).toBe(true);
+  expect(layouts.every(({ visibleOverflow }) => visibleOverflow)).toBe(true);
+  expect(layouts.every(({ contained }) => contained)).toBe(true);
 });
 
 test('keeps the projects entry on the refreshed home page', async ({ page }) => {

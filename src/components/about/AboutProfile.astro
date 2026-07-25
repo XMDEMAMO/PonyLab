@@ -26,13 +26,13 @@ export interface Props {
 const { author, role, note, fields, status, socials } = Astro.props;
 ---
 
-<section class="about-dossier" aria-labelledby="about-profile-title">
+<section class="about-dossier" data-about-profile aria-labelledby="about-profile-title">
   <div class="about-dossier__portrait">
     <Image
       src={author.avatar}
       alt={author.avatarAlt}
       widths={[320, 480, 640]}
-      sizes="(max-width: 48rem) calc(100vw - 3rem), (max-width: 64rem) 38vw, 24rem"
+      sizes="(max-width: 48rem) calc(100vw - 3rem), (max-width: 64rem) 38vw, 30vw"
       format="webp"
       quality={82}
       loading="eager"
@@ -86,11 +86,11 @@ const { author, role, note, fields, status, socials } = Astro.props;
 <style>
   .about-dossier {
     display: grid;
-    grid-template-columns: minmax(16rem, 0.82fr) minmax(24rem, 1.65fr) minmax(14rem, 0.68fr);
-    min-height: clamp(35rem, 62vw, 48rem);
+    grid-template-columns: minmax(21rem, 1.15fr) minmax(24rem, 1.45fr) minmax(14rem, 0.7fr);
+    min-height: clamp(32rem, 45vw, 40rem);
     overflow: hidden;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
+    border-radius: 0;
     background:
       linear-gradient(135deg, color-mix(in srgb, var(--color-pink) 9%, transparent), transparent 48%),
       color-mix(in srgb, var(--color-surface-strong) 92%, transparent);
@@ -99,9 +99,11 @@ const { author, role, note, fields, status, socials } = Astro.props;
 
   .about-dossier__portrait {
     position: relative;
+    display: grid;
     min-height: 100%;
+    place-items: center;
     overflow: hidden;
-    background: var(--color-surface);
+    background: color-mix(in srgb, var(--color-pink) 38%, var(--color-surface));
   }
 
   .about-dossier__portrait::after {
@@ -117,7 +119,8 @@ const { author, role, note, fields, status, socials } = Astro.props;
   .about-dossier__portrait :global(img) {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
   }
 
   .about-dossier__portrait > span {
