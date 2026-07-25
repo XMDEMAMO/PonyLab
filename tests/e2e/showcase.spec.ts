@@ -98,10 +98,13 @@ test('uses the planned one, two, and three-column project grid', async ({ page }
   }
 });
 
-test('adds the P8 project count to the existing home statistics', async ({ page }) => {
+test('keeps the projects entry on the refreshed home page', async ({ page }) => {
   await page.goto('./');
 
-  const stats = page.locator('.site-stats');
-  await expect(stats.getByText('项目记录')).toBeVisible();
-  await expect(stats.getByText('4', { exact: true })).toBeVisible();
+  const pageLinks = page.locator('[data-home-page-links]');
+  await expect(pageLinks.getByRole('link', { name: /项目/ })).toHaveAttribute(
+    'href',
+    '/PonyLab/projects/',
+  );
+  await expect(page.locator('.site-stats')).toHaveCount(0);
 });

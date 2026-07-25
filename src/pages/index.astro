@@ -2,22 +2,24 @@
 import { getCollection } from 'astro:content';
 
 import HomeHeroScene from '../components/home/HomeHeroScene.astro';
+import HomePageLinks from '../components/home/HomePageLinks.astro';
 import HomeScrollScene from '../components/home/HomeScrollScene.astro';
 import HeroTitle from '../components/home/HeroTitle.astro';
-import HomeSectionTransition from '../components/home/HomeSectionTransition.astro';
 import LatestPosts from '../components/home/LatestPosts.astro';
 import ProfileCard from '../components/home/ProfileCard.astro';
-import SiteStats from '../components/home/SiteStats.astro';
 import { homeConfig } from '../config/home';
 import { siteConfig } from '../config/site';
-import { projects } from '../data/projects';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getHomePostStats, selectHomePosts } from '../utils/home';
+import { getHomeLatestYear, selectHomePosts } from '../utils/home';
 import { sitePaths } from '../utils/paths';
 
 const allPosts = await getCollection('blog');
 const latestPosts = selectHomePosts(allPosts, homeConfig.latestPostCount);
-const postStats = getHomePostStats(allPosts);
+const latestYear = getHomeLatestYear(latestPosts);
+const pageLinks = homeConfig.pageLinks.map((link) => ({
+  ...link,
+  href: sitePaths.page(link.href),
+}));
 ---
 
 <BaseLayout
@@ -34,7 +36,6 @@ const postStats = getHomePostStats(allPosts);
           <HeroTitle
             eyebrow={homeConfig.eyebrow}
             title={homeConfig.title}
-            titleLines={homeConfig.titleLines}
             subtitle={homeConfig.subtitle}
             terminal={homeConfig.terminal}
           />
@@ -52,11 +53,10 @@ const postStats = getHomePostStats(allPosts);
     </section>
   </HomeScrollScene>
 
-  <HomeSectionTransition />
-
   <div class="home-content page-shell" data-home-reading-step="content">
     <LatestPosts
       posts={latestPosts}
+      year={latestYear}
       eyebrow={homeConfig.latestPosts.eyebrow}
       title={homeConfig.latestPosts.title}
       description={homeConfig.latestPosts.description}
@@ -64,17 +64,7 @@ const postStats = getHomePostStats(allPosts);
       actionLabel={homeConfig.latestPosts.actionLabel}
       actionHref={sitePaths.page(homeConfig.latestPosts.actionHref)}
     />
-
-    <SiteStats
-      eyebrow={homeConfig.stats.eyebrow}
-      title={homeConfig.stats.title}
-      postCount={postStats.postCount}
-      tagCount={postStats.tagCount}
-      projectCount={projects.length}
-      postLabel={homeConfig.stats.postLabel}
-      tagLabel={homeConfig.stats.tagLabel}
-      projectLabel={homeConfig.stats.projectLabel}
-    />
+    <HomePageLinks links={pageLinks} />
   </div>
 </BaseLayout>
 
@@ -162,9 +152,28 @@ const postStats = getHomePostStats(allPosts);
   }
 
   .home-content {
+    position: relative;
+    z-index: 3;
     display: grid;
-    gap: clamp(5rem, 10vw, 8rem);
+    gap: clamp(4rem, 9vw, 7rem);
     padding-block: clamp(4rem, 10vw, 8rem);
+    background: var(--color-paper);
+  }
+
+  :global(html[data-home-scroll-mode='enhanced']) .home-content {
+    margin-top: -42svh;
+    padding-top: clamp(5rem, 12svh, 8rem);
+    opacity: 0.72;
+    background: linear-gradient(180deg, transparent, var(--color-paper) 7rem);
+    transform: translate3d(0, 2rem, 0);
+    transition:
+      opacity var(--duration-normal) var(--ease-out),
+      transform var(--duration-normal) var(--ease-out);
+  }
+
+  :global(html[data-home-motion-state='content']) .home-content {
+    opacity: 1;
+    transform: none;
   }
 
   @media (max-width: 63.99rem) {
@@ -244,6 +253,14 @@ const postStats = getHomePostStats(allPosts);
       opacity: 1;
       transform: none;
       will-change: auto;
+    }
+
+    .home-content,
+    :global(html[data-home-scroll-mode='enhanced']) .home-content {
+      margin-top: 0;
+      opacity: 1;
+      transform: none;
+      transition: none;
     }
   }
 </style>

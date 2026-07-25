@@ -227,8 +227,8 @@ test('stage three exits the complete hero visual and reveals content', async ({ 
   await scrollSceneTo(page, 1);
   expect((await readForeground(page)).visual.opacity).toBeGreaterThan(0.7);
   await page.mouse.wheel(0, Math.round(page.viewportSize()!.height * 0.55));
-  await expect(page.getByRole('heading', { level: 2, name: '最新文章' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: '最新文章' })).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 2, name: '最近更新' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '最近更新' })).toBeInViewport();
 });
 
 for (const viewport of [
@@ -398,7 +398,7 @@ test.describe('reduced motion', () => {
     await expect(
       page.getByRole('heading', { level: 2, name: /作者名称待填写/ }),
     ).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: '最新文章' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '最近更新' })).toBeVisible();
     await expect(page.locator('[data-home-profile-layer]')).not.toHaveAttribute('inert', '');
   });
 });

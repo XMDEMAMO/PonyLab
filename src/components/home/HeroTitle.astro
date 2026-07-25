@@ -5,20 +5,63 @@ import TerminalTyping from './TerminalTyping.astro';
 export interface Props {
   eyebrow: string;
   title: string;
-  titleLines: readonly string[];
   subtitle: string;
   terminal: TerminalTypingConfig;
 }
 
-const { eyebrow, title, titleLines, subtitle, terminal } = Astro.props;
+const { eyebrow, title, subtitle, terminal } = Astro.props;
 ---
 
 <div class="hero-title" data-home-reading-step="title">
   <p class="hero-title__eyebrow">{eyebrow}</p>
-  <h1 aria-label={title}>
-    {titleLines.map((line, index) => (
-      <span>{line}{index === titleLines.length - 1 && <i aria-hidden="true">.</i>}</span>
-    ))}
+  <h1>
+    <span class="hero-title__wordmark" role="img" aria-label={title}>
+      <svg
+        class="hero-title__svg hero-title__svg--light"
+        data-home-title-theme="light"
+        viewBox="0 0 1120 300"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <linearGradient id="pony-title-gradient-light" x1="0%" y1="28%" x2="100%" y2="72%">
+            <stop offset="0%" stop-color="#e5cf92"></stop>
+            <stop offset="20%" stop-color="#efb5ca"></stop>
+            <stop offset="42%" stop-color="#c2addb"></stop>
+            <stop offset="64%" stop-color="#79afe0"></stop>
+            <stop offset="84%" stop-color="#95cbb7"></stop>
+            <stop offset="100%" stop-color="#e8d18f"></stop>
+          </linearGradient>
+          <filter id="pony-title-shadow-light" x="-14%" y="-28%" width="128%" height="168%">
+            <feDropShadow dx="0" dy="4" stdDeviation="2" flood-color="#59647b" flood-opacity="0.28"></feDropShadow>
+            <feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#6486ad" flood-opacity="0.24"></feDropShadow>
+          </filter>
+        </defs>
+        <text x="560" y="220" text-anchor="middle">{title}</text>
+      </svg>
+      <svg
+        class="hero-title__svg hero-title__svg--dark"
+        data-home-title-theme="dark"
+        viewBox="0 0 1120 300"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <linearGradient id="pony-title-gradient-dark" x1="0%" y1="28%" x2="100%" y2="72%">
+            <stop offset="0%" stop-color="#f1c9d8"></stop>
+            <stop offset="24%" stop-color="#ceb1e3"></stop>
+            <stop offset="52%" stop-color="#80b9e8"></stop>
+            <stop offset="76%" stop-color="#91cdb8"></stop>
+            <stop offset="100%" stop-color="#ead78f"></stop>
+          </linearGradient>
+          <filter id="pony-title-shadow-dark" x="-14%" y="-28%" width="128%" height="168%">
+            <feDropShadow dx="0" dy="4" stdDeviation="2" flood-color="#07101e" flood-opacity="0.52"></feDropShadow>
+            <feDropShadow dx="0" dy="11" stdDeviation="9" flood-color="#557cad" flood-opacity="0.3"></feDropShadow>
+          </filter>
+        </defs>
+        <text x="560" y="220" text-anchor="middle">{title}</text>
+      </svg>
+    </span>
   </h1>
   <p class="hero-title__subtitle">{subtitle}</p>
   <TerminalTyping config={terminal} />
@@ -26,7 +69,7 @@ const { eyebrow, title, titleLines, subtitle, terminal } = Astro.props;
 
 <style>
   .hero-title {
-    width: min(100%, 35rem);
+    width: min(100%, 42rem);
     align-self: start;
     color: var(--color-text);
     text-shadow: 0 2px 1.5rem color-mix(in srgb, var(--color-bg) 84%, transparent);
@@ -43,20 +86,59 @@ const { eyebrow, title, titleLines, subtitle, terminal } = Astro.props;
   }
 
   h1 {
-    max-width: 5ch;
-    font-size: clamp(4.6rem, 10vw, 8.8rem);
-    font-weight: 850;
-    line-height: 0.78;
-    letter-spacing: -0.085em;
+    width: 100%;
+    line-height: 1;
   }
 
-  h1 span {
-    display: block;
+  .hero-title__wordmark {
+    position: relative;
+    display: grid;
+    width: 100%;
+    isolation: isolate;
   }
 
-  h1 i {
-    color: var(--color-accent-warm);
-    font-style: normal;
+  .hero-title__svg {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    opacity: 1;
+    transition: opacity 580ms var(--ease-out);
+    user-select: none;
+  }
+
+  .hero-title__svg text {
+    font-family: Inter, 'Arial Black', 'Segoe UI Black', 'Noto Sans SC', sans-serif;
+    font-size: 210px;
+    font-weight: 900;
+    letter-spacing: -12px;
+    paint-order: stroke fill;
+  }
+
+  .hero-title__svg--light text {
+    fill: url(#pony-title-gradient-light);
+    stroke: rgb(255 255 255 / 76%);
+    stroke-width: 6px;
+    filter: url(#pony-title-shadow-light);
+  }
+
+  .hero-title__svg--dark {
+    opacity: 0;
+  }
+
+  .hero-title__svg--dark text {
+    fill: url(#pony-title-gradient-dark);
+    stroke: rgb(247 249 255 / 42%);
+    stroke-width: 6px;
+    filter: url(#pony-title-shadow-dark);
+  }
+
+  :global(html[data-theme='dark']) .hero-title__svg--light {
+    opacity: 0;
+  }
+
+  :global(html[data-theme='dark']) .hero-title__svg--dark {
+    opacity: 1;
   }
 
   .hero-title__subtitle {
@@ -77,18 +159,20 @@ const { eyebrow, title, titleLines, subtitle, terminal } = Astro.props;
       width: min(100%, 29rem);
     }
 
-    h1 {
-      font-size: clamp(4.1rem, 24vw, 7rem);
+    .hero-title__svg text {
+      letter-spacing: -8px;
     }
   }
 
   @media (max-height: 38rem) and (orientation: landscape) {
-    h1 {
-      font-size: clamp(3.7rem, 14vh, 5.6rem);
-    }
-
     .hero-title__subtitle {
       margin-block: var(--space-4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-title__svg {
+      transition: none;
     }
   }
 </style>

@@ -1,4 +1,5 @@
 import type { PostRecord } from '../types/content';
+import { siteConfig } from '../config/site';
 import { filterPublishedPosts, sortPosts } from './posts';
 
 export interface HomePostStats {
@@ -29,4 +30,19 @@ export function getHomePostStats(
     postCount: publishedPosts.length,
     tagCount: uniqueTags.size,
   };
+}
+
+const homeYearFormatter = new Intl.DateTimeFormat('en', {
+  timeZone: siteConfig.timeZone,
+  year: 'numeric',
+});
+
+export function getHomeLatestYear(
+  posts: readonly PostRecord[],
+): number | null {
+  const firstPost = posts[0];
+
+  return firstPost
+    ? Number(homeYearFormatter.format(firstPost.data.pubDate))
+    : null;
 }

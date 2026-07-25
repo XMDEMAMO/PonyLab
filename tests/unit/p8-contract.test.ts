@@ -54,16 +54,16 @@ describe('P8 projects and about boundary', () => {
     expect(hobbies.match(/slug:/gu)).toHaveLength(9);
   });
 
-  it('connects the P8 project count to the existing home stats without a parallel stats component', async () => {
-    const [homePage, siteStats] = await Promise.all([
+  it('keeps projects discoverable from the refreshed home page without a stats component', async () => {
+    const [homePage, homePageLinks] = await Promise.all([
       readProjectFile('src/pages/index.astro'),
-      readProjectFile('src/components/home/SiteStats.astro'),
+      readProjectFile('src/components/home/HomePageLinks.astro'),
     ]);
 
-    expect(homePage).toContain("from '../data/projects'");
-    expect(homePage).toContain('projectCount={projects.length}');
-    expect(siteStats).toContain('projectCount: number');
-    expect(siteStats).toContain('projectLabel: string');
+    expect(homePage).toContain('HomePageLinks links={pageLinks}');
+    expect(homePage).not.toContain("from '../data/projects'");
+    expect(homePageLinks).toContain('data-home-page-links');
+    expect(await projectFileExists('src/components/home/SiteStats.astro')).toBe(false);
     expect(await projectFileExists('src/components/home/ProjectStats.astro')).toBe(false);
   });
 

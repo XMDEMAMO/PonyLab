@@ -101,6 +101,15 @@ describe('home scroll progress', () => {
       expect(profileVisibility).toBeGreaterThan(0);
     }
   });
+
+  it('overlaps the profile exit with the third-stage content entrance', () => {
+    const handoff = getHomeScrollState(0.86);
+
+    expect(handoff.stage).toBe(3);
+    expect(handoff.profileExit).toBeGreaterThan(0);
+    expect(handoff.profileExit).toBeLessThan(0.75);
+    expect(handoff.contentEnter).toBeGreaterThan(0.5);
+  });
 });
 
 describe('home scroll device fallback', () => {

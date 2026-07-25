@@ -94,9 +94,9 @@ export function getHomeScrollState(progress: number): HomeScrollState {
     stage: normalizedProgress < 0.3 ? 1 : normalizedProgress < 0.68 ? 2 : 3,
     titleExit: smoothRange(normalizedProgress, 0.18, 0.45),
     profileEnter: smoothRange(normalizedProgress, 0.28, 0.5),
-    profileExit: smoothRange(normalizedProgress, 0.68, 0.86),
-    contentEnter: smoothRange(normalizedProgress, 0.78, 1),
-    heroExit: smoothRange(normalizedProgress, 0.78, 0.98),
+    profileExit: smoothRange(normalizedProgress, 0.68, 1),
+    contentEnter: smoothRange(normalizedProgress, 0.72, 0.94),
+    heroExit: smoothRange(normalizedProgress, 0.82, 1),
   };
 }
 
