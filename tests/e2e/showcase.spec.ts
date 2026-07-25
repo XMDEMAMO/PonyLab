@@ -114,6 +114,27 @@ test('uses a sharp desktop dossier and keeps the full portrait visible', async (
   expect(layout.portraitFit).toBe('contain');
 });
 
+test('renders an independent square portrait cell on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./about/');
+
+  const layout = await page.locator('[data-about-profile]').evaluate((profile) => {
+    const portrait = profile.querySelector<HTMLElement>('.about-dossier__portrait')!;
+    const identity = profile.querySelector<HTMLElement>('.about-dossier__identity')!;
+    const portraitRect = portrait.getBoundingClientRect();
+    const identityRect = identity.getBoundingClientRect();
+
+    return {
+      portraitRatio: portraitRect.width / portraitRect.height,
+      portraitHeight: portraitRect.height,
+      identityHeight: identityRect.height,
+    };
+  });
+
+  expect(layout.portraitRatio).toBeCloseTo(1, 1);
+  expect(layout.portraitHeight).toBeLessThan(layout.identityHeight);
+});
+
 for (const route of ['./projects/', './about/'] as const) {
   test(`${route} stays inside a 320px viewport`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });

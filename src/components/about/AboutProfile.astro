@@ -87,23 +87,22 @@ const { author, role, note, fields, status, socials } = Astro.props;
   .about-dossier {
     display: grid;
     grid-template-columns: minmax(21rem, 1.15fr) minmax(24rem, 1.45fr) minmax(14rem, 0.7fr);
-    min-height: clamp(32rem, 45vw, 40rem);
-    overflow: hidden;
-    border: 1px solid var(--color-line);
-    border-radius: 0;
-    background:
-      linear-gradient(135deg, color-mix(in srgb, var(--color-pink) 9%, transparent), transparent 48%),
-      color-mix(in srgb, var(--color-surface-strong) 92%, transparent);
-    box-shadow: var(--shadow-card);
+    align-items: start;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    min-height: 0;
   }
 
   .about-dossier__portrait {
     position: relative;
     display: grid;
-    min-height: 100%;
+    align-self: start;
+    min-height: 0;
+    aspect-ratio: 1;
     place-items: center;
     overflow: hidden;
+    border: 1px solid var(--color-line);
     background: color-mix(in srgb, var(--color-pink) 38%, var(--color-surface));
+    box-shadow: var(--shadow-card);
   }
 
   .about-dossier__portrait::after {
@@ -142,6 +141,11 @@ const { author, role, note, fields, status, socials } = Astro.props;
     justify-content: center;
     flex-direction: column;
     padding: clamp(1.5rem, 4vw, 3.5rem);
+    border: 1px solid var(--color-line);
+    background:
+      linear-gradient(135deg, color-mix(in srgb, var(--color-pink) 9%, transparent), transparent 48%),
+      color-mix(in srgb, var(--color-surface-strong) 92%, transparent);
+    box-shadow: var(--shadow-card);
   }
 
   .about-dossier__record,
@@ -238,8 +242,9 @@ const { author, role, note, fields, status, socials } = Astro.props;
     justify-content: center;
     flex-direction: column;
     padding: clamp(1.25rem, 3vw, 2rem);
-    border-left: 1px solid var(--color-line);
+    border: 1px solid var(--color-line);
     background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+    box-shadow: var(--shadow-card);
   }
 
   .about-dossier__status h3 {
@@ -280,8 +285,6 @@ const { author, role, note, fields, status, socials } = Astro.props;
       grid-template-columns: minmax(10rem, 0.4fr) minmax(0, 1fr);
       align-items: start;
       gap: var(--space-4) var(--space-8);
-      border-top: 1px solid var(--color-line);
-      border-left: 0;
     }
 
     .about-dossier__status > span { grid-column: 1; }
@@ -293,7 +296,7 @@ const { author, role, note, fields, status, socials } = Astro.props;
       grid-template-columns: 1fr;
     }
 
-    .about-dossier__portrait { min-height: 26rem; }
+    .about-dossier__portrait { min-height: 0; }
 
     .about-dossier__status {
       grid-column: 1;
