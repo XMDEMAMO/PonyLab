@@ -11,45 +11,103 @@ export interface Props {
 }
 
 const { hobbies, eyebrow, title, description } = Astro.props;
-const types = Object.keys(hobbyTypeMeta) as HobbyType[];
+const types = (Object.keys(hobbyTypeMeta) as HobbyType[]).filter((type) =>
+  hobbies.some((hobby) => hobby.type === type),
+);
+const counts = types.map((type) => ({
+  type,
+  label: hobbyTypeMeta[type].label,
+  count: hobbies.filter((hobby) => hobby.type === type).length,
+}));
 ---
 
-<section class="hobby-showcase" aria-labelledby="hobby-showcase-title">
-  <header class="hobby-showcase__header">
+<section class="hobby-showcase" data-hobby-showcase aria-labelledby="hobby-showcase-title">
+  <header>
     <p>{eyebrow}</p>
     <h2 id="hobby-showcase-title">{title}</h2>
     <span>{description}</span>
   </header>
 
-  <div class="hobby-showcase__groups">
-    {types.map((type) => {
-      const meta = hobbyTypeMeta[type];
-      const items = hobbies.filter((hobby) => hobby.type === type);
+  <div class="hobby-filter" data-hobby-filter hidden>
+    <div role="group" aria-label="兴趣类型筛选">
+      <button type="button" data-hobby-filter-value="all" aria-pressed="true">
+        全部 <span>{hobbies.length}</span>
+      </button>
+      {counts.map(({ type, label, count }) => (
+        <button type="button" data-hobby-filter-value={type} aria-pressed="false">
+          {label} <span>{count}</span>
+        </button>
+      ))}
+    </div>
+    <p data-hobby-filter-status aria-live="polite">当前显示全部 {hobbies.length} 项。</p>
+  </div>
 
-      return (
-        <section class="hobby-group" aria-labelledby={`hobby-group-${type}`}>
-          <header>
-            <div>
-              <p>{meta.eyebrow}</p>
-              <h3 id={`hobby-group-${type}`}>{meta.label}</h3>
-            </div>
-            <span>{meta.description}</span>
-          </header>
-          <div class="hobby-group__grid" role="list">
-            {items.map((hobby, index) => <HobbyCard hobby={hobby} index={index} />)}
-          </div>
-        </section>
-      );
-    })}
+  <div class="hobby-grid" data-hobby-grid role="list">
+    {hobbies.map((hobby, index) => <HobbyCard hobby={hobby} index={index} />)}
   </div>
 </section>
 
-<style>
-  .hobby-showcase { display: grid; gap: var(--space-12); }
+<script>
+  import { registerClientLifecycle } from '../../utils/client-lifecycle';
 
-  .hobby-showcase__header > p,
-  .hobby-group header p {
-    color: var(--color-accent-warm);
+  registerClientLifecycle('hobby-filter', () => {
+    const cleanups = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-hobby-showcase]'),
+      (root) => {
+        const controller = new AbortController();
+        const filter = root.querySelector<HTMLElement>('[data-hobby-filter]');
+        const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-hobby-filter-value]')];
+        const cards = [...root.querySelectorAll<HTMLElement>('[data-hobby-card]')];
+        const status = root.querySelector<HTMLElement>('[data-hobby-filter-status]');
+        if (!filter || !status || buttons.length === 0) return () => controller.abort();
+
+        filter.hidden = false;
+
+        const applyFilter = (value: string) => {
+          let visibleCount = 0;
+
+          for (const card of cards) {
+            const visible = value === 'all' || card.dataset.hobbyType === value;
+            card.hidden = !visible;
+            if (visible) visibleCount += 1;
+          }
+
+          for (const button of buttons) {
+            button.setAttribute(
+              'aria-pressed',
+              String(button.dataset.hobbyFilterValue === value),
+            );
+          }
+
+          const label = value === 'all'
+            ? '全部'
+            : buttons.find((button) => button.dataset.hobbyFilterValue === value)
+              ?.childNodes[0]?.textContent?.trim() ?? value;
+          status.textContent = `当前显示${label} ${visibleCount} 项。`;
+        };
+
+        buttons.forEach((button) => {
+          button.addEventListener('click', () => {
+            applyFilter(button.dataset.hobbyFilterValue ?? 'all');
+          }, { signal: controller.signal });
+        });
+
+        return () => controller.abort();
+      },
+    );
+
+    return () => cleanups.forEach((cleanup) => cleanup());
+  });
+</script>
+
+<style>
+  .hobby-showcase {
+    display: grid;
+    gap: clamp(2rem, 6vw, 4rem);
+  }
+
+  .hobby-showcase > header > p {
+    color: var(--color-pink);
     font-family: var(--font-mono);
     font-size: 0.7rem;
     font-weight: 700;
@@ -57,61 +115,80 @@ const types = Object.keys(hobbyTypeMeta) as HobbyType[];
     text-transform: uppercase;
   }
 
-  .hobby-showcase__header h2 {
+  .hobby-showcase > header h2 {
     margin-top: var(--space-3);
-    font-size: clamp(2rem, 6vw, 4rem);
-    line-height: 1.04;
-    letter-spacing: -0.05em;
+    font-size: clamp(2.8rem, 7vw, 5.4rem);
+    line-height: 1;
+    letter-spacing: -0.055em;
   }
 
-  .hobby-showcase__header > span {
+  .hobby-showcase > header > span {
     display: block;
     max-width: 44rem;
     margin-top: var(--space-4);
-    color: var(--color-text-muted);
+    color: var(--color-muted);
   }
 
-  .hobby-showcase__groups { display: grid; gap: clamp(3rem, 8vw, 6rem); }
-
-  .hobby-group {
-    display: grid;
-    grid-template-columns: minmax(10rem, 0.28fr) minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 3rem);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--color-border);
-  }
-
-  .hobby-group > header h3 {
-    margin-top: var(--space-2);
-    font-size: clamp(1.35rem, 3vw, 2rem);
-    line-height: 1.15;
-  }
-
-  .hobby-group > header > span {
-    display: block;
-    margin-top: var(--space-3);
-    color: var(--color-text-muted);
-    font-size: 0.84rem;
-  }
-
-  .hobby-group__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .hobby-filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: var(--space-4);
   }
 
+  .hobby-filter > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .hobby-filter button {
+    min-height: 2.65rem;
+    padding-inline: var(--space-4);
+    color: var(--color-muted);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .hobby-filter button span {
+    margin-left: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+  }
+
+  .hobby-filter button[aria-pressed='true'] {
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+  }
+
+  .hobby-filter > p {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .hobby-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
   @media (max-width: 63.99rem) {
-    .hobby-group { grid-template-columns: 1fr; }
-    .hobby-group > header { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-    .hobby-group > header > span { margin-top: 0; }
+    .hobby-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   @media (max-width: 47.99rem) {
-    .hobby-group__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hobby-filter { align-items: stretch; flex-direction: column; }
   }
 
   @media (max-width: 31.99rem) {
-    .hobby-group > header { grid-template-columns: 1fr; }
-    .hobby-group__grid { grid-template-columns: 1fr; }
+    .hobby-grid { grid-template-columns: 1fr; }
   }
 </style>

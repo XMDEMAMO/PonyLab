@@ -12,47 +12,51 @@ export interface Props {
     avatarAlt: string;
   };
   role: string;
-  location: string;
   note: string;
+  fields: readonly { label: string; value: string }[];
+  status: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    items: readonly { label: string; value: string }[];
+  };
   socials: readonly SocialLink[];
 }
 
-const { author, role, location, note, socials } = Astro.props;
+const { author, role, note, fields, status, socials } = Astro.props;
 ---
 
-<section class="about-profile" aria-labelledby="about-profile-title">
-  <div class="about-profile__portrait">
+<section class="about-dossier" data-about-profile aria-labelledby="about-profile-title">
+  <div class="about-dossier__portrait">
     <Image
       src={author.avatar}
       alt={author.avatarAlt}
-      widths={[240, 360, 480]}
-      sizes="(max-width: 48rem) 11rem, 18rem"
+      widths={[320, 480, 640]}
+      sizes="(max-width: 48rem) calc(100vw - 3rem), (max-width: 64rem) 38vw, 30vw"
       format="webp"
-      quality={80}
+      quality={82}
       loading="eager"
     />
-    <span aria-hidden="true">PONY / ID</span>
+    <span aria-hidden="true">PONY / ID 001</span>
   </div>
 
-  <div class="about-profile__content">
-    <p class="about-profile__eyebrow">Profile record / 001</p>
+  <div class="about-dossier__identity">
+    <p class="about-dossier__record">Profile record / 001</p>
+    <p class="about-dossier__role">Identity / {role}</p>
     <h2 id="about-profile-title">{author.name}</h2>
-    <p class="about-profile__role">{role}</p>
-    <p class="about-profile__bio">{author.bio}</p>
-    <p class="about-profile__note">{note}</p>
+    <p class="about-dossier__bio">{author.bio}</p>
+    <p class="about-dossier__note">{note}</p>
 
-    <dl>
-      <div>
-        <dt>Location</dt>
-        <dd>{location}</dd>
-      </div>
-      <div>
-        <dt>Base</dt>
-        <dd>PonyLab</dd>
-      </div>
+    <dl class="about-dossier__fields">
+      {fields.map((field) => (
+        <div>
+          <dt>{field.label}</dt>
+          <dd>{field.value}</dd>
+        </div>
+      ))}
     </dl>
 
-    <div class="about-profile__socials" aria-label="社交链接">
+    <nav class="about-dossier__socials" aria-label="社交链接">
       {socials.map((social) => isSafeExternalUrl(social.href) ? (
         <a href={social.href} target="_blank" rel="noopener noreferrer">
           {social.label}<span aria-hidden="true">↗</span>
@@ -61,160 +65,248 @@ const { author, role, location, note, socials } = Astro.props;
       ) : (
         <span>{social.label}</span>
       ))}
-    </div>
+    </nav>
   </div>
+
+  <aside class="about-dossier__status" aria-labelledby="about-status-title">
+    <p>{status.eyebrow}</p>
+    <h3 id="about-status-title">{status.title}</h3>
+    <span>{status.description}</span>
+    <dl>
+      {status.items.map((item, index) => (
+        <div>
+          <dt>{String(index + 1).padStart(2, '0')} / {item.label}</dt>
+          <dd>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </aside>
 </section>
 
 <style>
-  .about-profile {
+  .about-dossier {
     display: grid;
-    grid-template-columns: minmax(15rem, 0.72fr) minmax(0, 1.28fr);
-    gap: clamp(1.5rem, 5vw, 4.5rem);
-    padding: clamp(1.25rem, 4vw, 2.5rem);
+    grid-template-columns: minmax(21rem, 1.15fr) minmax(24rem, 1.45fr) minmax(14rem, 0.7fr);
+    align-items: start;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    min-height: 0;
+  }
+
+  .about-dossier__portrait {
+    position: relative;
+    display: grid;
+    align-self: start;
+    min-height: 0;
+    aspect-ratio: 1;
+    place-items: center;
     overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background:
-      linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 13%, transparent), transparent 55%),
-      color-mix(in srgb, var(--color-surface) 86%, transparent);
+    border: 1px solid var(--color-line);
+    background: color-mix(in srgb, var(--color-pink) 38%, var(--color-surface));
     box-shadow: var(--shadow-card);
   }
 
-  .about-profile__portrait {
-    position: relative;
-    min-height: 22rem;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: calc(var(--radius-lg) - 0.3rem);
-    background: var(--color-bg-elevated);
-  }
-
-  .about-profile__portrait::after {
+  .about-dossier__portrait::after {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, transparent 55%, rgb(7 17 24 / 58%));
+    background:
+      linear-gradient(180deg, transparent 58%, rgb(6 14 22 / 48%)),
+      linear-gradient(140deg, color-mix(in srgb, var(--color-blue) 16%, transparent), transparent 52%);
     content: '';
     pointer-events: none;
   }
 
-  .about-profile__portrait :global(img) {
+  .about-dossier__portrait :global(img) {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
   }
 
-  .about-profile__portrait > span {
+  .about-dossier__portrait > span {
     position: absolute;
     z-index: 1;
     right: var(--space-4);
     bottom: var(--space-4);
-    color: #edf5f7;
+    padding: 0.35rem 0.62rem;
+    color: #f5f7f8;
+    background: rgb(9 17 25 / 58%);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
   }
 
-  .about-profile__content {
+  .about-dossier__identity {
     display: flex;
     min-width: 0;
     justify-content: center;
     flex-direction: column;
-    padding-block: var(--space-4);
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    border: 1px solid var(--color-line);
+    background:
+      linear-gradient(135deg, color-mix(in srgb, var(--color-pink) 9%, transparent), transparent 48%),
+      color-mix(in srgb, var(--color-surface-strong) 92%, transparent);
+    box-shadow: var(--shadow-card);
   }
 
-  .about-profile__eyebrow {
-    color: var(--color-accent-warm);
+  .about-dossier__record,
+  .about-dossier__status > p {
+    color: var(--color-yellow);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.13em;
     text-transform: uppercase;
   }
 
-  h2 {
-    margin-top: var(--space-3);
-    font-size: clamp(2rem, 5vw, 4.2rem);
-    line-height: 1.02;
-    letter-spacing: -0.05em;
-  }
-
-  .about-profile__role {
-    margin-top: var(--space-3);
-    color: var(--color-accent);
+  .about-dossier__role {
+    margin-top: var(--space-5);
+    color: var(--color-muted);
     font-family: var(--font-mono);
-    font-size: 0.82rem;
-  }
-
-  .about-profile__bio,
-  .about-profile__note {
-    max-width: 60ch;
-    margin-top: var(--space-5, 1.25rem);
-    color: var(--color-text-muted);
-    line-height: 1.8;
-  }
-
-  .about-profile__note {
-    padding: var(--space-4);
-    border-left: 0.2rem solid var(--color-accent);
-    background: color-mix(in srgb, var(--color-bg-elevated) 64%, transparent);
-  }
-
-  dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-    margin-top: var(--space-6);
-  }
-
-  dl div {
-    min-width: 0;
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--color-bg-elevated) 60%, transparent);
-  }
-
-  dt {
-    color: var(--color-text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.72rem;
+    font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
-  dd { margin-top: var(--space-1); overflow-wrap: anywhere; }
+  .about-dossier__identity h2 {
+    max-width: 12ch;
+    margin-top: var(--space-4);
+    font-size: clamp(2.8rem, 6vw, 5.8rem);
+    line-height: 0.98;
+    letter-spacing: -0.06em;
+    text-wrap: balance;
+  }
 
-  .about-profile__socials {
+  .about-dossier__bio,
+  .about-dossier__note {
+    max-width: 54ch;
+    margin-top: var(--space-5);
+    color: var(--color-muted);
+    line-height: 1.8;
+  }
+
+  .about-dossier__note {
+    color: var(--color-pink);
+    font-weight: 700;
+  }
+
+  .about-dossier__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: var(--space-8);
+    border-top: 1px solid var(--color-line);
+    border-left: 1px solid var(--color-line);
+  }
+
+  .about-dossier__fields > div {
+    min-width: 0;
+    padding: var(--space-4);
+    border-right: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  dt {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin-top: var(--space-2);
+    overflow-wrap: anywhere;
+    font-weight: 700;
+  }
+
+  .about-dossier__socials {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--space-4);
     margin-top: var(--space-6);
   }
 
-  .about-profile__socials a,
-  .about-profile__socials > span {
-    display: inline-flex;
-    min-height: 2.65rem;
-    align-items: center;
-    gap: var(--space-2);
-    padding-inline: var(--space-4);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    background: var(--color-bg-elevated);
-    font-size: 0.8rem;
+  .about-dossier__socials a,
+  .about-dossier__socials > span {
+    color: var(--color-ink);
+    font-size: 0.78rem;
     font-weight: 700;
     text-decoration: none;
   }
 
-  .about-profile__socials > span { color: var(--color-text-muted); }
+  .about-dossier__socials > span { color: var(--color-muted); }
+
+  .about-dossier__status {
+    display: flex;
+    min-width: 0;
+    justify-content: center;
+    flex-direction: column;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--color-line);
+    background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+    box-shadow: var(--shadow-card);
+  }
+
+  .about-dossier__status h3 {
+    margin-top: var(--space-3);
+    font-size: clamp(1.35rem, 2.5vw, 2rem);
+  }
+
+  .about-dossier__status > span {
+    display: block;
+    margin-top: var(--space-3);
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    line-height: 1.65;
+  }
+
+  .about-dossier__status dl {
+    display: grid;
+    margin-top: var(--space-6);
+  }
+
+  .about-dossier__status dl > div {
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .about-dossier__status dd {
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 63.99rem) {
+    .about-dossier {
+      grid-template-columns: minmax(15rem, 0.78fr) minmax(0, 1.22fr);
+    }
+
+    .about-dossier__status {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(10rem, 0.4fr) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-4) var(--space-8);
+    }
+
+    .about-dossier__status > span { grid-column: 1; }
+    .about-dossier__status dl { grid-area: 1 / 2 / 4; margin-top: 0; }
+  }
 
   @media (max-width: 47.99rem) {
-    .about-profile { grid-template-columns: 1fr; }
-    .about-profile__portrait { min-height: 18rem; }
+    .about-dossier {
+      grid-template-columns: 1fr;
+    }
+
+    .about-dossier__portrait { min-height: 0; }
+
+    .about-dossier__status {
+      grid-column: 1;
+      grid-template-columns: 1fr;
+    }
+
+    .about-dossier__status dl { grid-area: auto; }
   }
 
   @media (max-width: 25rem) {
-    dl { grid-template-columns: 1fr; }
+    .about-dossier__fields { grid-template-columns: 1fr; }
   }
 </style>

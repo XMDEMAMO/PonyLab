@@ -14,6 +14,7 @@ export interface PostData {
 export interface PostRecord<TData extends PostData = PostData> {
   id: string;
   data: TData;
+  body?: string;
 }
 
 export interface AdjacentPosts<TPost extends PostRecord = PostRecord> {

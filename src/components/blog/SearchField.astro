@@ -1,5 +1,5 @@
 <form class="search-field" data-search-form role="search">
-  <label for="blog-search">全文搜索</label>
+  <label for="blog-search">搜索文章</label>
   <div class="search-field__control">
     <input
       id="blog-search"
@@ -7,16 +7,16 @@
       name="q"
       maxlength="120"
       autocomplete="off"
-      placeholder="搜索标题、摘要和文章正文"
-      aria-describedby="blog-search-guidance blog-search-runtime"
+      placeholder="搜索标题、摘要或 Tag（按 / 聚焦）"
+      aria-describedby="blog-search-guidance"
       data-search-input
     />
+    <button type="button" data-search-clear hidden>清空</button>
     <button type="submit">搜索</button>
   </div>
   <p id="blog-search-guidance" class="search-field__guidance" data-search-guidance>
-    正式构建使用 Pagefind 中文全文索引；开发服务器提供标题、摘要和标签的轻量预览。
+    标题、摘要和 Tag 联合匹配；按 Esc 清空搜索并退出输入框。
   </p>
-  <p id="blog-search-runtime" class="search-field__runtime" data-search-runtime aria-live="polite"></p>
 </form>
 
 <style>
@@ -32,7 +32,7 @@
 
   .search-field__control {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     gap: var(--space-2);
   }
 
@@ -55,14 +55,9 @@
     font-weight: 750;
   }
 
-  .search-field__guidance,
-  .search-field__runtime {
+  .search-field__guidance {
     color: var(--color-text-muted);
     font-size: 0.82rem;
-  }
-
-  .search-field__runtime:empty {
-    display: none;
   }
 
   @media (max-width: 31.99rem) {

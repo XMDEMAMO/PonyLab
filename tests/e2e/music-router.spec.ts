@@ -83,7 +83,7 @@ test.describe('ClientRouter and persistent music', () => {
     await expect(page.locator('[data-music-audio]')).toHaveCount(1);
     await expect.poll(() => audio.evaluate((element) => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(timeBeforeRoute);
 
-    await page.locator('[data-blog-post] h3 a').click();
+    await page.locator('[data-blog-post] .archive-post').click();
     await expect(page).toHaveURL(/\/PonyLab\/blog\/astro\/ponylab-content-foundation\/$/);
     await expect(page.locator('[data-music-audio]')).toHaveCount(1);
     await expect(page.locator('[data-article-content]')).toBeVisible();

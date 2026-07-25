@@ -3,19 +3,24 @@ import type { HobbyRecord, HobbyType } from '../types/showcase';
 
 export const hobbyTypeMeta = {
   works: {
-    label: '喜欢的作品',
+    label: '作品',
     eyebrow: 'Stories / 01',
     description: '会反复想起的作品与世界观。',
   },
   characters: {
-    label: '喜欢的角色',
+    label: '角色',
     eyebrow: 'Characters / 02',
     description: '在设计、叙事或气质上留下印象的角色。',
   },
   games: {
-    label: '正在玩的游戏',
+    label: '游戏',
     eyebrow: 'Games / 03',
     description: '偶尔离开编辑器时，会打开的游戏与互动世界。',
+  },
+  anime: {
+    label: '番剧',
+    eyebrow: 'Anime / 04',
+    description: '想放进档案里反复回看的动画与片段。',
   },
 } as const satisfies Record<
   HobbyType,
@@ -44,12 +49,12 @@ export const hobbies = [
     isPlaceholder: true,
   },
   {
-    slug: 'work-placeholder-03',
-    type: 'works',
-    name: '作品条目待填写 03',
+    slug: 'anime-placeholder-01',
+    type: 'anime',
+    name: '番剧条目待填写 01',
     image: defaultCover,
-    imageAlt: '作品图片待替换，当前使用通用占位插画',
-    summary: '作品简短说明待填写。',
+    imageAlt: '番剧图片待替换，当前使用通用占位插画',
+    summary: '番剧简短说明待填写。',
     objectPosition: '72% 48%',
     isPlaceholder: true,
   },

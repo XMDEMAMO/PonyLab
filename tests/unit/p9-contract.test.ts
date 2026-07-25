@@ -18,7 +18,7 @@ describe('P9 Pagefind build contract', () => {
     expect(packageJson.scripts['build:search']).toContain('pagefind --site dist');
   });
 
-  it('indexes only the article body and configures the base path before init', async () => {
+  it('keeps the article build index while blog filtering uses lightweight metadata', async () => {
     const [markdown, explorer] = await Promise.all([
       read('src/components/article/MarkdownContent.astro'),
       read('src/components/blog/BlogExplorer.astro'),
@@ -26,7 +26,10 @@ describe('P9 Pagefind build contract', () => {
 
     expect(markdown).toContain('data-pagefind-body');
     expect(markdown).toContain('data-pagefind-meta');
-    expect(explorer.indexOf('module.options')).toBeLessThan(explorer.indexOf('module.init'));
-    expect(explorer).toContain('import.meta.env.BASE_URL');
+    expect(explorer).toContain('data-blog-index');
+    expect(explorer).toContain('indexed.title');
+    expect(explorer).toContain('indexed.description');
+    expect(explorer).toContain('indexed.tags');
+    expect(explorer).not.toContain('pagefind.js');
   });
 });

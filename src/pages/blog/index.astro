@@ -2,21 +2,28 @@
 import { getCollection } from 'astro:content';
 
 import BlogExplorer from '../../components/blog/BlogExplorer.astro';
+import ArchiveList from '../../components/blog/ArchiveList.astro';
 import EmptyState from '../../components/blog/EmptyState.astro';
 import FilterStatus from '../../components/blog/FilterStatus.astro';
 import Pagination from '../../components/blog/Pagination.astro';
-import PostList from '../../components/blog/PostList.astro';
 import SearchField from '../../components/blog/SearchField.astro';
 import TagFilter from '../../components/blog/TagFilter.astro';
 import PageHeader from '../../components/global/PageHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCategoryCounts, getTagCounts } from '../../utils/blog';
+import {
+  createBlogSearchIndex,
+  getCategoryCounts,
+  getTagCounts,
+  groupPostsByArchive,
+} from '../../utils/blog';
 import { sitePaths } from '../../utils/paths';
 import { filterPublishedPosts, sortPosts } from '../../utils/posts';
 
 const posts = sortPosts(filterPublishedPosts(await getCollection('blog')));
 const tagCounts = getTagCounts(posts);
 const categoryCounts = getCategoryCounts(posts);
+const groups = groupPostsByArchive(posts);
+const searchIndex = createBlogSearchIndex(posts);
 ---
 
 <BaseLayout
@@ -26,9 +33,9 @@ const categoryCounts = getCategoryCounts(posts);
 >
   <div class="page-shell blog-page__shell">
     <PageHeader
-      eyebrow="Notebook / Index"
-      title="博客"
-      subtitle="这里保留完整的已发布文章列表；筛选和分页是可选的渐进增强。"
+      eyebrow="Notebook / Archive"
+      title="文章归档"
+      subtitle="按年份浏览记录；搜索、Tag 与分类可以叠加筛选。"
       count={posts.length}
     />
 
@@ -36,7 +43,7 @@ const categoryCounts = getCategoryCounts(posts);
       <a href={sitePaths.page('/archive/')}>浏览完整归档 <span aria-hidden="true">→</span></a>
     </nav>
 
-    <BlogExplorer>
+    <BlogExplorer index={searchIndex}>
       <SearchField slot="filters" />
       <TagFilter
         slot="filters"
@@ -45,7 +52,7 @@ const categoryCounts = getCategoryCounts(posts);
         enhanced
       />
       <FilterStatus slot="status" total={posts.length} />
-      <PostList slot="posts" posts={posts} />
+      <ArchiveList slot="posts" groups={groups} filterable />
       <EmptyState
         slot="empty"
         hidden={posts.length > 0}
@@ -74,12 +81,8 @@ const categoryCounts = getCategoryCounts(posts);
     min-height: 2.75rem;
     align-items: center;
     gap: var(--space-2);
-    padding-inline: var(--space-4);
-    color: var(--color-text);
+    color: var(--color-ink);
     font-weight: 700;
     text-decoration: none;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
   }
 </style>

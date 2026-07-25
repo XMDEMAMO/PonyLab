@@ -1,6 +1,13 @@
 ---
-import { BLOG_PAGE_SIZE } from '../../utils/blog';
+import { BLOG_PAGE_SIZE, type SearchPost } from '../../utils/blog';
 import { sitePaths } from '../../utils/paths';
+
+export interface Props {
+  index: readonly SearchPost[];
+}
+
+const { index } = Astro.props;
+const serializedIndex = JSON.stringify(index).replaceAll('<', '\\u003c');
 ---
 
 <section
@@ -10,6 +17,7 @@ import { sitePaths } from '../../utils/paths';
   data-blog-url={sitePaths.page('/blog/')}
   aria-label="文章浏览器"
 >
+  <script is:inline type="application/json" data-blog-index set:html={serializedIndex}></script>
   <div class="blog-explorer__toolbar">
     <slot name="filters" />
     <slot name="status" />
@@ -24,62 +32,33 @@ import { sitePaths } from '../../utils/paths';
     parseBlogSearchParams,
     serializeBlogSearchParams,
     type BlogSearchState,
+    type SearchPost,
   } from '../../utils/blog';
-  import {
-    createPagefindBundleConfig,
-    normalizeSearchResultPath,
-  } from '../../utils/search';
   import { registerClientLifecycle } from '../../utils/client-lifecycle';
 
-  interface FilterableCard extends HTMLElement {
+  interface FilterablePost extends HTMLElement {
     dataset: DOMStringMap & {
       postId?: string;
       postCategory?: string;
       postTags?: string;
       postTitle?: string;
       postDescription?: string;
-      postUrl?: string;
     };
   }
 
-  interface PagefindData {
-    url: string;
-    meta?: Record<string, string | undefined>;
-  }
-
-  interface PagefindApi {
-    options: (options: { bundlePath: string }) => Promise<void> | void;
-    init: () => Promise<void>;
-    search: (query: string) => Promise<{
-      results: Array<{ data: () => Promise<PagefindData> }>;
-    }>;
-  }
-
-  let pagefindPromise: Promise<PagefindApi> | undefined;
-
-  const getPagefind = async (): Promise<PagefindApi> => {
-    if (!pagefindPromise) {
-      pagefindPromise = (async () => {
-        const config = createPagefindBundleConfig(import.meta.env.BASE_URL);
-        const module = (await import(/* @vite-ignore */ config.scriptUrl)) as PagefindApi;
-
-        await module.options({ bundlePath: config.bundlePath });
-        await module.init();
-        return module;
-      })();
-    }
-
-    return pagefindPromise;
-  };
+  const normalizeSearchText = (value: string) =>
+    value.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLocaleLowerCase('zh-CN');
 
   const initializeBlogExplorer = (explorer: HTMLElement) => {
     const controller = new AbortController();
-    const pageSize = Number(explorer.dataset.pageSize) || 8;
+    const pageSize = Number(explorer.dataset.pageSize) || 12;
     const blogUrl = explorer.dataset.blogUrl ?? window.location.pathname;
     const cards = Array.from(
-      explorer.querySelectorAll<FilterableCard>('[data-blog-post]'),
+      explorer.querySelectorAll<FilterablePost>('[data-blog-post]'),
     );
-    const list = explorer.querySelector<HTMLElement>('[data-post-list]');
+    const yearGroups = Array.from(
+      explorer.querySelectorAll<HTMLElement>('[data-archive-year]'),
+    );
     const empty = explorer.querySelector<HTMLElement>('[data-blog-empty]');
     const status = explorer.querySelector<HTMLElement>('[data-filter-status]');
     const clear = explorer.querySelector<HTMLAnchorElement>('[data-filter-clear]');
@@ -93,122 +72,68 @@ import { sitePaths } from '../../utils/paths';
     );
     const searchForm = explorer.querySelector<HTMLFormElement>('[data-search-form]');
     const searchInput = explorer.querySelector<HTMLInputElement>('[data-search-input]');
-    const searchRuntime = explorer.querySelector<HTMLElement>('[data-search-runtime]');
-    const initialCards = [...cards];
-    const cardsById = new Map(cards.map((card) => [card.dataset.postId, card]));
-    const cardsByPath = new Map(
-      cards.flatMap((card) => {
-        const url = card.dataset.postUrl;
-        return url
-          ? [[normalizeSearchResultPath(url, import.meta.env.BASE_URL), card] as const]
-          : [];
-      }),
-    );
+    const searchClear = explorer.querySelector<HTMLButtonElement>('[data-search-clear]');
+    const indexElement = explorer.querySelector<HTMLScriptElement>('[data-blog-index]');
+    const parsedIndex = indexElement?.textContent
+      ? JSON.parse(indexElement.textContent) as SearchPost[]
+      : [];
+    const indexById = new Map(parsedIndex.map((post) => [post.id, post]));
+    const searchableByCard = new Map(cards.map((card) => {
+      const indexed = card.dataset.postId
+        ? indexById.get(card.dataset.postId)
+        : undefined;
+      const text = indexed
+        ? [indexed.title, indexed.description, indexed.category, ...indexed.tags].join(' ')
+        : [
+            card.dataset.postTitle,
+            card.dataset.postDescription,
+            card.dataset.postTags,
+          ].filter(Boolean).join(' ');
+
+      return [card, normalizeSearchText(text)] as const;
+    }));
     let state = parseBlogSearchParams(new URLSearchParams(window.location.search));
-    let renderVersion = 0;
     let searchTimer = 0;
     let pendingInputBaseHref: string | undefined;
 
     copy?.removeAttribute('hidden');
 
-    const applyMetadataFilters = (orderedCards: readonly FilterableCard[]) =>
-      orderedCards.filter((card) => {
-        const tagSlugs = card.dataset.postTags?.split(/\s+/).filter(Boolean) ?? [];
+    const render = () => {
+      const terms = normalizeSearchText(state.q ?? '').split(' ').filter(Boolean);
+      const matches = cards.filter((card) => {
+        const tagSlugs = card.dataset.postTags?.split(/\s+/u).filter(Boolean) ?? [];
+        const searchable = searchableByCard.get(card) ?? '';
 
         return (
+          terms.every((term) => searchable.includes(term)) &&
           (!state.tag || tagSlugs.includes(state.tag)) &&
           (!state.category || card.dataset.postCategory === state.category)
         );
       });
-
-    const searchCards = async (): Promise<FilterableCard[]> => {
-      if (!state.q) {
-        if (searchRuntime) searchRuntime.textContent = '';
-        return initialCards;
-      }
-
-      if (import.meta.env.DEV) {
-        const query = state.q.toLocaleLowerCase('zh-CN');
-        if (searchRuntime) {
-          searchRuntime.textContent =
-            '开发预览仅搜索标题、摘要和标签；运行 npm run build 后使用 preview 可验证 Pagefind 全文搜索。';
-        }
-        return initialCards.filter((card) =>
-          [card.dataset.postTitle, card.dataset.postDescription, card.dataset.postTags]
-            .filter(Boolean)
-            .join(' ')
-            .toLocaleLowerCase('zh-CN')
-            .includes(query),
-        );
-      }
-
-      if (searchRuntime) searchRuntime.textContent = '正在查询全文索引…';
-
-      try {
-        const pagefind = await getPagefind();
-        const response = await pagefind.search(state.q);
-        const resultData = await Promise.all(
-          response.results.map((result) => result.data()),
-        );
-        const seen = new Set<FilterableCard>();
-        const ranked = resultData.flatMap((result) => {
-          const postId = result.meta?.postId;
-          const card =
-            (postId ? cardsById.get(postId) : undefined) ??
-            cardsByPath.get(
-              normalizeSearchResultPath(result.url, import.meta.env.BASE_URL),
-            );
-
-          if (!card || seen.has(card)) return [];
-          seen.add(card);
-          return [card];
-        });
-
-        if (searchRuntime) searchRuntime.textContent = 'Pagefind 已按正文相关度排序。';
-        return ranked;
-      } catch (error) {
-        console.error('Pagefind initialization failed.', error);
-        if (searchRuntime) {
-          searchRuntime.textContent =
-            '全文索引暂时不可用，已保留标题、摘要、标签筛选和静态文章入口。';
-        }
-        return initialCards;
-      }
-    };
-
-    const render = async () => {
-      const version = ++renderVersion;
-      const searchedCards = await searchCards();
-      if (version !== renderVersion) return;
-
-      const matches = applyMetadataFilters(searchedCards);
       const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
-      state.page = Math.min(Math.max(1, state.page), totalPages);
-      const start = (state.page - 1) * pageSize;
-      const visible = new Set(matches.slice(start, start + pageSize));
+      const currentPage = Math.min(Math.max(1, state.page), totalPages);
+      const pageStart = (currentPage - 1) * pageSize;
+      const visibleCards = new Set(matches.slice(pageStart, pageStart + pageSize));
 
-      for (const card of searchedCards) list?.append(card);
-      for (const card of initialCards) {
-        if (!searchedCards.includes(card)) list?.append(card);
+      state = { ...state, page: currentPage };
+      for (const card of cards) card.hidden = !visibleCards.has(card);
+      for (const group of yearGroups) {
+        group.hidden = !Array.from(group.querySelectorAll<HTMLElement>('[data-blog-post]'))
+          .some((card) => !card.hidden);
       }
 
-      for (const card of cards) card.hidden = !visible.has(card);
-
-      if (list) list.hidden = matches.length === 0;
-      if (empty) empty.hidden = matches.length !== 0;
+      if (empty) empty.hidden = matches.length > 0;
       if (status) {
-        status.textContent = cards.length === 0
-          ? '暂时还没有已发布文章。'
-          : matches.length === 0
-            ? '没有符合当前条件的文章。'
-            : `共 ${matches.length} 篇文章，当前显示第 ${start + 1}–${Math.min(start + pageSize, matches.length)} 篇。`;
+        status.textContent = matches.length === cards.length
+          ? `共 ${cards.length} 篇文章。`
+          : `找到 ${matches.length} 篇文章，共 ${cards.length} 篇。`;
       }
-      if (copy) copy.textContent = '复制当前链接';
-      if (clear) clear.hidden = !state.q && !state.tag && !state.category;
+      if (clear) clear.hidden = !(state.q || state.tag || state.category || state.page > 1);
+      if (searchClear) searchClear.hidden = !state.q;
       if (pagination) pagination.hidden = matches.length === 0 || totalPages <= 1;
-      if (paginationStatus) paginationStatus.textContent = `第 ${state.page} / ${totalPages} 页`;
-      if (previous) previous.disabled = state.page <= 1;
-      if (next) next.disabled = state.page >= totalPages;
+      if (paginationStatus) paginationStatus.textContent = `第 ${currentPage} / ${totalPages} 页`;
+      if (previous) previous.disabled = currentPage <= 1;
+      if (next) next.disabled = currentPage >= totalPages;
 
       for (const link of filterLinks) {
         const kind = link.dataset.filterKind as 'tag' | 'category' | undefined;
@@ -222,7 +147,7 @@ import { sitePaths } from '../../utils/paths';
       }
     };
 
-    const commit = async (
+    const commit = (
       nextState: BlogSearchState,
       mode: 'push' | 'replace' = 'push',
     ) => {
@@ -237,7 +162,7 @@ import { sitePaths } from '../../utils/paths';
         pendingInputBaseHref = undefined;
       }
       window.history[mode === 'push' ? 'pushState' : 'replaceState']({}, '', href);
-      await render();
+      render();
     };
 
     for (const link of filterLinks) {
@@ -254,6 +179,7 @@ import { sitePaths } from '../../utils/paths';
           event.shiftKey ||
           event.altKey
         ) return;
+
         event.preventDefault();
         commit({ ...state, [kind]: state[kind] === value ? undefined : value, page: 1 });
       }, { signal: controller.signal });
@@ -262,6 +188,11 @@ import { sitePaths } from '../../utils/paths';
     clear?.addEventListener('click', (event) => {
       event.preventDefault();
       commit({ page: 1 });
+    }, { signal: controller.signal });
+
+    searchClear?.addEventListener('click', () => {
+      commit({ ...state, q: undefined, page: 1 });
+      searchInput?.focus();
     }, { signal: controller.signal });
 
     searchForm?.addEventListener('submit', (event) => {
@@ -275,7 +206,25 @@ import { sitePaths } from '../../utils/paths';
       searchTimer = window.setTimeout(() => {
         pendingInputBaseHref ??= window.location.href;
         commit({ ...state, q: searchInput.value, page: 1 }, 'replace');
-      }, 280);
+      }, 180);
+    }, { signal: controller.signal });
+
+    searchInput?.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      window.clearTimeout(searchTimer);
+      commit({ ...state, q: undefined, page: 1 });
+      searchInput.blur();
+    }, { signal: controller.signal });
+
+    document.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement | null;
+      const acceptsText = target?.matches('input, textarea, select, [contenteditable="true"]');
+
+      if (event.key === '/' && !acceptsText && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        searchInput?.focus();
+      }
     }, { signal: controller.signal });
 
     previous?.addEventListener('click', () => {
@@ -322,22 +271,13 @@ import { sitePaths } from '../../utils/paths';
 <style>
   .blog-explorer {
     display: grid;
-    gap: var(--space-8);
+    gap: clamp(2.5rem, 7vw, 5rem);
     padding-bottom: clamp(4rem, 9vw, 7rem);
   }
 
   .blog-explorer__toolbar {
     display: grid;
     gap: var(--space-6);
-    padding: clamp(1rem, 3vw, 1.75rem);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: color-mix(in srgb, var(--color-surface-strong) 88%, transparent);
-    box-shadow: var(--shadow-sm);
-    backdrop-filter: blur(0.75rem);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .blog-explorer__toolbar { backdrop-filter: none; }
+    padding-block: var(--space-5);
   }
 </style>

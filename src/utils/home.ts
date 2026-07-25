@@ -1,6 +1,7 @@
 import type { PostRecord } from '../types/content';
 import { siteConfig } from '../config/site';
 import { filterPublishedPosts, sortPosts } from './posts';
+import { getTagCounts } from './blog';
 
 export interface HomePostStats {
   postCount: number;
@@ -22,13 +23,9 @@ export function getHomePostStats(
   posts: readonly PostRecord[],
 ): HomePostStats {
   const publishedPosts = filterPublishedPosts(posts);
-  const uniqueTags = new Set(
-    publishedPosts.flatMap((post) => post.data.tags),
-  );
-
   return {
     postCount: publishedPosts.length,
-    tagCount: uniqueTags.size,
+    tagCount: getTagCounts(publishedPosts).length,
   };
 }
 

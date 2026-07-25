@@ -11,6 +11,24 @@ import {
 import { FIXTURE_PAGE_SIZE, postFixtures } from '../fixtures/posts';
 
 describe('blog taxonomy query', () => {
+  it('searches title, summary, and tags before applying the active tag', () => {
+    expect(
+      getBlogResults(
+        postFixtures,
+        { q: 'beta', tag: 'typescript', page: 1 },
+        FIXTURE_PAGE_SIZE,
+      ).items.map((post) => post.id),
+    ).toEqual(['astro/same-date-beta']);
+
+    expect(
+      getBlogResults(
+        postFixtures,
+        { q: 'typescript', tag: 'astro', page: 1 },
+        FIXTURE_PAGE_SIZE,
+      ).totalItems,
+    ).toBe(0);
+  });
+
   it('filters the canonical published order by tag and category slugs', () => {
     const result = getBlogResults(
       postFixtures,
@@ -25,18 +43,39 @@ describe('blog taxonomy query', () => {
     ]);
   });
 
-  it('counts only published posts for every declared taxonomy entry', () => {
+  it('derives, deduplicates, and counts tags from published post data', () => {
     expect(getTagCounts(postFixtures)).toEqual([
       { displayName: 'Astro', slug: 'astro', count: 4 },
       { displayName: 'TypeScript', slug: 'typescript', count: 1 },
-      { displayName: '前端开发', slug: 'frontend-development', count: 0 },
-      { displayName: '性能优化', slug: 'performance', count: 0 },
     ]);
     expect(getCategoryCounts(postFixtures)).toEqual([
       { displayName: '技术', slug: 'technology', count: 3 },
       { displayName: '随笔', slug: 'notes', count: 2 },
-      { displayName: '项目', slug: 'projects', count: 0 },
     ]);
+  });
+
+  it('automatically exposes a new tag and counts case variants once per post', () => {
+    const dynamicPosts = [
+      ...postFixtures,
+      {
+        id: 'future/new-tag',
+        data: {
+          title: '自动标签测试',
+          description: '来自临时内存数据',
+          pubDate: new Date('2028-02-01T00:00:00+08:00'),
+          category: '技术',
+          tags: ['New Tag', 'new tag', 'Astro'],
+          draft: false,
+          pinned: false,
+        },
+      },
+    ];
+
+    expect(getTagCounts(dynamicPosts)).toContainEqual({
+      displayName: 'New Tag',
+      slug: 'new-tag',
+      count: 1,
+    });
   });
 });
 
@@ -64,7 +103,7 @@ describe('blog pagination and URL state', () => {
     expect(clampedPage.page).toBe(3);
   });
 
-  it('accepts only declared slugs and positive integer pages from the URL', () => {
+  it('accepts dynamic tag slugs, declared category slugs, and positive pages from the URL', () => {
     expect(
       parseBlogSearchParams(
         new URLSearchParams('tag=astro&category=notes&page=3'),
@@ -79,7 +118,12 @@ describe('blog pagination and URL state', () => {
       parseBlogSearchParams(
         new URLSearchParams('tag=unknown&category=missing&page=-4&q=ignored'),
       ),
-    ).toEqual({ q: 'ignored', page: 1 });
+    ).toEqual({
+      q: 'ignored',
+      tag: 'unknown',
+      category: 'missing',
+      page: 1,
+    });
   });
 
   it('serializes a stable progressive-enhancement query and omits page one', () => {
@@ -113,5 +157,46 @@ describe('blog archive', () => {
       'astro/same-date-beta',
       'notes/pinned-older',
     ]);
+  });
+
+  it('extracts a newly introduced year from pubDate and places it first', () => {
+    const nextYearPost = {
+      id: 'future/automatic-year',
+      data: {
+        title: '下一年文章',
+        description: '来自临时内存数据',
+        pubDate: new Date('2028-01-01T00:00:00+08:00'),
+        category: '技术',
+        tags: ['Future'],
+        draft: false,
+        pinned: false,
+      },
+    } as const;
+
+    expect(groupPostsByArchive([...postFixtures, nextYearPost]).map(({ year }) => year)).toEqual([
+      '2028',
+      '2026',
+      '2025',
+    ]);
+  });
+
+  it('paginates a generated large article set without template data', () => {
+    const manyPosts = Array.from({ length: 25 }, (_, index) => ({
+      id: `generated/post-${index + 1}`,
+      data: {
+        title: `临时文章 ${index + 1}`,
+        description: '用于验证大量文章排列',
+        pubDate: new Date(`2027-01-${String((index % 25) + 1).padStart(2, '0')}T00:00:00+08:00`),
+        category: '技术',
+        tags: ['Load Test'],
+        draft: false,
+        pinned: false,
+      },
+    }));
+
+    const results = getBlogResults(manyPosts, { page: 2 }, 12);
+
+    expect(results).toMatchObject({ page: 2, totalItems: 25, totalPages: 3 });
+    expect(results.items).toHaveLength(12);
   });
 });

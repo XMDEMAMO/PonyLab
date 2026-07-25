@@ -1,0 +1,104 @@
+---
+export interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  items: readonly { year: string; title: string; description: string }[];
+}
+
+const { eyebrow, title, description, items } = Astro.props;
+---
+
+<section class="about-timeline" aria-labelledby="about-timeline-title">
+  <header>
+    <p>{eyebrow}</p>
+    <h2 id="about-timeline-title">{title}</h2>
+    <span>{description}</span>
+  </header>
+
+  <ol>
+    {items.map((item) => (
+      <li data-about-timeline-item>
+        <time>{item.year}</time>
+        <div>
+          <h3>{item.title}</h3>
+          <p>{item.description}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .about-timeline {
+    display: grid;
+    grid-template-columns: minmax(14rem, 0.42fr) minmax(0, 1fr);
+    gap: clamp(2rem, 7vw, 6rem);
+  }
+
+  header > p {
+    color: var(--color-pink);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  header h2 {
+    margin-top: var(--space-3);
+    font-size: clamp(2.5rem, 6vw, 4.8rem);
+    line-height: 1;
+    letter-spacing: -0.055em;
+  }
+
+  header > span {
+    display: block;
+    max-width: 34rem;
+    margin-top: var(--space-4);
+    color: var(--color-muted);
+    line-height: 1.75;
+  }
+
+  ol {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(5rem, 0.22fr) minmax(0, 1fr);
+    gap: clamp(1rem, 4vw, 3rem);
+    padding-block: var(--space-6);
+  }
+
+  li + li { border-top: 1px solid var(--color-line); }
+
+  time {
+    color: var(--color-pink);
+    font-family: var(--font-mono);
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    font-weight: 700;
+  }
+
+  li h3 {
+    font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+    line-height: 1.25;
+  }
+
+  li p {
+    margin-top: var(--space-2);
+    color: var(--color-muted);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 47.99rem) {
+    .about-timeline { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 25rem) {
+    li { grid-template-columns: 1fr; gap: var(--space-2); }
+  }
+</style>
