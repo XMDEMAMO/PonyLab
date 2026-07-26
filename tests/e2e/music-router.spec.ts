@@ -12,8 +12,9 @@ test('presents a descriptive, stateful music entry with a one-time hint', async 
   expect(toggleBox!.width).toBeGreaterThanOrEqual(44);
   expect(toggleBox!.height).toBeGreaterThanOrEqual(44);
   await expect(player).toHaveAttribute('data-playback-state', 'idle');
-  await expect(toggle).toContainText('音乐播放器');
-  await expect(toggle).toContainText('点击展开');
+  await expect(toggle).toContainText('17');
+  await expect(toggle).toContainText('椎名林檎');
+  await expect(page.locator('[data-music-toggle-status]')).toHaveText('准备播放');
   await expect(player).toHaveAttribute('data-hint-active', 'true');
 
   await toggle.focus();
@@ -24,10 +25,20 @@ test('presents a descriptive, stateful music entry with a one-time hint', async 
     .toBe('true');
 
   await toggle.click();
-  const audio = page.locator('[data-music-audio]');
-  await audio.evaluate((element: HTMLAudioElement) => {
-    element.muted = true;
+  await expect(page.locator('[data-music-panel]')).toHaveAttribute('aria-hidden', 'false');
+  await expect(page.locator('.music-player__dock')).toBeVisible();
+  await expect(page.locator('[data-music-play] [data-music-icon="play"]')).toBeVisible();
+  const playButtonContrast = await page.locator('[data-music-play]').evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { background: style.backgroundColor, foreground: style.color };
   });
+  expect(playButtonContrast.foreground).not.toBe(playButtonContrast.background);
+  await expect(page.locator('[data-music-title]')).toHaveText('17');
+  await expect(page.locator('[data-music-artist]')).toHaveText('椎名林檎');
+  await expect(page.locator('[data-music-queue] button')).toHaveCount(1);
+  await expect.poll(async () => page.locator('[data-music-track-duration]').textContent()).not.toBe('--:--');
+  await page.locator('[data-music-mute]').click();
+  await expect(page.locator('[data-music-mute]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-music-play]').click();
   await expect(player).toHaveAttribute('data-playback-state', 'playing');
   await expect(page.locator('[data-music-toggle-status]')).toHaveText('播放中');
@@ -50,9 +61,9 @@ test.describe('music hint with reduced motion', () => {
     await page.goto('./');
 
     const player = page.locator('[data-music-player]');
-    const toggle = page.locator('[data-music-toggle]');
+    const dock = page.locator('.music-player__dock');
     await expect(player).toHaveAttribute('data-hint-active', 'true');
-    await expect(toggle).toHaveCSS('animation-name', 'none');
+    await expect(dock).toHaveCSS('animation-name', 'none');
   });
 });
 
@@ -93,25 +104,30 @@ test.describe('ClientRouter and persistent music', () => {
     await expect(page.locator('[data-music-audio]')).toHaveCount(1);
   });
 
-  test('restores track position and volume after refresh without resuming playback', async ({ page }) => {
+  test('restores track, position, volume, mute, and expanded state without autoplay', async ({ page }) => {
     await page.goto('./blog/');
     const audio = page.locator('[data-music-audio]');
+    await page.locator('[data-music-toggle]').click();
     await expect.poll(() => audio.evaluate((element) => (element as HTMLAudioElement).readyState)).toBeGreaterThan(0);
     await audio.evaluate((element: HTMLAudioElement) => {
       element.volume = 0.4;
       element.currentTime = 2;
       element.dispatchEvent(new Event('timeupdate'));
     });
+    await page.locator('[data-music-mute]').click();
 
     await page.reload();
     await expect.poll(() => audio.evaluate((element) => (element as HTMLAudioElement).readyState)).toBeGreaterThan(0);
     await expect.poll(() => audio.evaluate((element) => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(1.7);
     expect(await audio.evaluate((element) => (element as HTMLAudioElement).paused)).toBe(true);
     expect(await audio.evaluate((element) => (element as HTMLAudioElement).volume)).toBeCloseTo(0.4, 1);
+    expect(await audio.evaluate((element) => (element as HTMLAudioElement).muted)).toBe(true);
+    await expect(page.locator('[data-music-player]')).toHaveAttribute('data-expanded', 'true');
+    await expect(page.locator('[data-music-title]')).toHaveText('17');
   });
 
   test('reports an unavailable local track without breaking navigation', async ({ page }) => {
-    await page.route('**/PonyLab/audio/*.wav', (route) => route.abort());
+    await page.route('**/PonyLab/audio/*.mp3', (route) => route.abort());
     await page.goto('./');
     await page.locator('[data-music-toggle]').click();
     await page.locator('[data-music-play]').click();

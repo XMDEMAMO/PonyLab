@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Pony Radio 默认唱片封面</title>
+  <desc id="desc">深蓝底色上的粉蓝色几何唱片封套</desc>
+  <rect width="512" height="512" fill="#273149"/>
+  <path d="M0 0h188L0 188z" fill="#d6a4bb"/>
+  <path d="M512 512H298l214-214z" fill="#8db7c8"/>
+  <circle cx="256" cy="256" r="126" fill="none" stroke="#f4f7f8" stroke-opacity=".14" stroke-width="2"/>
+  <circle cx="256" cy="256" r="88" fill="none" stroke="#f4f7f8" stroke-opacity=".1" stroke-width="2"/>
+  <circle cx="256" cy="256" r="13" fill="#e0c45f"/>
+  <text x="42" y="414" fill="#f4f7f8" font-family="Arial, sans-serif" font-size="44" font-weight="700">PONY</text>
+  <text x="42" y="457" fill="#f4f7f8" font-family="Arial, sans-serif" font-size="44" font-weight="700">RADIO</text>
+  <text x="370" y="70" fill="#f4f7f8" fill-opacity=".7" font-family="monospace" font-size="18" letter-spacing="3">PL / 001</text>
+</svg>

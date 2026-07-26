@@ -78,7 +78,7 @@
   --floating-edge-gap: clamp(0.75rem, 2vw, 1.25rem);
   --floating-control-gap: 0.75rem;
   --floating-safe-bottom: calc(var(--floating-edge-gap) + env(safe-area-inset-bottom));
-  --music-player-collapsed-height: 3.5rem;
+  --music-player-collapsed-height: 4.5rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;

@@ -7,6 +7,7 @@ import { ClientRouter } from 'astro:transitions';
 import GlobalBackground from '../components/global/GlobalBackground.astro';
 import BackToTop from '../components/global/BackToTop.astro';
 import GlobalMusicPlayer from '../components/global/GlobalMusicPlayer.astro';
+import PageTransition from '../components/global/PageTransition.astro';
 import ScrollProgressControl from '../components/global/ScrollProgressControl.astro';
 import SiteFooter from '../components/global/SiteFooter.astro';
 import SiteHeader from '../components/global/SiteHeader.astro';
@@ -96,6 +97,7 @@ const themeInitScript = createThemeBootstrapScript(themeConfig);
     <ScrollProgressControl />
     <BackToTop />
     <GlobalMusicPlayer />
+    <PageTransition />
   </body>
 </html>
 

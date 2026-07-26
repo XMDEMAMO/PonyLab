@@ -28,6 +28,16 @@ async function setStoredTheme(page: Page, mode: ThemeMode): Promise<void> {
   }, mode);
 }
 
+async function chooseTheme(page: Page, mode: ThemeMode): Promise<void> {
+  const label = themeExpectations[mode].label;
+  const trigger = page.locator('[data-theme-trigger]');
+
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('menuitemradio', { name: label, exact: true }).click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+}
+
 async function navigateByPrimaryLink(page: Page, name: string): Promise<void> {
   await page
     .getByRole('navigation', { name: '主导航' })
@@ -39,13 +49,11 @@ async function traverseHistory(
   page: Page,
   direction: 'back' | 'forward',
 ): Promise<void> {
-  const pageLoaded = page.evaluate(
-    () => new Promise<void>((resolve) => {
-      document.addEventListener('astro:page-load', () => resolve(), { once: true });
-    }),
-  );
   await page[direction === 'back' ? 'goBack' : 'goForward']();
-  await pageLoaded;
+  await expect(page.locator('[data-page-transition]')).toHaveAttribute(
+    'data-transition-state',
+    'idle',
+  );
 }
 
 test.use({ colorScheme: 'dark' });
@@ -60,7 +68,7 @@ test('synchronizes a stored theme change across open tabs', async ({ context }) 
   await firstPage.reload();
   await expectTheme(secondPage, 'light');
 
-  await firstPage.locator('[data-theme-controller]').click();
+  await chooseTheme(firstPage, 'dark');
   await expectTheme(firstPage, 'dark');
   await expectTheme(secondPage, 'dark');
 
@@ -79,7 +87,7 @@ test('resolves the system theme before interaction', async ({ page }) => {
   );
 });
 
-test('cycles, stores, and restores the selected theme', async ({ page }) => {
+test('selects, stores, and restores a theme from the appearance menu', async ({ page }) => {
   await page.addInitScript(() => {
     if (localStorage.getItem('ponylab-theme') === null) {
       localStorage.setItem('ponylab-theme', 'light');
@@ -87,9 +95,8 @@ test('cycles, stores, and restores the selected theme', async ({ page }) => {
   });
   await page.goto('./');
 
-  const toggle = page.getByRole('button', { name: /主题：浅色/ });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await toggle.click();
+  await chooseTheme(page, 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme-mode', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect
@@ -99,6 +106,18 @@ test('cycles, stores, and restores the selected theme', async ({ page }) => {
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme-mode', 'dark');
   await expect(page.getByRole('button', { name: /主题：深色/ })).toBeVisible();
+});
+
+test('closes the appearance menu with Escape and returns focus to its trigger', async ({ page }) => {
+  await page.goto('./');
+  const trigger = page.locator('[data-theme-trigger]');
+  const menu = page.getByRole('menu', { name: '外观' });
+
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
 test('keeps dark mode through repeated ClientRouter navigation without a light after-swap state', async ({
@@ -154,17 +173,17 @@ test('keeps the theme through browser history and rebinds the controller after n
 
   await navigateByPrimaryLink(page, '博客');
   await expectTheme(page, 'light');
-  await page.getByRole('button', { name: /主题：浅色/ }).click();
+  await chooseTheme(page, 'dark');
   await expectTheme(page, 'dark');
 
   await navigateByPrimaryLink(page, '项目');
   await expectTheme(page, 'dark');
-  await page.getByRole('button', { name: /主题：深色/ }).click();
+  await chooseTheme(page, 'system');
   await expectTheme(page, 'system');
 
   await navigateByPrimaryLink(page, '关于');
   await expectTheme(page, 'system');
-  await page.getByRole('button', { name: /主题：跟随系统/ }).click();
+  await chooseTheme(page, 'light');
   await expectTheme(page, 'light');
 
   await traverseHistory(page, 'back');
