@@ -27,6 +27,12 @@ test('presents a descriptive, stateful music entry with a one-time hint', async 
   await toggle.click();
   await expect(page.locator('[data-music-panel]')).toHaveAttribute('aria-hidden', 'false');
   await expect(page.locator('.music-player__dock')).toBeVisible();
+  await expect(page.locator('[data-music-play] [data-music-icon="play"]')).toBeVisible();
+  const playButtonContrast = await page.locator('[data-music-play]').evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { background: style.backgroundColor, foreground: style.color };
+  });
+  expect(playButtonContrast.foreground).not.toBe(playButtonContrast.background);
   await expect(page.locator('[data-music-title]')).toHaveText('17');
   await expect(page.locator('[data-music-artist]')).toHaveText('椎名林檎');
   await expect(page.locator('[data-music-queue] button')).toHaveCount(1);
