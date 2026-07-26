@@ -20,6 +20,7 @@ describe('P6 page transition contract', () => {
     expect(transition).toContain('data-page-transition');
     expect(transition).toContain('data-transition-curtain="pink"');
     expect(transition).toContain('data-transition-curtain="blue"');
+    expect(transition).toContain('pointer-events: auto');
   });
 
   it('coordinates exit, swap, and entry through Astro lifecycle events', async () => {

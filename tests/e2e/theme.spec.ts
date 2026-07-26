@@ -39,13 +39,11 @@ async function traverseHistory(
   page: Page,
   direction: 'back' | 'forward',
 ): Promise<void> {
-  const pageLoaded = page.evaluate(
-    () => new Promise<void>((resolve) => {
-      document.addEventListener('astro:page-load', () => resolve(), { once: true });
-    }),
-  );
   await page[direction === 'back' ? 'goBack' : 'goForward']();
-  await pageLoaded;
+  await expect(page.locator('[data-page-transition]')).toHaveAttribute(
+    'data-transition-state',
+    'idle',
+  );
 }
 
 test.use({ colorScheme: 'dark' });

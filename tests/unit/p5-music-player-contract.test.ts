@@ -23,6 +23,13 @@ describe('P5 global music player contract', () => {
         exists('src/assets/music/seventeen-sheena-ringo-cover.jpg'),
       ]),
     ).resolves.toEqual([true, true]);
+    await expect(
+      Promise.all([
+        exists('public/audio/cold-lab-signal.wav'),
+        exists('public/audio/night-terminal-loop.wav'),
+        exists('scripts/generate-demo-audio.ts'),
+      ]),
+    ).resolves.toEqual([false, false, false]);
     expect(playlist).toContain("title: '17'");
     expect(playlist).toContain("artist: '椎名林檎'");
     expect(playlist).toContain("audio/seventeen-sheena-ringo.mp3");

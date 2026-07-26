@@ -178,7 +178,10 @@
 
   .page-transition[data-transition-state='leaving'],
   .page-transition[data-transition-state='covered'],
-  .page-transition[data-transition-state='entering'] { visibility: visible; }
+  .page-transition[data-transition-state='entering'] {
+    visibility: visible;
+    pointer-events: auto;
+  }
 
   .page-transition[data-transition-state='leaving'] .page-transition__curtain,
   .page-transition[data-transition-state='covered'] .page-transition__curtain { transform: translateY(0); }
