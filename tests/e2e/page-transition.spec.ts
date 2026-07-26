@@ -30,7 +30,7 @@ test.describe('reduced page motion', () => {
 
   test('removes curtain motion and still completes client-side navigation', async ({ page }) => {
     await page.goto('./');
-    const curtain = page.locator('[data-transition-curtain="pink"]');
+    const curtain = page.locator('[data-transition-curtain="top"]');
     await expect(curtain).toHaveCSS('transition-duration', '0s');
 
     await page.getByRole('link', { name: '项目', exact: true }).click();

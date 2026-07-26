@@ -89,4 +89,20 @@ describe('P3 global shell boundary', () => {
     expect(source.match(/GlobalMusicPlayer/g)).toHaveLength(3);
     expect(source.match(/ScrollProgressControl/g)).toHaveLength(3);
   });
+
+  it('uses an underline navigation cue and an explicit appearance menu', async () => {
+    const [header, controller, bootstrap] = await Promise.all([
+      readProjectFile('src/components/global/SiteHeader.astro'),
+      readProjectFile('src/components/global/ThemeController.astro'),
+      readProjectFile('src/utils/theme-bootstrap.ts'),
+    ]);
+
+    expect(header).toContain('.site-header__navigation a::after');
+    expect(header).toContain('right: 100%');
+    expect(header).toContain('background: var(--color-accent-secondary)');
+    expect(controller).toContain('data-theme-menu');
+    expect(controller.match(/role="menuitemradio"/g)).toHaveLength(3);
+    expect(bootstrap).toContain("closest('[data-theme-option]')");
+    expect(bootstrap).not.toContain('const nextMode');
+  });
 });

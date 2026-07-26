@@ -18,8 +18,13 @@ describe('P6 page transition contract', () => {
     expect(layout).toContain('<PageTransition />');
     expect(transition).toContain('transition:persist="page-transition"');
     expect(transition).toContain('data-page-transition');
-    expect(transition).toContain('data-transition-curtain="pink"');
-    expect(transition).toContain('data-transition-curtain="blue"');
+    expect(transition).toContain('data-transition-curtain="top"');
+    expect(transition).toContain('data-transition-curtain="bottom"');
+    expect(transition).toContain('page-transition__curtain--top');
+    expect(transition).toContain('page-transition__curtain--bottom');
+    expect(transition).toContain('linear-gradient(130deg, #273149, #3a4258)');
+    expect(transition).toContain('<b>PonyLab</b>');
+    expect(transition).toContain('@keyframes transition-line');
     expect(transition).toContain('pointer-events: auto');
   });
 

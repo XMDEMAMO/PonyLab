@@ -6,12 +6,11 @@
   aria-hidden="true"
   transition:persist="page-transition"
 >
-  <span class="page-transition__curtain page-transition__curtain--pink" data-transition-curtain="pink"></span>
-  <span class="page-transition__curtain page-transition__curtain--blue" data-transition-curtain="blue"></span>
+  <span class="page-transition__curtain page-transition__curtain--top" data-transition-curtain="top"></span>
+  <span class="page-transition__curtain page-transition__curtain--bottom" data-transition-curtain="bottom"></span>
   <span class="page-transition__mark">
-    <b>PONYLAB</b>
+    <b>PonyLab</b>
     <i aria-hidden="true"></i>
-    <small>ROUTE / TRANSFER</small>
   </span>
 </page-transition-shell>
 
@@ -30,8 +29,8 @@
       this.dataset.enhanced = 'true';
 
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-      const closeDuration = 380;
-      const openDuration = 480;
+      const closeDuration = 500;
+      const openDuration = 500;
       let finishTimer = 0;
 
       const setShellState = (state: 'idle' | 'leaving' | 'covered' | 'entering'): void => {
@@ -122,6 +121,7 @@
     z-index: 90;
     inset: 0;
     display: grid;
+    grid-template-rows: 1fr 1fr;
     place-items: center;
     overflow: hidden;
     pointer-events: none;
@@ -129,52 +129,58 @@
   }
 
   .page-transition__curtain {
-    position: absolute;
-    right: 0;
-    left: 0;
-    height: 50.5%;
+    position: relative;
+    width: 100%;
+    height: 100.5%;
+    background:
+      radial-gradient(
+        circle at 30% 30%,
+        color-mix(in srgb, var(--color-accent-secondary) 30%, transparent),
+        transparent 36%
+      ),
+      linear-gradient(130deg, #273149, #3a4258);
     will-change: transform;
-    transition: transform 380ms var(--ease-emphasized);
+    transition: transform 500ms cubic-bezier(0.76, 0, 0.24, 1);
   }
 
-  .page-transition__curtain--pink {
-    top: 0;
-    background:
-      linear-gradient(115deg, color-mix(in srgb, var(--color-pink) 90%, #b45f87), var(--color-pink));
+  .page-transition__curtain--top {
     transform: translateY(-101%);
+    transform-origin: top;
   }
 
-  .page-transition__curtain--blue {
-    bottom: 0;
-    background:
-      linear-gradient(295deg, color-mix(in srgb, var(--color-blue) 90%, #4f7e94), var(--color-blue));
+  .page-transition__curtain--bottom {
     transform: translateY(101%);
+    transform-origin: bottom;
   }
 
   .page-transition__mark {
-    position: relative;
+    position: absolute;
     z-index: 1;
     display: grid;
-    min-width: 12rem;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: var(--space-3);
+    place-items: center;
     color: #f8fbfc;
+    text-align: center;
     opacity: 0;
-    transform: translateY(0.75rem);
-    transition:
-      opacity var(--duration-normal) var(--ease-standard),
-      transform var(--duration-normal) var(--ease-standard);
+    transition: opacity 200ms ease;
   }
 
-  .page-transition__mark b,
-  .page-transition__mark small {
-    font: 700 0.65rem var(--font-mono);
-    letter-spacing: 0.14em;
+  .page-transition__mark b {
+    font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', var(--font-sans);
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
     white-space: nowrap;
   }
-  .page-transition__mark small { font-weight: 500; opacity: 0.78; }
-  .page-transition__mark i { width: 0.35rem; aspect-ratio: 1; background: var(--color-yellow); transform: rotate(45deg); }
+
+  .page-transition__mark i {
+    display: block;
+    width: 5.75rem;
+    height: 2px;
+    margin-top: 1rem;
+    background: linear-gradient(90deg, transparent, #f4a8bf, transparent);
+    animation: transition-line 1s ease-in-out infinite;
+  }
 
   .page-transition[data-transition-state='leaving'],
   .page-transition[data-transition-state='covered'],
@@ -186,56 +192,41 @@
   .page-transition[data-transition-state='leaving'] .page-transition__curtain,
   .page-transition[data-transition-state='covered'] .page-transition__curtain { transform: translateY(0); }
 
+  .page-transition[data-transition-state='leaving'] .page-transition__mark,
   .page-transition[data-transition-state='covered'] .page-transition__mark,
   .page-transition[data-transition-state='entering'] .page-transition__mark {
     opacity: 1;
-    transform: translateY(0);
   }
 
-  .page-transition[data-transition-state='entering'] .page-transition__curtain--pink {
+  .page-transition[data-transition-state='leaving'] .page-transition__mark {
+    transition-delay: 170ms;
+  }
+
+  .page-transition[data-transition-state='entering'] .page-transition__mark {
+    opacity: 0;
+  }
+
+  .page-transition[data-transition-state='entering'] .page-transition__curtain--top {
     transform: translateY(-101%);
-    transition-duration: 480ms;
   }
-  .page-transition[data-transition-state='entering'] .page-transition__curtain--blue {
+
+  .page-transition[data-transition-state='entering'] .page-transition__curtain--bottom {
     transform: translateY(101%);
-    transition-duration: 480ms;
   }
 
-  :global(html[data-page-transition-state='leaving'] #main-content),
-  :global(html[data-page-transition-state='leaving'] body > footer) {
-    opacity: 0;
-    filter: blur(0.2rem);
-    transform: translateY(-0.65rem) scale(0.995);
-    transition:
-      opacity 220ms var(--ease-standard),
-      filter 220ms var(--ease-standard),
-      transform 220ms var(--ease-standard);
-  }
-
-  :global(html[data-page-transition-state='covered'] #main-content),
-  :global(html[data-page-transition-state='covered'] body > footer) {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-
-  :global(html[data-page-transition-state='entering'] #main-content),
-  :global(html[data-page-transition-state='entering'] body > footer) {
-    animation: page-content-enter 420ms var(--ease-standard) both;
-  }
-
-  @keyframes page-content-enter {
-    from { opacity: 0; transform: translateY(0.75rem); }
-    to { opacity: 1; transform: translateY(0); }
+  @keyframes transition-line {
+    0%, 100% { opacity: 0.45; transform: scaleX(0.35); }
+    50% { opacity: 1; transform: scaleX(1); }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .page-transition { display: none; }
+
     .page-transition,
     .page-transition *,
-    :global(html[data-page-transition-state] #main-content),
-    :global(html[data-page-transition-state] body > footer) {
+    .page-transition__mark i {
       animation: none !important;
       transition: none !important;
-      filter: none !important;
       transform: none !important;
     }
     .page-transition__mark { opacity: 0; }
