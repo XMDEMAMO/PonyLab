@@ -128,7 +128,8 @@ test('switching theme changes the source on the same image element', async ({ pa
   });
   const lightScene = await readScene(page);
 
-  await page.getByRole('button', { name: /主题：浅色/ }).click();
+  await page.locator('[data-theme-trigger]').click();
+  await page.locator('[data-theme-option="dark"]').click();
   await expect(page.locator('[data-home-hero-scene]')).toHaveAttribute(
     'data-active-theme',
     'dark',

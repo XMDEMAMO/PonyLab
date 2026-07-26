@@ -78,7 +78,7 @@ for (const width of [320, 390, 768, 1440]) {
       expect(box!.y).toBeGreaterThanOrEqual(0);
       expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
     }
-    await page.getByRole('button', { name: '收起音乐播放器' }).click();
+    await page.locator('[data-music-close]').click();
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const backToTop = page.getByRole('button', { name: '返回页面顶部' });

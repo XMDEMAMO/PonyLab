@@ -142,7 +142,9 @@ const firstTrack = browserTracks[0];
       data-music-toggle
       aria-expanded="false"
       aria-controls="global-music-panel"
-      aria-label="展开音乐播放器"
+      aria-label="展开播放器详情"
+      data-label-open="展开播放器详情"
+      data-label-close="收起播放器详情"
     >
       <span class="music-player__toggle-copy">
         <strong data-music-toggle-title>{firstTrack?.title}</strong>
@@ -153,7 +155,7 @@ const firstTrack = browserTracks[0];
       <svg data-music-icon="play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" /></svg>
       <svg data-music-icon="pause" data-hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg>
     </button>
-    <button class="music-player__expand" type="button" data-music-expand aria-label="展开音乐播放器" aria-expanded="false" aria-controls="global-music-panel">
+    <button class="music-player__expand" type="button" data-music-expand aria-label="展开播放器面板" data-label-open="展开播放器面板" data-label-close="收起播放器面板" aria-expanded="false" aria-controls="global-music-panel">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5" /></svg>
     </button>
   </div>
@@ -313,7 +315,12 @@ const firstTrack = browserTracks[0];
         this.dataset.expanded = String(expanded);
         expandButtons.forEach((button) => {
           button.setAttribute('aria-expanded', String(expanded));
-          button.setAttribute('aria-label', expanded ? '收起音乐播放器' : '展开音乐播放器');
+          button.setAttribute(
+            'aria-label',
+            expanded
+              ? button.dataset.labelClose ?? '收起音乐播放器'
+              : button.dataset.labelOpen ?? '展开音乐播放器',
+          );
         });
         if (panel) {
           panel.setAttribute('aria-hidden', String(!expanded));
@@ -471,7 +478,11 @@ const firstTrack = browserTracks[0];
         persist();
       });
       volume.addEventListener('input', () => { audio.volume = Number(volume.value); });
-      mute?.addEventListener('click', () => { audio.muted = !audio.muted; });
+      mute?.addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        updateMute();
+        persist();
+      });
       queueButtons.forEach((button) => button.addEventListener('click', () => {
         void setTrack(Number(button.dataset.musicTrackIndex), !audio.paused);
       }));

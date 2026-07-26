@@ -296,7 +296,8 @@ test('theme switching in stage two changes only the source and keeps the stage',
   });
   const before = await readImageSnapshot(page);
 
-  await page.getByRole('button', { name: /主题：浅色/ }).click();
+  await page.locator('[data-theme-trigger]').click();
+  await page.locator('[data-theme-option="dark"]').click();
   await expect(page.locator('[data-home-scroll-scene]')).toHaveAttribute(
     'data-home-scroll-stage',
     '2',
