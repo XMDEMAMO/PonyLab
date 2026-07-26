@@ -13,7 +13,8 @@ test('presents a descriptive, stateful music entry with a one-time hint', async 
   expect(toggleBox!.height).toBeGreaterThanOrEqual(44);
   await expect(player).toHaveAttribute('data-playback-state', 'idle');
   await expect(toggle).toContainText('17');
-  await expect(toggle).toContainText('点击展开');
+  await expect(toggle).toContainText('椎名林檎');
+  await expect(page.locator('[data-music-toggle-status]')).toHaveText('准备播放');
   await expect(player).toHaveAttribute('data-hint-active', 'true');
 
   await toggle.focus();
@@ -24,9 +25,12 @@ test('presents a descriptive, stateful music entry with a one-time hint', async 
     .toBe('true');
 
   await toggle.click();
+  await expect(page.locator('[data-music-panel]')).toHaveAttribute('aria-hidden', 'false');
+  await expect(page.locator('.music-player__dock')).toBeVisible();
   await expect(page.locator('[data-music-title]')).toHaveText('17');
   await expect(page.locator('[data-music-artist]')).toHaveText('椎名林檎');
   await expect(page.locator('[data-music-queue] button')).toHaveCount(1);
+  await expect.poll(async () => page.locator('[data-music-track-duration]').textContent()).not.toBe('--:--');
   await page.locator('[data-music-mute]').click();
   await expect(page.locator('[data-music-mute]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-music-play]').click();
@@ -51,9 +55,9 @@ test.describe('music hint with reduced motion', () => {
     await page.goto('./');
 
     const player = page.locator('[data-music-player]');
-    const toggle = page.locator('[data-music-toggle]');
+    const dock = page.locator('.music-player__dock');
     await expect(player).toHaveAttribute('data-hint-active', 'true');
-    await expect(toggle).toHaveCSS('animation-name', 'none');
+    await expect(dock).toHaveCSS('animation-name', 'none');
   });
 });
 

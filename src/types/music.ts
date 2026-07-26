@@ -1,8 +1,10 @@
 export interface MusicTrack {
   id: string;
+  fileName: string;
   title: string;
   artist: string;
-  cover: ImageMetadata;
+  cover?: ImageMetadata;
+  coverSrc?: string;
   coverAlt: string;
   src: string;
   licenseNote: string;

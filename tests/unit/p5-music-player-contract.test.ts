@@ -14,7 +14,7 @@ const exists = async (pathname: string) => {
 };
 
 describe('P5 global music player contract', () => {
-  it('uses the supplied real track and optimized cover through typed playlist data', async () => {
+  it('uses the supplied real track and discovers future audio files through typed playlist data', async () => {
     const playlist = await read('src/data/playlist.ts');
 
     await expect(
@@ -32,7 +32,10 @@ describe('P5 global music player contract', () => {
     ).resolves.toEqual([false, false, false]);
     expect(playlist).toContain("title: '17'");
     expect(playlist).toContain("artist: '椎名林檎'");
-    expect(playlist).toContain("audio/seventeen-sheena-ringo.mp3");
+    expect(playlist).toContain('discoverMusicPlaylist');
+    expect(playlist).toContain('readdir(audioDirectory');
+    expect(playlist).toContain("'.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac'");
+    expect(playlist).toContain('audio/${encodeURIComponent(fileName)}');
     expect(playlist).not.toContain('cold-lab-signal');
     expect(playlist).not.toContain('night-terminal-loop');
   });
@@ -50,8 +53,13 @@ describe('P5 global music player contract', () => {
     expect(player).toContain('data-music-dock-play');
     expect(player).toContain('data-music-mute');
     expect(player).toContain('data-music-queue');
+    expect(player).toContain('data-music-panel');
+    expect(player).toContain('data-music-track-duration');
+    expect(player).toContain('music-player__vinyl');
+    expect(player).toContain('<svg');
     expect(player).toContain('transition:persist="global-music-player"');
     expect(player.match(/<audio/g)).toHaveLength(1);
     expect(player).not.toContain('autoplay');
+    expect(player).not.toMatch(/[▶◀◖⌃×]/u);
   });
 });
