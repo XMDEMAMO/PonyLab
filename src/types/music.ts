@@ -12,4 +12,6 @@ export interface PersistedMusicState {
   trackIndex: number;
   currentTime: number;
   volume: number;
+  muted: boolean;
+  expanded: boolean;
 }
