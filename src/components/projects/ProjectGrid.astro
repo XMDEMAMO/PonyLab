@@ -26,7 +26,7 @@ let projectIndex = 0;
         aria-labelledby={`project-group-${group.slug}`}
       >
         <header>
-          <p>Category / {String(group.projects.length).padStart(2, '0')}</p>
+          <p>{group.projects.length} {group.projects.length === 1 ? 'project' : 'projects'}</p>
           <h2 id={`project-group-${group.slug}`}>{group.category}</h2>
         </header>
         <div class="project-grid" data-project-grid role="list">

@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 
 import type { SocialLink } from '../../config/site';
-import { isSafeExternalUrl } from '../../utils/links';
+import { isSafeContactUrl, isSafeExternalUrl } from '../../utils/links';
 
 export interface Props {
   author: {
@@ -12,6 +12,7 @@ export interface Props {
     avatarAlt: string;
   };
   role: string;
+  noteLead: string;
   note: string;
   fields: readonly { label: string; value: string }[];
   status: {
@@ -23,7 +24,7 @@ export interface Props {
   socials: readonly SocialLink[];
 }
 
-const { author, role, note, fields, status, socials } = Astro.props;
+const { author, role, noteLead, note, fields, status, socials } = Astro.props;
 ---
 
 <section class="about-dossier" data-about-profile aria-labelledby="about-profile-title">
@@ -37,15 +38,20 @@ const { author, role, note, fields, status, socials } = Astro.props;
       quality={82}
       loading="eager"
     />
-    <span aria-hidden="true">PONY / ID 001</span>
+    <span aria-hidden="true">PONY ID 001</span>
   </div>
 
   <div class="about-dossier__identity">
-    <p class="about-dossier__record">Profile record / 001</p>
-    <p class="about-dossier__role">Identity / {role}</p>
+    <p class="about-dossier__record" aria-label="01 Profile">
+      <span>01</span><i aria-hidden="true"></i><span>Profile</span>
+    </p>
+    <p class="about-dossier__role">Identity · {role}</p>
     <h2 id="about-profile-title">{author.name}</h2>
     <p class="about-dossier__bio">{author.bio}</p>
-    <p class="about-dossier__note">{note}</p>
+    <p class="about-dossier__note">
+      <span class="about-dossier__note-lead">{noteLead}</span>
+      <span>{note}</span>
+    </p>
 
     <dl class="about-dossier__fields">
       {fields.map((field) => (
@@ -57,13 +63,18 @@ const { author, role, note, fields, status, socials } = Astro.props;
     </dl>
 
     <nav class="about-dossier__socials" aria-label="社交链接">
-      {socials.map((social) => isSafeExternalUrl(social.href) ? (
-        <a href={social.href} target="_blank" rel="noopener noreferrer">
-          {social.label}<span aria-hidden="true">↗</span>
-          <span class="visually-hidden">（在新窗口打开）</span>
+      <span class="about-dossier__socials-label">Elsewhere</span>
+      {socials.map((social) => isSafeContactUrl(social.href) ? (
+        <a
+          href={social.href}
+          target={isSafeExternalUrl(social.href) ? '_blank' : undefined}
+          rel={isSafeExternalUrl(social.href) ? 'noopener noreferrer' : undefined}
+        >
+          {social.label}<span aria-hidden="true">{isSafeExternalUrl(social.href) ? '↗' : '→'}</span>
+          {isSafeExternalUrl(social.href) && <span class="visually-hidden">（在新窗口打开）</span>}
         </a>
       ) : (
-        <span>{social.label}</span>
+        <span class="about-dossier__social-link-fallback">{social.label}</span>
       ))}
     </nav>
   </div>
@@ -75,7 +86,7 @@ const { author, role, note, fields, status, socials } = Astro.props;
     <dl>
       {status.items.map((item, index) => (
         <div>
-          <dt>{String(index + 1).padStart(2, '0')} / {item.label}</dt>
+          <dt>{String(index + 1).padStart(2, '0')} · {item.label}</dt>
           <dd>{item.value}</dd>
         </div>
       ))}
@@ -158,6 +169,19 @@ const { author, role, note, fields, status, socials } = Astro.props;
     text-transform: uppercase;
   }
 
+  .about-dossier__record {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .about-dossier__record i {
+    width: clamp(2.5rem, 8vw, 6rem);
+    height: 1px;
+    background: currentColor;
+    opacity: 0.62;
+  }
+
   .about-dossier__role {
     margin-top: var(--space-5);
     color: var(--color-muted);
@@ -186,8 +210,19 @@ const { author, role, note, fields, status, socials } = Astro.props;
   }
 
   .about-dossier__note {
+    display: grid;
+    gap: var(--space-3);
+    color: var(--color-muted);
+  }
+
+  .about-dossier__note-lead {
+    width: fit-content;
     color: var(--color-pink);
+    font-family: 'Segoe Print', 'KaiTi', 'STKaiti', cursive;
+    font-size: clamp(1.2rem, 2.4vw, 1.65rem);
     font-weight: 700;
+    line-height: 1.25;
+    transform: rotate(-1.25deg);
   }
 
   .about-dossier__fields {
@@ -205,6 +240,10 @@ const { author, role, note, fields, status, socials } = Astro.props;
     border-bottom: 1px solid var(--color-line);
   }
 
+  .about-dossier__fields > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   dt {
     color: var(--color-muted);
     font-family: var(--font-mono);
@@ -220,21 +259,47 @@ const { author, role, note, fields, status, socials } = Astro.props;
   }
 
   .about-dossier__socials {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
+    display: grid;
+    grid-template-columns: minmax(7rem, 0.7fr) repeat(2, minmax(7rem, 1fr));
     margin-top: var(--space-6);
+    border-block: 1px solid var(--color-line);
   }
 
   .about-dossier__socials a,
-  .about-dossier__socials > span {
+  .about-dossier__social-link-fallback {
+    display: flex;
+    min-height: 3.4rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-inline: var(--space-4);
     color: var(--color-ink);
     font-size: 0.78rem;
     font-weight: 700;
     text-decoration: none;
+    border-left: 1px solid var(--color-line);
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard);
   }
 
-  .about-dossier__socials > span { color: var(--color-muted); }
+  .about-dossier__socials a:hover {
+    color: var(--color-blue);
+    background: color-mix(in srgb, var(--color-blue) 7%, transparent);
+  }
+
+  .about-dossier__socials-label {
+    display: flex;
+    align-items: center;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .about-dossier__social-link-fallback { color: var(--color-muted); }
 
   .about-dossier__status {
     display: flex;
@@ -308,5 +373,32 @@ const { author, role, note, fields, status, socials } = Astro.props;
 
   @media (max-width: 25rem) {
     .about-dossier__fields { grid-template-columns: 1fr; }
+
+    .about-dossier__socials {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .about-dossier__socials-label {
+      grid-column: 1 / -1;
+      min-height: 2.4rem;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .about-dossier__socials a,
+    .about-dossier__social-link-fallback {
+      border-left: 0;
+    }
+
+    .about-dossier__socials a + a,
+    .about-dossier__social-link-fallback + .about-dossier__social-link-fallback {
+      border-left: 1px solid var(--color-line);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-dossier__socials a,
+    .about-dossier__social-link-fallback {
+      transition: none;
+    }
   }
 </style>

@@ -176,7 +176,6 @@ const firstTrack = browserTracks[0];
     currentTime: number;
     volume: number;
     muted: boolean;
-    expanded: boolean;
   }
 
   interface ModalOpenDetail { source?: string; }
@@ -229,7 +228,6 @@ const firstTrack = browserTracks[0];
       let lastStoredSecond = -1;
       let hasPlaybackStarted = false;
       let hintTimer = 0;
-      let restoredExpanded = false;
       let trackFadeTimer = 0;
 
       try {
@@ -240,7 +238,6 @@ const firstTrack = browserTracks[0];
           const storedVolume = Number(stored.volume);
           audio.volume = Number.isFinite(storedVolume) ? Math.min(Math.max(0, storedVolume), 1) : 0.65;
           audio.muted = Boolean(stored.muted);
-          restoredExpanded = Boolean(stored.expanded);
         } else {
           audio.volume = 0.65;
         }
@@ -256,7 +253,6 @@ const firstTrack = browserTracks[0];
             currentTime: audio.currentTime || 0,
             volume: audio.volume,
             muted: audio.muted,
-            expanded: this.dataset.expanded === 'true',
           };
           localStorage.setItem(storageKey, JSON.stringify(state));
         } catch {
@@ -421,7 +417,7 @@ const firstTrack = browserTracks[0];
       renderTrack();
       updateMute();
       updateRange(seek, 0, 100);
-      setExpanded(restoredExpanded, false);
+      setExpanded(false, false);
       audio.src = tracks[trackIndex]!.src;
       audio.load();
       setPlaybackState('idle');
@@ -702,6 +698,32 @@ const firstTrack = browserTracks[0];
     .music-player__record-stage { width: 9.7rem; }
   }
 
+  @media (hover: hover) and (pointer: fine) and (min-width: 48rem) {
+    .music-player {
+      left: 0;
+      width: 22.5rem;
+      transform: translateX(calc(-100% + 3.8rem));
+      transition: transform 280ms var(--ease-emphasized);
+      will-change: transform;
+    }
+
+    .music-player:hover,
+    .music-player:focus-within,
+    .music-player[data-expanded='true'],
+    .music-player[data-hint-active='true'] {
+      transform: translateX(0);
+    }
+
+    .music-player__dock {
+      border-left: 0;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+
+    .music-player__panel {
+      left: max(var(--floating-edge-gap), env(safe-area-inset-left));
+    }
+  }
+
   @keyframes music-vinyl-spin { to { transform: rotate(1turn); } }
   @keyframes music-equalizer { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
   @keyframes music-entry-hint {
@@ -710,6 +732,7 @@ const firstTrack = browserTracks[0];
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .music-player,
     .music-player *,
     .music-player *::before,
     .music-player *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

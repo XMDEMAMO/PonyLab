@@ -1,7 +1,6 @@
 ---
 import AboutProfile from '../components/about/AboutProfile.astro';
 import HobbyShowcase from '../components/about/HobbyShowcase.astro';
-import Timeline from '../components/about/Timeline.astro';
 import PageHeader from '../components/global/PageHeader.astro';
 import { aboutConfig } from '../config/about';
 import { siteConfig } from '../config/site';
@@ -11,8 +10,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="关于"
-  description="PonyLab 作者简介、当前状态与个人爱好展柜。"
+  description="XMDEMAMO 的个人简介、当前状态与个人爱好展柜。"
   pageClass="about-page"
+  ambientMode="about"
 >
   <div class="page-shell about-page__shell">
     <PageHeader
@@ -24,13 +24,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <AboutProfile
       author={siteConfig.author}
       role={aboutConfig.role}
+      noteLead={aboutConfig.profileNoteLead}
       note={aboutConfig.profileNote}
       fields={aboutConfig.fields}
       status={aboutConfig.status}
       socials={siteConfig.socials}
     />
-
-    <Timeline {...aboutConfig.timeline} />
 
     <HobbyShowcase
       hobbies={hobbies}

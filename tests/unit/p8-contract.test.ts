@@ -42,14 +42,14 @@ describe('P8 projects and about boundary', () => {
     );
   });
 
-  it('keeps four project records and three complete hobby groups in typed data', async () => {
+  it('keeps the two real project records and three complete hobby groups in typed data', async () => {
     const [projects, hobbies] = await Promise.all([
       readProjectFile('src/data/projects.ts'),
       readProjectFile('src/data/hobbies.ts'),
     ]);
 
     expect(projects).toContain('satisfies readonly ProjectRecord[]');
-    expect(projects.match(/slug:/gu)).toHaveLength(4);
+    expect(projects.match(/slug:/gu)).toHaveLength(2);
     expect(hobbies).toContain('satisfies readonly HobbyRecord[]');
     expect(hobbies.match(/slug:/gu)).toHaveLength(12);
   });
@@ -80,6 +80,17 @@ describe('P8 projects and about boundary', () => {
 
     expect(projectGrid).toContain('groups.length === 0');
     expect(projectGrid).toContain('data-project-empty');
+  });
+
+  it('keeps profile facts separate from the single social link rail', async () => {
+    const [aboutConfig, aboutProfile] = await Promise.all([
+      readProjectFile('src/config/about.ts'),
+      readProjectFile('src/components/about/AboutProfile.astro'),
+    ]);
+
+    expect(aboutConfig).not.toContain("label: 'Link'");
+    expect(aboutProfile).toContain('about-dossier__socials-label');
+    expect(aboutProfile).toContain('last-child:nth-child(odd)');
   });
 
   it('contains the later Pagefind, music, and scroll phases after P8 completion', async () => {

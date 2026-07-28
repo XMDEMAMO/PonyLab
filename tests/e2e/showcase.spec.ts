@@ -5,29 +5,28 @@ test('filters the complete project wall as a progressive enhancement', async ({ 
 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1, name: '项目' })).toBeVisible();
-  await expect(page.locator('[data-project-card]:visible')).toHaveCount(4);
+  await expect(page.locator('[data-project-card]:visible')).toHaveCount(2);
   await expect(page.locator('[data-project-filter]')).toBeVisible();
   await expect(page.locator('[data-project-card] img')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 2, name: '网站' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: '工具' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: '实验' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '学习' })).toBeVisible();
 
-  const toolFilter = page.getByRole('button', { name: /工具 1/ });
-  await toolFilter.focus();
-  await expect(toolFilter).toBeFocused();
+  const learningFilter = page.getByRole('button', { name: /学习 1/ });
+  await learningFilter.focus();
+  await expect(learningFilter).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(toolFilter).toHaveAttribute('aria-pressed', 'true');
+  await expect(learningFilter).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-project-card]:visible')).toHaveCount(1);
   await expect(page.locator('[data-project-filter-status]')).toHaveText(
-    '当前显示工具项目 1 个。',
+    '当前显示学习项目 1 个。',
   );
 
-  const allFilter = page.getByRole('button', { name: /全部 4/ });
+  const allFilter = page.getByRole('button', { name: /全部 2/ });
   await allFilter.focus();
   await page.keyboard.press('Space');
-  await expect(page.locator('[data-project-card]:visible')).toHaveCount(4);
+  await expect(page.locator('[data-project-card]:visible')).toHaveCount(2);
 
-  const externalLink = page.getByRole('link', { name: /源代码/ });
+  const externalLink = page.getByRole('link', { name: /源代码/ }).first();
   await expect(externalLink).toHaveAttribute('target', '_blank');
   await expect(externalLink).toHaveAttribute('rel', 'noopener noreferrer');
 });
@@ -39,7 +38,7 @@ test.describe('projects without JavaScript', () => {
     await page.goto('./projects/');
 
     await expect(page.locator('[data-project-filter]')).toBeHidden();
-    await expect(page.locator('[data-project-card]:visible')).toHaveCount(4);
+    await expect(page.locator('[data-project-card]:visible')).toHaveCount(2);
     await expect(page.getByRole('heading', { level: 3, name: 'PonyLab' })).toBeVisible();
   });
 });
@@ -50,26 +49,26 @@ test.describe('about without JavaScript', () => {
   test('keeps the profile, status, and hobby archive available', async ({ page }) => {
     await page.goto('./about/');
 
-    await expect(page.getByRole('heading', { level: 2, name: '作者名称待填写' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'XMDEMAMO' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: '当前状态' })).toBeVisible();
-    await expect(page.locator('[data-about-timeline-item]')).toHaveCount(3);
+    await expect(page.locator('[data-about-timeline-item]')).toHaveCount(0);
     await expect(page.locator('[data-hobby-card]')).toHaveCount(12);
     await expect(page.locator('[data-hobby-filter]')).toBeHidden();
     await expect(page.locator('[data-hobby-panel][data-active="true"]')).toHaveCount(1);
   });
 });
 
-test('renders the dossier, timeline, and library-style hobby cabinet', async ({ page }) => {
+test('renders the completed dossier and library-style hobby cabinet', async ({ page }) => {
   const response = await page.goto('./about/');
 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1, name: '关于我' })).toBeVisible();
   await expect(
-    page.getByRole('heading', { level: 2, name: '作者名称待填写' }),
+    page.getByRole('heading', { level: 2, name: 'XMDEMAMO' }),
   ).toBeVisible();
   await expect(page.getByRole('heading', { level: 3, name: '当前状态' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: '时间线' })).toBeVisible();
-  await expect(page.locator('[data-about-timeline-item]')).toHaveCount(3);
+  await expect(page.getByRole('heading', { level: 2, name: '时间线' })).toHaveCount(0);
+  await expect(page.locator('[data-about-timeline-item]')).toHaveCount(0);
   await expect(page.locator('[data-hobby-stage]')).toHaveCount(1);
   await expect(page.locator('[data-hobby-card]')).toHaveCount(12);
   await expect(page.locator('[data-hobby-filter-value]')).toHaveText([
@@ -131,7 +130,7 @@ test('switches the complete hobby detail and supports tab-list keyboard navigati
   await expect(page.locator('.hobby-detail__tags')).toHaveCount(0);
 });
 
-test('uses a cover-fit hero, a restrained desktop selection, and a horizontal mobile catalog', async ({ page }) => {
+test('uses category-native media frames, a restrained desktop selection, and a horizontal mobile catalog', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./about/');
 
@@ -154,7 +153,67 @@ test('uses a cover-fit hero, a restrained desktop selection, and a horizontal mo
   expect(desktop.heroFit).toBe('cover');
   expect(desktop.selectedTransform).toBe('none');
 
-  await page.getByRole('tab', { name: /Library of Ruina/ }).click();
+  await page.locator('[data-hobby-filter-value="anime"]').click();
+  const animeHero = page.locator('[data-hobby-panel][data-active="true"] picture img');
+  const animeBackdrop = page.locator(
+    '[data-hobby-panel][data-active="true"] [data-hobby-backdrop]',
+  );
+  await expect(animeHero).toHaveCSS('object-fit', 'contain');
+  await expect(animeHero).toHaveCSS('object-position', '100% 50%');
+  await expect(animeHero.locator('xpath=..')).toHaveCSS('transform', 'none');
+  await expect(animeBackdrop).toHaveCSS('background-image', /url\(/u);
+  await expect(animeBackdrop).not.toHaveCSS('opacity', '0');
+  const animeMediaRatio = await page
+    .locator('[data-hobby-panel][data-active="true"] [data-hobby-media]')
+    .evaluate((media) => {
+      const rect = media.getBoundingClientRect();
+      return rect.width / rect.height;
+    });
+  expect(animeMediaRatio).toBeCloseTo(2 / 3, 2);
+  const animeMediaSizes = await page
+    .locator('[data-hobby-panel][data-hobby-type="anime"] [data-hobby-media]')
+    .evaluateAll((items) => items.map((item) => {
+      const rect = item.getBoundingClientRect();
+      return `${Math.round(rect.width)}x${Math.round(rect.height)}`;
+    }));
+  expect(new Set(animeMediaSizes).size).toBe(1);
+
+  await page.locator('[data-hobby-filter-value="music"]').click();
+  await page.locator('[data-hobby-entry][data-hobby-slug="p-maru-sama"]').click();
+  const pMaruPicture = page.locator(
+    '[data-hobby-panel][data-hobby-slug="p-maru-sama"] picture',
+  );
+  await expect(pMaruPicture.locator('img')).toHaveCSS('object-fit', 'cover');
+  await expect(pMaruPicture).toHaveCSS('transform', 'none');
+  await expect(pMaruPicture).toHaveCSS('mask-image', 'none');
+  await expect(pMaruPicture).toHaveCSS('width', /%|px/u);
+
+  const pMaruLayout = await page
+    .locator('[data-hobby-panel][data-hobby-slug="p-maru-sama"]')
+    .evaluate((panel) => {
+      const media = panel.querySelector<HTMLElement>('[data-hobby-media]')!;
+      const content = panel.querySelector<HTMLElement>('.hobby-detail__content')!;
+      const mediaRect = media.getBoundingClientRect();
+      const contentRect = content.getBoundingClientRect();
+
+      return {
+        separated: contentRect.right <= mediaRect.left,
+        mediaRatio: mediaRect.width / mediaRect.height,
+        overlay: getComputedStyle(panel, '::before').backgroundImage,
+      };
+    });
+  expect(pMaruLayout.separated).toBe(true);
+  expect(pMaruLayout.mediaRatio).toBeCloseTo(1, 2);
+  expect(pMaruLayout.overlay).toBe('none');
+
+  const musicMediaSizes = await page
+    .locator('[data-hobby-panel][data-hobby-type="music"] [data-hobby-media]')
+    .evaluateAll((items) => items.map((item) => {
+      const rect = item.getBoundingClientRect();
+      return `${Math.round(rect.width)}x${Math.round(rect.height)}`;
+    }));
+  expect(new Set(musicMediaSizes).size).toBe(1);
+
   await expect(page.locator('[data-hobby-stage]')).toHaveJSProperty(
     'clientHeight',
     Math.round(desktop.stageHeight),
@@ -163,18 +222,27 @@ test('uses a cover-fit hero, a restrained desktop selection, and a horizontal mo
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await page.locator('[data-hobby-catalog]').evaluate((catalog) => {
     const stage = document.querySelector<HTMLElement>('[data-hobby-stage]')!;
+    const activePanel = document.querySelector<HTMLElement>(
+      '[data-hobby-panel][data-active="true"]',
+    )!;
+    const media = activePanel.querySelector<HTMLElement>('[data-hobby-media]')!;
+    const content = activePanel.querySelector<HTMLElement>('.hobby-detail__content')!;
     const catalogRect = catalog.getBoundingClientRect();
     const stageRect = stage.getBoundingClientRect();
+    const mediaRect = media.getBoundingClientRect();
+    const contentRect = content.getBoundingClientRect();
 
     return {
       catalogIsBelow: catalogRect.top >= stageRect.bottom,
       horizontalScroll: catalog.scrollWidth > catalog.clientWidth,
+      mediaIsAboveContent: mediaRect.bottom <= contentRect.top,
       pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   });
 
   expect(mobile.catalogIsBelow).toBe(true);
   expect(mobile.horizontalScroll).toBe(true);
+  expect(mobile.mediaIsAboveContent).toBe(true);
   expect(mobile.pageOverflow).toBeLessThanOrEqual(1);
 });
 
@@ -238,7 +306,7 @@ test('uses the planned one, two, and three-column project grid', async ({ page }
   for (const [width, expectedColumns] of [[390, 1], [768, 2], [1440, 3]] as const) {
     await page.setViewportSize({ width, height: 900 });
     const grids = page.locator('[data-project-grid]');
-    await expect(grids).toHaveCount(3);
+    await expect(grids).toHaveCount(2);
     const columns = await grids.evaluateAll((items) =>
       items.map((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length),
     );

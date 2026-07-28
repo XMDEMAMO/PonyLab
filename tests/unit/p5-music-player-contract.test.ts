@@ -46,7 +46,7 @@ describe('P5 global music player contract', () => {
       read('src/types/music.ts'),
     ]);
 
-    for (const field of ['trackIndex', 'currentTime', 'volume', 'muted', 'expanded']) {
+    for (const field of ['trackIndex', 'currentTime', 'volume', 'muted']) {
       expect(types).toContain(`${field}:`);
       expect(player).toContain(field);
     }

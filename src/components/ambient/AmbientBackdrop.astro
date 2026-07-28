@@ -1,0 +1,89 @@
+---
+import type { AmbientMode } from '../../scripts/ambient/types';
+
+export interface Props {
+  mode: AmbientMode;
+}
+
+const { mode } = Astro.props;
+---
+
+<div class="ambient-backdrop" data-ambient-backdrop data-ambient-mode={mode} aria-hidden="true">
+  <canvas class="ambient-backdrop__canvas" data-ambient-canvas></canvas>
+  <span class="ambient-backdrop__wash"></span>
+  <span class="ambient-backdrop__vignette"></span>
+</div>
+
+<script>
+  import { initializeAmbientBackdrop } from '../../scripts/ambient/ambient-engine';
+  import { registerClientLifecycle } from '../../utils/client-lifecycle';
+
+  registerClientLifecycle('ambient-backdrop', () => {
+    const backdrop = document.querySelector<HTMLElement>('[data-ambient-backdrop]');
+    return backdrop ? initializeAmbientBackdrop(backdrop) : undefined;
+  });
+</script>
+
+<style>
+  .ambient-backdrop {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0.82;
+    pointer-events: none;
+    transition: opacity 420ms var(--ease-standard);
+  }
+
+  .ambient-backdrop__canvas,
+  .ambient-backdrop__wash,
+  .ambient-backdrop__vignette {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ambient-backdrop__wash {
+    background:
+      radial-gradient(circle at 16% 24%, color-mix(in srgb, var(--color-blue) 8%, transparent), transparent 34%),
+      radial-gradient(circle at 82% 72%, color-mix(in srgb, var(--color-pink) 7%, transparent), transparent 38%);
+  }
+
+  .ambient-backdrop__vignette {
+    box-shadow: inset 0 0 9rem color-mix(in srgb, var(--color-bg) 34%, transparent);
+  }
+
+  [data-ambient-mode='blog'] { opacity: 0.74; }
+  [data-ambient-mode='projects'] { opacity: 0.88; }
+  [data-ambient-mode='about'] { opacity: 0.58; }
+  [data-ambient-mode='home-stage-3'] { opacity: 0; }
+
+  :global(html[data-home-scroll-mode='natural']) [data-ambient-mode='home-stage-3'] {
+    opacity: 0.76;
+  }
+
+  :global(html[data-home-motion-state='content']) [data-ambient-mode='home-stage-3'] {
+    opacity: var(--home-profile-exit, 0);
+  }
+
+  :global(html[data-theme='dark']) .ambient-backdrop__wash {
+    background:
+      radial-gradient(circle at 16% 24%, color-mix(in srgb, var(--color-blue) 10%, transparent), transparent 34%),
+      radial-gradient(circle at 82% 72%, color-mix(in srgb, var(--color-pink) 8%, transparent), transparent 38%);
+  }
+
+  @media (max-width: 47.99rem) {
+    .ambient-backdrop { opacity: 0.68; }
+    [data-ambient-mode='about'] { opacity: 0.46; }
+    [data-ambient-mode='home-stage-3'] { opacity: 0; }
+    :global(html[data-home-scroll-mode='natural']) [data-ambient-mode='home-stage-3'] { opacity: 0.62; }
+    :global(html[data-home-motion-state='content']) [data-ambient-mode='home-stage-3'] {
+      opacity: var(--home-profile-exit, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ambient-backdrop { transition: none; }
+  }
+</style>

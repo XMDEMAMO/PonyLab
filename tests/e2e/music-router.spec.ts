@@ -67,6 +67,29 @@ test.describe('music hint with reduced motion', () => {
   });
 });
 
+test('docks at the desktop edge and reveals itself on hover or keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => localStorage.setItem('ponylab-music-hint-seen', 'true'));
+  await page.goto('./');
+
+  const player = page.locator('[data-music-player]');
+  const handle = page.locator('[data-music-expand]');
+  await expect.poll(async () => (await player.boundingBox())?.x ?? 0).toBeLessThan(0);
+  const tuckedBox = await player.boundingBox();
+  expect(tuckedBox).not.toBeNull();
+  expect(tuckedBox!.x + tuckedBox!.width).toBeGreaterThanOrEqual(44);
+  expect(tuckedBox!.x + tuckedBox!.width).toBeLessThanOrEqual(64);
+
+  await player.hover();
+  await expect.poll(async () => (await player.boundingBox())?.x ?? -1).toBeGreaterThanOrEqual(0);
+
+  await page.mouse.move(900, 300);
+  await expect.poll(async () => (await player.boundingBox())?.x ?? 0).toBeLessThan(0);
+  await handle.focus();
+  await expect(handle).toBeFocused();
+  await expect.poll(async () => (await player.boundingBox())?.x ?? -1).toBeGreaterThanOrEqual(0);
+});
+
 test.describe('ClientRouter and persistent music', () => {
   test('keeps one playing audio instance across home, blog, article, and history', async ({ page }) => {
     await page.goto('./');
@@ -104,7 +127,7 @@ test.describe('ClientRouter and persistent music', () => {
     await expect(page.locator('[data-music-audio]')).toHaveCount(1);
   });
 
-  test('restores track, position, volume, mute, and expanded state without autoplay', async ({ page }) => {
+  test('restores track, position, volume, and mute while keeping the panel collapsed', async ({ page }) => {
     await page.goto('./blog/');
     const audio = page.locator('[data-music-audio]');
     await page.locator('[data-music-toggle]').click();
@@ -122,7 +145,7 @@ test.describe('ClientRouter and persistent music', () => {
     expect(await audio.evaluate((element) => (element as HTMLAudioElement).paused)).toBe(true);
     expect(await audio.evaluate((element) => (element as HTMLAudioElement).volume)).toBeCloseTo(0.4, 1);
     expect(await audio.evaluate((element) => (element as HTMLAudioElement).muted)).toBe(true);
-    await expect(page.locator('[data-music-player]')).toHaveAttribute('data-expanded', 'true');
+    await expect(page.locator('[data-music-player]')).toHaveAttribute('data-expanded', 'false');
     await expect(page.locator('[data-music-title]')).toHaveText('17');
   });
 

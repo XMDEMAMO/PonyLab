@@ -57,6 +57,10 @@ for (const width of [320, 390, 768, 1440]) {
     const player = page.locator('[data-music-player]');
     const toggle = page.locator('[data-music-toggle]');
     await expect(toggle).toBeVisible();
+    await toggle.focus();
+    if (width >= 768) {
+      await expect.poll(async () => (await player.boundingBox())?.x ?? -1).toBeGreaterThanOrEqual(0);
+    }
     const toggleBox = await toggle.boundingBox();
     expect(toggleBox).not.toBeNull();
     expect(toggleBox!.width).toBeGreaterThanOrEqual(44);

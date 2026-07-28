@@ -5,6 +5,7 @@ import { getImage } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
 
 import GlobalBackground from '../components/global/GlobalBackground.astro';
+import AmbientBackdrop from '../components/ambient/AmbientBackdrop.astro';
 import BackToTop from '../components/global/BackToTop.astro';
 import GlobalMusicPlayer from '../components/global/GlobalMusicPlayer.astro';
 import PageTransition from '../components/global/PageTransition.astro';
@@ -16,12 +17,14 @@ import { homeConfig } from '../config/home';
 import { themeConfig } from '../config/theme';
 import { sitePaths } from '../utils/paths';
 import { createThemeBootstrapScript } from '../utils/theme-bootstrap';
+import type { AmbientMode } from '../scripts/ambient/types';
 
 export interface Props {
   title: string;
   description?: string;
   canonical?: string | URL;
   backgroundMode?: 'home' | 'content';
+  ambientMode?: AmbientMode;
   pageClass?: string;
   searchIndex?: boolean;
   ogType?: 'website' | 'article';
@@ -32,6 +35,7 @@ const {
   description = siteConfig.description,
   canonical,
   backgroundMode = 'content',
+  ambientMode,
   pageClass,
   searchIndex = false,
   ogType = 'website',
@@ -88,6 +92,7 @@ const themeInitScript = createThemeBootstrapScript(themeConfig);
   <body class:list={pageClass} data-pagefind-ignore={searchIndex ? undefined : ''}>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
     <GlobalBackground mode={backgroundMode} />
+    {ambientMode && <AmbientBackdrop mode={ambientMode} />}
     <SiteHeader currentPath={Astro.url.pathname} />
     <main id="main-content" tabindex="-1">
       <slot />

@@ -27,6 +27,7 @@ const pageLinks = homeConfig.pageLinks.map((link) => ({
   description={siteConfig.description}
   backgroundMode="home"
   pageClass="home-page"
+  ambientMode="home-stage-3"
 >
   <HomeScrollScene>
     <section class="home-hero" aria-label="PonyLab 首页主视觉">
@@ -158,14 +159,18 @@ const pageLinks = homeConfig.pageLinks.map((link) => ({
     display: grid;
     gap: clamp(4rem, 9vw, 7rem);
     padding-block: clamp(4rem, 10vw, 8rem);
-    background: var(--color-paper);
+    background: color-mix(in srgb, var(--color-paper) 78%, transparent);
   }
 
   :global(html[data-home-scroll-mode='enhanced']) .home-content {
     margin-top: -42svh;
     padding-top: clamp(5rem, 12svh, 8rem);
     opacity: 0.72;
-    background: linear-gradient(180deg, transparent, var(--color-paper) 7rem);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--color-paper) 78%, transparent) 7rem
+    );
     transform: translate3d(0, 2rem, 0);
     transition:
       opacity var(--duration-normal) var(--ease-out),

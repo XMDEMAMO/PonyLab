@@ -77,7 +77,7 @@ export const homeConfig = {
   eyebrow: 'Personal laboratory · 2026',
   title: 'PonyLab',
   titleLines: ['Pony', 'Lab'],
-  subtitle: '在冷雾与代码之间，记录技术学习、项目实践与个人兴趣。',
+  subtitle: '我的自嗨空间',
   terminal: {
     device: 'DEVICE // PONYLAB',
     waiting: 'AWAITING TRANSMISSION',
@@ -134,7 +134,7 @@ export const homeConfig = {
   heroScenes: {
     light: {
       src: heroSceneLight,
-      alt: '两位人物站在冷青色植物之间的日间主题插画',
+      alt: '哦不！这张图片掉进了次元裂缝',
       desktopObjectPosition: '0% 50%',
       mobileObjectPosition: '48% 54%',
       desktopCrop: { top: '0%', bottom: '0%' },
@@ -143,7 +143,7 @@ export const homeConfig = {
     },
     dark: {
       src: heroSceneDark,
-      alt: '带有光环、翅膀和向日葵人物的夜间城市主题插画',
+      alt: '哦不！这张图片掉进了次元裂缝',
       desktopObjectPosition: '50% 48%',
       mobileObjectPosition: '43% 46%',
       desktopCrop: { top: '11%', bottom: '10%' },
@@ -153,7 +153,7 @@ export const homeConfig = {
   },
   profile: {
     statusLabel: '当前状态',
-    statusText: '个人状态待填写 · 正在整理 PonyLab',
+    statusText: '正在学习机器学习；准备把平时的奇思妙想整理成小说；AI Overdose',
     actionLabel: '了解更多',
     actionHref: '/about/',
   },

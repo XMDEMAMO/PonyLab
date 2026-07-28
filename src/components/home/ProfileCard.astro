@@ -43,11 +43,16 @@ const {
       <span>ponylab-profile.exe</span>
     </div>
 
+    <div class="profile-card__section-label" aria-label="01 Profile">
+      <span>01</span><i aria-hidden="true"></i><span>Profile</span>
+    </div>
+
     <div class="profile-card__terminal-content" data-terminal-typing>
       <p class="profile-card__path profile-card__typed-line">C:\Users\PonyLab\profile</p>
       <h2 class="profile-card__command profile-card__typed-line">
         <span>profile@ponylab:~$</span> {author.name}<i aria-hidden="true"></i>
       </h2>
+      <p class="profile-card__identity profile-card__late-line">{author.identity}</p>
       <p class="profile-card__bio profile-card__late-line">{author.bio}</p>
 
       <div class="profile-card__footer profile-card__late-line">
@@ -222,11 +227,40 @@ const {
   }
 
   .profile-card__bio {
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
     color: rgb(222 237 240 / 72%);
     font-family: var(--font-sans);
     font-size: 0.88rem;
     line-height: 1.7;
+  }
+
+  .profile-card__section-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) clamp(1.2rem, 2.8vw, 1.9rem) 0;
+    color: var(--color-accent-warm);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .profile-card__section-label i {
+    width: clamp(2.25rem, 7vw, 5rem);
+    height: 1px;
+    background: currentColor;
+    opacity: 0.68;
+  }
+
+  .profile-card__identity {
+    margin-top: var(--space-3);
+    color: var(--color-accent-warm);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
   }
 
   .profile-card__footer {
@@ -340,7 +374,8 @@ const {
     animation: terminal-late-line 260ms ease-out 2.06s both;
   }
 
-  :global([data-home-motion-state='docking']) .profile-card__late-line:nth-child(4) {
+  :global([data-home-motion-state='docking']) .profile-card__late-line:nth-child(4),
+  :global([data-home-motion-state='docking']) .profile-card__late-line:nth-child(5) {
     animation-delay: 2.2s;
   }
 

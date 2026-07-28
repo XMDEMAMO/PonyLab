@@ -92,7 +92,7 @@ export const hobbies = [
     name: '碧蓝之海',
     hero: grandBlueHero,
     heroAlt: '《碧蓝之海》角色们在海面与游艇旁嬉闹',
-    heroPosition: '50% 48%',
+    heroPosition: 'right center',
     description: '“为你的眼睛干杯”',
   },
   {
@@ -101,7 +101,7 @@ export const hobbies = [
     name: '末日后酒店',
     hero: apocalypseHotelHero,
     heroAlt: '《末日后酒店》的机器人与酒店成员群像',
-    heroPosition: '50% 46%',
+    heroPosition: 'right center',
     description: '最浪漫的科幻，最温情的末日',
   },
   {
@@ -110,7 +110,7 @@ export const hobbies = [
     name: '妄想学生会',
     hero: seitokaiYakuindomoHero,
     heroAlt: '《妄想学生会》的学生会成员站在樱花校园中',
-    heroPosition: '50% 42%',
+    heroPosition: 'right center',
     description: '豊かな教養·高貴·清純!',
   },
   {
@@ -119,7 +119,7 @@ export const hobbies = [
     name: '无职转生',
     hero: mushokuTenseiHero,
     heroAlt: '《无职转生》的角色们在温暖室内合影',
-    heroPosition: '50% 52%',
+    heroPosition: 'right center',
     description: '我心中的异世界top1',
   },
   {
@@ -128,7 +128,7 @@ export const hobbies = [
     name: 'Mili',
     hero: miliHero,
     heroAlt: 'Mili 的青色标志',
-    heroPosition: '50% 50%',
+    heroPosition: 'center',
     description: 'Open the book\nTurn to page 617 -- *Scientific Witchery*',
   },
   {
@@ -137,7 +137,7 @@ export const hobbies = [
     name: 'Tom Cardy',
     hero: tomCardyHero,
     heroAlt: 'Tom Cardy 站在两台合成器之间',
-    heroPosition: '52% 42%',
+    heroPosition: 'center',
     description: 'H.Y.C.Y.BH',
   },
   {
@@ -146,7 +146,7 @@ export const hobbies = [
     name: '椎名林檎',
     hero: sheenaRingoHero,
     heroAlt: '椎名林檎与一只猫的红蓝色肖像',
-    heroPosition: '50% 46%',
+    heroPosition: 'center',
     description: '苹果のQueen',
   },
   {
@@ -155,7 +155,7 @@ export const hobbies = [
     name: 'P丸様。',
     hero: pMaruHero,
     heroAlt: 'P丸様。的卡通角色手持麦克风',
-    heroPosition: '54% 50%',
+    heroPosition: '70% center',
     description: '好吵的女人！',
   },
 ] as const satisfies readonly HobbyRecord[];

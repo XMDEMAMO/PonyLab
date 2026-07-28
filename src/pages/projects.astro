@@ -8,19 +8,21 @@ import { getProjectCategoryCounts, groupProjectsByCategory } from '../utils/proj
 
 const groups = groupProjectsByCategory(projects);
 const categoryCounts = getProjectCategoryCounts(projects);
+const projectCount: number = projects.length;
 ---
 
 <BaseLayout
   title="项目"
   description="浏览 PonyLab 的项目实践、工具与实验记录。"
   pageClass="projects-page"
+  ambientMode="projects"
 >
   <div class="page-shell projects-page__shell">
     <PageHeader
-      eyebrow="Laboratory / Projects"
+      metaTitle="Selected works"
+      countLabel={`${projectCount} ${projectCount === 1 ? 'project' : 'projects'}`}
       title="项目"
       subtitle="按分类自动整理的文字项目索引；新增数据后不需要修改页面模板。"
-      count={projects.length}
     />
 
     <ProjectFilter counts={categoryCounts} total={projects.length}>
