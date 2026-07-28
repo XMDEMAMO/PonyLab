@@ -68,7 +68,7 @@ test('reinitializes page interactions exactly once across repeated ClientRouter 
   );
 
   await navigate(page, '关于');
-  await expect(page.locator('[data-hobby-card]')).toHaveCount(9);
+  await expect(page.locator('[data-hobby-card]')).toHaveCount(12);
 
   await navigate(page, '首页');
   await expect(page.locator('[data-terminal-typing-root]')).toHaveAttribute(

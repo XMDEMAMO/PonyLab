@@ -42,7 +42,7 @@ describe('P8 projects and about boundary', () => {
     );
   });
 
-  it('keeps four project records and three groups of three hobby records in typed data', async () => {
+  it('keeps four project records and three complete hobby groups in typed data', async () => {
     const [projects, hobbies] = await Promise.all([
       readProjectFile('src/data/projects.ts'),
       readProjectFile('src/data/hobbies.ts'),
@@ -51,7 +51,7 @@ describe('P8 projects and about boundary', () => {
     expect(projects).toContain('satisfies readonly ProjectRecord[]');
     expect(projects.match(/slug:/gu)).toHaveLength(4);
     expect(hobbies).toContain('satisfies readonly HobbyRecord[]');
-    expect(hobbies.match(/slug:/gu)).toHaveLength(9);
+    expect(hobbies.match(/slug:/gu)).toHaveLength(12);
   });
 
   it('keeps projects discoverable from the refreshed home page without a stats component', async () => {

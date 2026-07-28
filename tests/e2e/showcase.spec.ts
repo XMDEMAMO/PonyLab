@@ -53,7 +53,7 @@ test.describe('about without JavaScript', () => {
     await expect(page.getByRole('heading', { level: 2, name: '作者名称待填写' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: '当前状态' })).toBeVisible();
     await expect(page.locator('[data-about-timeline-item]')).toHaveCount(3);
-    await expect(page.locator('[data-hobby-card]')).toHaveCount(9);
+    await expect(page.locator('[data-hobby-card]')).toHaveCount(12);
     await expect(page.locator('[data-hobby-filter]')).toBeHidden();
     await expect(page.locator('[data-hobby-panel][data-active="true"]')).toHaveCount(1);
   });
@@ -71,29 +71,29 @@ test('renders the dossier, timeline, and library-style hobby cabinet', async ({ 
   await expect(page.getByRole('heading', { level: 2, name: '时间线' })).toBeVisible();
   await expect(page.locator('[data-about-timeline-item]')).toHaveCount(3);
   await expect(page.locator('[data-hobby-stage]')).toHaveCount(1);
-  await expect(page.locator('[data-hobby-card]')).toHaveCount(9);
+  await expect(page.locator('[data-hobby-card]')).toHaveCount(12);
   await expect(page.locator('[data-hobby-filter-value]')).toHaveText([
     '游戏 4',
-    '动漫 3',
-    '音乐 2',
+    '动漫 4',
+    '音乐 4',
   ]);
   await expect(page.locator('[data-hobby-card]:visible')).toHaveCount(4);
 
-  const animeFilter = page.getByRole('button', { name: /动漫 3/ });
+  const animeFilter = page.getByRole('button', { name: /动漫 4/ });
   await animeFilter.click();
   await expect(animeFilter).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-hobby-card]:visible')).toHaveCount(3);
+  await expect(page.locator('[data-hobby-card]:visible')).toHaveCount(4);
   await expect(page.locator('[data-hobby-card][aria-selected="true"]')).toHaveText(
-    /动漫条目待填写 01/,
+    /碧蓝之海/,
   );
   await expect(page.locator('[data-hobby-filter-status]')).toHaveText(
-    '当前显示动漫 · 动漫条目待填写 01（1 / 3）',
+    '当前显示动漫 · 碧蓝之海（1 / 4）',
   );
 
   const hobbyAlts = await page.locator('[data-hobby-panel] picture img').evaluateAll((images) =>
     images.map((image) => image.getAttribute('alt')),
   );
-  expect(hobbyAlts).toHaveLength(9);
+  expect(hobbyAlts).toHaveLength(12);
   expect(hobbyAlts.every((alt) => Boolean(alt?.trim()))).toBe(true);
 });
 
@@ -117,14 +117,18 @@ test('switches the complete hobby detail and supports tab-list keyboard navigati
   await expect(blackSouls).toBeFocused();
   await expect(blackSouls).toHaveAttribute('aria-selected', 'true');
 
-  await page.getByRole('button', { name: /音乐 2/ }).click();
-  await expect(page.getByRole('tab', { name: /音乐条目待填写 01/ })).toHaveAttribute(
+  await page.getByRole('button', { name: /音乐 4/ }).click();
+  await expect(page.getByRole('tab', { name: /Mili/ })).toHaveAttribute(
     'aria-selected',
     'true',
   );
   await expect(
     page.locator('[data-hobby-panel][data-active="true"] .hobby-detail__title'),
-  ).toHaveText('音乐条目待填写 01');
+  ).toHaveText('Mili');
+  await expect(
+    page.locator('[data-hobby-panel][data-active="true"] .hobby-detail__description em'),
+  ).toHaveText('Scientific Witchery');
+  await expect(page.locator('.hobby-detail__tags')).toHaveCount(0);
 });
 
 test('uses a cover-fit hero, a restrained desktop selection, and a horizontal mobile catalog', async ({ page }) => {

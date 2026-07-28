@@ -23,6 +23,23 @@ const counts = types.map((type) => ({
 }));
 const firstHobbySlug = hobbies[0]?.slug;
 const firstType = hobbies[0]?.type;
+
+type DescriptionPart =
+  | { kind: 'text' | 'emphasis'; value: string }
+  | { kind: 'break' };
+
+function parseDescription(description: string): DescriptionPart[] {
+  return description
+    .split(/(\n|\*[^*\n]+\*)/gu)
+    .filter(Boolean)
+    .map((part): DescriptionPart => {
+      if (part === '\n') return { kind: 'break' };
+      if (part.startsWith('*') && part.endsWith('*')) {
+        return { kind: 'emphasis', value: part.slice(1, -1) };
+      }
+      return { kind: 'text', value: part };
+    });
+}
 ---
 
 <section class="hobby-showcase" data-hobby-showcase aria-labelledby="hobby-showcase-title">
@@ -67,6 +84,7 @@ const firstType = hobbies[0]?.type;
       <div class="hobby-stage" data-hobby-stage>
         {hobbies.map((hobby, index) => {
           const selected = hobby.slug === firstHobbySlug;
+          const descriptionParts = parseDescription(hobby.description);
 
           return (
             <article
@@ -115,13 +133,15 @@ const firstType = hobbies[0]?.type;
                   <h3 class="hobby-detail__title">{hobby.name}</h3>
                 )}
 
-                <p class="hobby-detail__description">{hobby.description}</p>
-
-                {hobby.tags && hobby.tags.length > 0 && (
-                  <ul class="hobby-detail__tags" aria-label="标签">
-                    {hobby.tags.map((tag) => <li>{tag}</li>)}
-                  </ul>
-                )}
+                <p class="hobby-detail__description">
+                  {descriptionParts.map((part) =>
+                    part.kind === 'break'
+                      ? <br />
+                      : part.kind === 'emphasis'
+                        ? <em>{part.value}</em>
+                        : part.value
+                  )}
+                </p>
               </div>
             </article>
           );
@@ -494,26 +514,8 @@ const firstType = hobbies[0]?.type;
     text-shadow: 0 1px 12px rgb(0 0 0 / 48%);
   }
 
-  .hobby-detail__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    max-width: min(78%, 38rem);
-    margin: var(--space-4) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .hobby-detail__tags li {
-    padding: 0.22rem 0.6rem;
-    color: rgb(244 247 248 / 82%);
-    border: 1px solid rgb(244 247 248 / 24%);
-    border-radius: var(--radius-pill);
-    background: rgb(5 10 15 / 28%);
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    line-height: 1.45;
-    backdrop-filter: blur(5px);
+  .hobby-detail__description em {
+    font-style: italic;
   }
 
   .hobby-showcase__empty {
@@ -605,8 +607,7 @@ const firstType = hobbies[0]?.type;
     .hobby-detail__content { padding: clamp(1.25rem, 6vw, 2rem); }
 
     .hobby-detail__title,
-    .hobby-detail__description,
-    .hobby-detail__tags { max-width: 92%; }
+    .hobby-detail__description { max-width: 92%; }
   }
 
   @media (prefers-reduced-motion: reduce) {

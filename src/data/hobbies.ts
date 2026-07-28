@@ -1,3 +1,7 @@
+import grandBlueHero from '../assets/hobbies/animes/碧蓝之海.webp';
+import apocalypseHotelHero from '../assets/hobbies/animes/末日后酒店.webp';
+import seitokaiYakuindomoHero from '../assets/hobbies/animes/妄想学生会.jpg';
+import mushokuTenseiHero from '../assets/hobbies/animes/无职转生.webp';
 import blackSoulsHero from '../assets/hobbies/games/black-souls-ii-hero.jpg';
 import blackSoulsLogo from '../assets/hobbies/games/black-souls-ii-logo.png';
 import isaacHero from '../assets/hobbies/games/the-binding-of-isaac-rebirth-hero.jpg';
@@ -6,7 +10,10 @@ import limbusHero from '../assets/hobbies/games/limbus-company-hero.jpg';
 import limbusLogo from '../assets/hobbies/games/limbus-company-logo.png';
 import ruinaHero from '../assets/hobbies/games/library-of-ruina-hero.jpg';
 import ruinaLogo from '../assets/hobbies/games/library-of-ruina-logo.png';
-import defaultCover from '../assets/placeholders/default-cover.jpg';
+import miliHero from '../assets/hobbies/music/Mili.webp';
+import pMaruHero from '../assets/hobbies/music/Ｐ丸様。.jpeg';
+import tomCardyHero from '../assets/hobbies/music/Tom Cardy.jpg';
+import sheenaRingoHero from '../assets/hobbies/music/椎名林檎.jpg';
 import type { HobbyRecord, HobbyType } from '../types/showcase';
 
 export const hobbyTypeMeta = {
@@ -41,8 +48,7 @@ export const hobbies = [
     logoAlt: 'Limbus Company 标志',
     heroPosition: '50% 50%',
     logoPosition: 'left bottom',
-    description: '在都市的残酷规则与十二名罪人的旅途中，追索破碎的过去。',
-    tags: ['回合制 RPG', '都市奇幻', 'Project Moon'],
+    description: 'FACE THE SIN, SAVE THE E.G.O',
   },
   {
     slug: 'library-of-ruina',
@@ -54,8 +60,7 @@ export const hobbies = [
     logoAlt: 'Library of Ruina 标志',
     heroPosition: '50% 50%',
     logoPosition: 'left bottom',
-    description: '以书页收纳来宾的故事，在层层舞台中阅读这座都市。',
-    tags: ['卡牌策略', '剧情驱动', 'Project Moon'],
+    description: 'Oh, the book is strange\nLike clockwork orange',
   },
   {
     slug: 'black-souls-ii',
@@ -67,8 +72,7 @@ export const hobbies = [
     logoAlt: 'BLACK SOULS II 标志',
     heroPosition: '54% 48%',
     logoPosition: 'left bottom',
-    description: '童话意象在迷雾中扭曲，选择与探索共同拼出隐秘的真相。',
-    tags: ['黑暗童话', '探索', '角色扮演'],
+    description: '心爱的少女不见了，得快点找到她才行',
   },
   {
     slug: 'the-binding-of-isaac-rebirth',
@@ -80,59 +84,78 @@ export const hobbies = [
     logoAlt: 'The Binding of Isaac: Rebirth 标志',
     heroPosition: '50% 50%',
     logoPosition: 'left bottom',
-    description: '一次次深入地下室，在随机组合与失败重来中寻找新的可能。',
-    tags: ['Roguelike', '动作', '高重玩性'],
+    description: 'Isaac and his mother...',
   },
   {
-    slug: 'anime-placeholder-01',
+    slug: 'grand-blue',
     type: 'anime',
-    name: '动漫条目待填写 01',
-    hero: defaultCover,
-    heroAlt: '动漫 Hero 素材待替换，当前使用通用占位插画',
+    name: '碧蓝之海',
+    hero: grandBlueHero,
+    heroAlt: '《碧蓝之海》角色们在海面与游艇旁嬉闹',
+    heroPosition: '50% 48%',
+    description: '“为你的眼睛干杯”',
+  },
+  {
+    slug: 'apocalypse-hotel',
+    type: 'anime',
+    name: '末日后酒店',
+    hero: apocalypseHotelHero,
+    heroAlt: '《末日后酒店》的机器人与酒店成员群像',
+    heroPosition: '50% 46%',
+    description: '最浪漫的科幻，最温情的末日',
+  },
+  {
+    slug: 'seitokai-yakuindomo',
+    type: 'anime',
+    name: '妄想学生会',
+    hero: seitokaiYakuindomoHero,
+    heroAlt: '《妄想学生会》的学生会成员站在樱花校园中',
+    heroPosition: '50% 42%',
+    description: '豊かな教養·高貴·清純!',
+  },
+  {
+    slug: 'mushoku-tensei',
+    type: 'anime',
+    name: '无职转生',
+    hero: mushokuTenseiHero,
+    heroAlt: '《无职转生》的角色们在温暖室内合影',
+    heroPosition: '50% 52%',
+    description: '我心中的异世界top1',
+  },
+  {
+    slug: 'mili',
+    type: 'music',
+    name: 'Mili',
+    hero: miliHero,
+    heroAlt: 'Mili 的青色标志',
     heroPosition: '50% 50%',
-    description: '补充一句最能说明你为什么喜欢这部作品的话。',
-    tags: ['待补充'],
-    isPlaceholder: true,
+    description: 'Open the book\nTurn to page 617 -- *Scientific Witchery*',
   },
   {
-    slug: 'anime-placeholder-02',
-    type: 'anime',
-    name: '动漫条目待填写 02',
-    hero: defaultCover,
-    heroAlt: '动漫 Hero 素材待替换，当前使用通用占位插画',
-    heroPosition: '42% 50%',
-    description: '补充一句最能说明你为什么喜欢这部作品的话。',
-    isPlaceholder: true,
-  },
-  {
-    slug: 'anime-placeholder-03',
-    type: 'anime',
-    name: '动漫条目待填写 03',
-    hero: defaultCover,
-    heroAlt: '动漫 Hero 素材待替换，当前使用通用占位插画',
-    heroPosition: '64% 50%',
-    description: '补充一句最能说明你为什么喜欢这部作品的话。',
-    isPlaceholder: true,
-  },
-  {
-    slug: 'music-placeholder-01',
+    slug: 'tom-cardy',
     type: 'music',
-    name: '音乐条目待填写 01',
-    hero: defaultCover,
-    heroAlt: '音乐 Hero 素材待替换，当前使用通用占位插画',
-    heroPosition: '36% 50%',
-    description: '补充这张专辑、音乐人或单曲与你的关联。',
-    tags: ['待补充'],
-    isPlaceholder: true,
+    name: 'Tom Cardy',
+    hero: tomCardyHero,
+    heroAlt: 'Tom Cardy 站在两台合成器之间',
+    heroPosition: '52% 42%',
+    description: 'H.Y.C.Y.BH',
   },
   {
-    slug: 'music-placeholder-02',
+    slug: 'sheena-ringo',
     type: 'music',
-    name: '音乐条目待填写 02',
-    hero: defaultCover,
-    heroAlt: '音乐 Hero 素材待替换，当前使用通用占位插画',
-    heroPosition: '68% 50%',
-    description: '补充这张专辑、音乐人或单曲与你的关联。',
-    isPlaceholder: true,
+    name: '椎名林檎',
+    hero: sheenaRingoHero,
+    heroAlt: '椎名林檎与一只猫的红蓝色肖像',
+    heroPosition: '50% 46%',
+    description: '苹果のQueen',
+  },
+  {
+    slug: 'p-maru-sama',
+    type: 'music',
+    name: 'P丸様。',
+    hero: pMaruHero,
+    heroAlt: 'P丸様。的卡通角色手持麦克风',
+    heroPosition: '54% 50%',
+    description: '好吵的女人！',
   },
 ] as const satisfies readonly HobbyRecord[];

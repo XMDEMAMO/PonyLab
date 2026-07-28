@@ -27,7 +27,6 @@ export interface HobbyRecord {
   heroPosition: string;
   logoPosition?: string;
   description: string;
-  tags?: readonly string[];
   isPlaceholder?: boolean;
 }
 import type { HttpUrl } from '../utils/links';
