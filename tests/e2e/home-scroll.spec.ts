@@ -397,7 +397,7 @@ test.describe('reduced motion', () => {
     await expect(root).toHaveAttribute('data-home-scroll-stage', 'all');
     await expect(page.getByRole('heading', { level: 1, name: 'PonyLab' })).toBeVisible();
     await expect(
-      page.getByRole('heading', { level: 2, name: /作者名称待填写/ }),
+      page.getByRole('heading', { level: 2, name: 'XMDEMAMO' }),
     ).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: '最近更新' })).toBeVisible();
     await expect(page.locator('[data-home-profile-layer]')).not.toHaveAttribute('inert', '');

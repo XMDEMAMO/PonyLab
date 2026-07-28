@@ -169,6 +169,10 @@
       root.style.setProperty('--home-profile-exit', state.profileExit.toFixed(4));
       root.style.setProperty('--home-content-enter', state.contentEnter.toFixed(4));
       root.style.setProperty('--home-hero-exit', state.heroExit.toFixed(4));
+      documentRoot.style.setProperty('--home-scroll-progress', state.progress.toFixed(4));
+      documentRoot.style.setProperty('--home-profile-exit', state.profileExit.toFixed(4));
+      documentRoot.style.setProperty('--home-content-enter', state.contentEnter.toFixed(4));
+      documentRoot.style.setProperty('--home-hero-exit', state.heroExit.toFixed(4));
 
       const motion = root.dataset.homeMotionState;
       if (motion === 'pulling' || motion === 'rebounding' || motion === 'docking' || motion === 'retreating') {
@@ -203,6 +207,8 @@
         root.dataset.homeScrollMode = 'natural';
         documentRoot.dataset.homeScrollMode = 'natural';
         root.removeAttribute('style');
+        documentRoot.style.setProperty('--home-profile-exit', '1');
+        documentRoot.style.setProperty('--home-content-enter', '1');
         setMotionState('natural');
         return;
       }
@@ -298,6 +304,10 @@
       if (frameId) window.cancelAnimationFrame(frameId);
       delete documentRoot.dataset.homeScrollMode;
       delete documentRoot.dataset.homeMotionState;
+      documentRoot.style.removeProperty('--home-scroll-progress');
+      documentRoot.style.removeProperty('--home-profile-exit');
+      documentRoot.style.removeProperty('--home-content-enter');
+      documentRoot.style.removeProperty('--home-hero-exit');
     };
     }
 

@@ -14,16 +14,19 @@ export interface ProjectRecord {
   isPlaceholder?: boolean;
 }
 
-export type HobbyType = 'works' | 'characters' | 'games' | 'anime';
+export type HobbyType = 'games' | 'anime' | 'music';
 
 export interface HobbyRecord {
   slug: string;
   type: HobbyType;
   name: string;
-  image: ImageMetadata;
-  imageAlt: string;
-  summary: string;
-  objectPosition?: string;
+  hero: ImageMetadata;
+  logo?: ImageMetadata;
+  heroAlt: string;
+  logoAlt?: string;
+  heroPosition: string;
+  logoPosition?: string;
+  description: string;
   isPlaceholder?: boolean;
 }
 import type { HttpUrl } from '../utils/links';

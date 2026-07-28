@@ -30,13 +30,14 @@ const searchIndex = createBlogSearchIndex(posts);
   title="博客"
   description="按分类、标签和发布时间浏览 PonyLab 的全部文章。"
   pageClass="blog-page"
+  ambientMode="blog"
 >
   <div class="page-shell blog-page__shell">
     <PageHeader
-      eyebrow="Notebook / Archive"
+      metaTitle="Notes and records"
+      countLabel={`${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`}
       title="文章归档"
       subtitle="按年份浏览记录；搜索、Tag 与分类可以叠加筛选。"
-      count={posts.length}
     />
 
     <nav class="blog-page__secondary" aria-label="博客辅助导航">

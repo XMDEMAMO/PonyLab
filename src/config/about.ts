@@ -3,6 +3,7 @@ export interface AboutConfig {
   title: string;
   subtitle: string;
   role: string;
+  profileNoteLead: string;
   profileNote: string;
   fields: readonly { label: string; value: string }[];
   status: {
@@ -10,12 +11,6 @@ export interface AboutConfig {
     title: string;
     description: string;
     items: readonly { label: string; value: string }[];
-  };
-  timeline: {
-    eyebrow: string;
-    title: string;
-    description: string;
-    items: readonly { year: string; title: string; description: string }[];
   };
   hobbies: {
     eyebrow: string;
@@ -25,40 +20,30 @@ export interface AboutConfig {
 }
 
 export const aboutConfig = {
-  eyebrow: 'Identity / Profile',
+  eyebrow: 'Personal profile',
   title: '关于我',
-  subtitle: '这里放一份简短、可替换的个人说明，以及此刻正在关注的事情。',
-  role: '身份信息待填写',
-  profileNote: '更完整的个人介绍待填写；后续只修改配置，不需要调整页面结构。',
+  subtitle: '软件工程本科在读，喜欢研究一些自己感兴趣的东西，目前正在探索未来的方向',
+  role: '在读大学生，亚文化爱好者，（没有技术的）技术宅',
+  profileNoteLead: '叫我XMDEMAMO吧',
+  profileNote: '喜欢了解一些CS领域的知识，正在自学机器学习，制作这个网站只是想在网络上留下来点私人空间。',
   fields: [
-    { label: 'Location', value: '所在地待填写' },
+    { label: 'Location', value: '蜘蛛巢大学' },
     { label: 'Base', value: 'PonyLab' },
-    { label: 'Focus', value: 'Astro / UE5 / Python' },
-    { label: 'Link', value: 'GitHub · Bilibili' },
+    { label: 'Focus', value: '机器学习、Python、AI Agent' },
   ],
   status: {
-    eyebrow: 'Status / Now',
+    eyebrow: 'Current status',
     title: '当前状态',
-    description: '把此刻的学习与创作状态保留成一条轻量记录，而不是技能百分比。',
+    description: '混子大学生的近况存档。',
     items: [
-      { label: '正在整理', value: 'PonyLab 内容与页面' },
-      { label: '正在学习', value: '学习主题待填写' },
-      { label: '最近关注', value: '关注内容待填写' },
-    ],
-  },
-  timeline: {
-    eyebrow: 'Archive / Timeline',
-    title: '时间线',
-    description: '用简短记录串起学习、创作与 PonyLab 的持续变化。',
-    items: [
-      { year: '2026', title: '整理 PonyLab', description: '重新梳理内容结构、页面节奏与个人档案。' },
-      { year: '2025', title: '持续学习与创作', description: '学习主题、作品与阶段记录待继续补充。' },
-      { year: 'Now', title: '保持更新', description: '把小型实验与兴趣收进同一个长期档案。' },
+      { label: '正在整理', value: '论日益火爆的成吉思鸡生意对兔子洞下十万里的白鲸的不良影响' },
+      { label: '正在学习', value: '机器学习' },
+      { label: '最近关注', value: 'meme、游戏、模型与动漫' },
     ],
   },
   hobbies: {
     eyebrow: 'Personal archive',
     title: '爱好展柜',
-    description: '作品、角色、游戏与番剧统一陈列；正式图片与文字可按数据文件逐项替换。',
+    description: '在游戏、动漫与音乐之间切换，从一张宽幅画面进入每项收藏。',
   },
 } as const satisfies AboutConfig;

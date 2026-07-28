@@ -11,12 +11,15 @@ describe('siteConfig', () => {
     expect(siteConfig.description.length).toBeGreaterThan(0);
   });
 
-  it('keeps incomplete personal data in explicit typed placeholders', () => {
-    expect(siteConfig.author.name).toContain('待填写');
-    expect(siteConfig.author.bio).toContain('待填写');
-    expect(siteConfig.socials.every((social) => social.isPlaceholder)).toBe(
-      true,
-    );
+  it('publishes the completed author identity and contact links', () => {
+    expect(siteConfig.author.name).toBe('XMDEMAMO');
+    expect(siteConfig.author.identity).toBe('混子大学生');
+    expect(siteConfig.author.bio).toContain('软件工程本科在读');
+    expect(siteConfig.socials.every((social) => !social.isPlaceholder)).toBe(true);
+    expect(siteConfig.socials.map((social) => social.href)).toEqual([
+      'https://github.com/XMDEMAMO',
+      'mailto:XMDEMAMO@outlook.com',
+    ]);
   });
 
   it('defines only the routes that are already frozen in the plan', () => {

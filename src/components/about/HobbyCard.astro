@@ -7,126 +7,151 @@ import type { HobbyRecord } from '../../types/showcase';
 export interface Props {
   hobby: HobbyRecord;
   index: number;
+  selected?: boolean;
 }
 
-const { hobby, index } = Astro.props;
+const { hobby, index, selected = false } = Astro.props;
 const typeLabel = hobbyTypeMeta[hobby.type].label;
 ---
 
-<article
-  class="hobby-item"
+<button
+  class="hobby-entry"
+  type="button"
+  id={`hobby-tab-${hobby.slug}`}
+  role="tab"
+  aria-controls={`hobby-panel-${hobby.slug}`}
+  aria-selected={selected}
+  tabindex={selected ? 0 : -1}
   data-hobby-card
+  data-hobby-entry
+  data-hobby-slug={hobby.slug}
   data-hobby-type={hobby.type}
-  role="listitem"
-  tabindex="0"
 >
-  <Image
-    src={hobby.image}
-    alt={hobby.imageAlt}
-    widths={[360, 540, 720]}
-    sizes="(max-width: 32rem) calc(100vw - 2rem), (max-width: 64rem) 45vw, 24rem"
-    format="webp"
-    quality={74}
-    loading="lazy"
-    style={`object-position: ${hobby.objectPosition ?? '50% 50%'}`}
-  />
-  <span class="hobby-item__number" aria-hidden="true">
-    {String(index + 1).padStart(2, '0')}
+  <span class="hobby-entry__preview" aria-hidden="true">
+    <Image
+      src={hobby.hero}
+      alt=""
+      width={176}
+      height={100}
+      format="webp"
+      quality={62}
+      loading="lazy"
+      style={`object-position: ${hobby.heroPosition}`}
+    />
   </span>
-  {hobby.isPlaceholder && <small>待替换</small>}
-  <div class="hobby-item__overlay">
-    <p>{typeLabel}</p>
-    <h3>{hobby.name}</h3>
-    <span>{hobby.summary}</span>
-  </div>
-</article>
+
+  <span class="hobby-entry__copy">
+    <span class="hobby-entry__index">{String(index + 1).padStart(2, '0')}</span>
+    <strong>{hobby.name}</strong>
+    <small>{hobby.isPlaceholder ? '素材待补充' : typeLabel}</small>
+  </span>
+</button>
 
 <style>
-  .hobby-item {
+  .hobby-entry {
     position: relative;
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
     min-width: 0;
-    aspect-ratio: 4 / 3;
+    min-height: 4.85rem;
+    padding: var(--space-2);
     overflow: hidden;
-    background: var(--color-surface);
-    outline-offset: 3px;
+    color: var(--color-muted);
+    border: 0;
+    border-left: 3px solid transparent;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
   }
 
-  .hobby-item :global(img) {
+  .hobby-entry__preview {
+    display: block;
+    aspect-ratio: 16 / 9;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+
+  .hobby-entry__preview :global(img) {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 520ms var(--ease-emphasized);
   }
 
-  .hobby-item__number,
-  .hobby-item > small {
-    position: absolute;
-    z-index: 2;
-    top: var(--space-3);
-    color: #f4f7f8;
+  .hobby-entry__copy {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.08rem var(--space-2);
+    min-width: 0;
+    padding-inline: var(--space-3) var(--space-2);
+  }
+
+  .hobby-entry__index {
+    align-self: baseline;
+    color: color-mix(in srgb, currentColor 70%, transparent);
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
   }
 
-  .hobby-item__number { left: var(--space-4); }
-
-  .hobby-item > small {
-    right: var(--space-3);
-    padding: 0.22rem 0.5rem;
-    background: rgb(8 18 25 / 58%);
+  .hobby-entry strong {
+    min-width: 0;
+    overflow: hidden;
+    color: inherit;
+    font-size: 0.84rem;
+    font-weight: 750;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .hobby-item__overlay {
-    position: absolute;
+  .hobby-entry small {
+    grid-column: 2;
+    color: color-mix(in srgb, currentColor 74%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+  }
+
+  .hobby-entry:hover {
+    color: var(--color-ink-secondary);
+    background: color-mix(in srgb, var(--color-surface-strong) 66%, transparent);
+  }
+
+  .hobby-entry[aria-selected='true'] {
+    color: var(--color-ink);
+    border-left-color: var(--color-pink);
+    background: color-mix(in srgb, var(--color-blue) 15%, var(--color-surface));
+  }
+
+  .hobby-entry:focus-visible {
     z-index: 1;
-    inset: 0;
-    display: flex;
-    justify-content: flex-end;
-    flex-direction: column;
-    padding: var(--space-5);
-    color: #f5f7f8;
-    background: linear-gradient(180deg, transparent 26%, rgb(5 13 20 / 86%));
-    opacity: 0;
-    transform: translateY(0.4rem);
-    transition:
-      opacity var(--duration-normal) var(--ease-out),
-      transform var(--duration-normal) var(--ease-out);
+    outline-offset: -3px;
   }
 
-  .hobby-item__overlay p {
-    color: #f2cadf;
-    font-family: var(--font-mono);
-    font-size: 0.67rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
+  @media (max-width: 47.99rem) {
+    .hobby-entry {
+      flex: 0 0 clamp(11.5rem, 58vw, 14rem);
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      min-height: 4.35rem;
+      border-left: 0;
+      border-bottom: 3px solid transparent;
+    }
 
-  .hobby-item__overlay h3 {
-    margin-top: var(--space-2);
-    font-size: clamp(1.15rem, 2.5vw, 1.65rem);
-    line-height: 1.2;
-  }
-
-  .hobby-item__overlay > span {
-    margin-top: var(--space-2);
-    color: rgb(245 247 248 / 74%);
-    font-size: 0.78rem;
-  }
-
-  .hobby-item:hover :global(img),
-  .hobby-item:focus-visible :global(img) {
-    transform: scale(1.025);
-  }
-
-  .hobby-item:hover .hobby-item__overlay,
-  .hobby-item:focus-visible .hobby-item__overlay {
-    opacity: 1;
-    transform: none;
+    .hobby-entry[aria-selected='true'] {
+      border-bottom-color: var(--color-pink);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hobby-item :global(img),
-    .hobby-item__overlay { transition: none; }
+    .hobby-entry { transition: none; }
   }
 </style>

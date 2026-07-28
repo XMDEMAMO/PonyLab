@@ -1,6 +1,6 @@
 import authorAvatar from '../assets/brand/author-avatar.jpg';
 import SiteLogo from '../assets/brand/site-logo.svg';
-import type { HttpUrl } from '../utils/links';
+import type { ContactUrl } from '../utils/links';
 
 export type SiteLanguage = 'zh-CN';
 
@@ -11,7 +11,7 @@ export interface NavigationItem {
 
 export interface SocialLink {
   label: string;
-  href: HttpUrl | null;
+  href: ContactUrl | null;
   isPlaceholder: boolean;
 }
 
@@ -22,6 +22,7 @@ export interface SiteConfig {
   timeZone: string;
   author: {
     name: string;
+    identity: string;
     bio: string;
     avatar: ImageMetadata;
     avatarAlt: string;
@@ -40,14 +41,15 @@ export interface SiteConfig {
 
 export const siteConfig = {
   name: 'PonyLab',
-  description: '记录技术学习、项目实践与个人兴趣的静态博客。',
+  description: '这里会记录学习轨迹，顺便展示一些项目。一时兴起写的东西也会放在这里。',
   language: 'zh-CN',
   timeZone: 'Asia/Hong_Kong',
   author: {
-    name: '作者名称待填写',
-    bio: '个人简介待填写',
+    name: 'XMDEMAMO',
+    identity: '混子大学生',
+    bio: '软件工程本科在读，喜欢研究一些自己感兴趣的东西，目前正在探索未来的方向',
     avatar: authorAvatar,
-    avatarAlt: 'PonyLab 作者头像',
+    avatarAlt: 'XMDEMAMO 的头像',
   },
   logo: {
     component: SiteLogo,
@@ -55,9 +57,14 @@ export const siteConfig = {
   },
   socials: [
     {
-      label: 'GitHub（链接待填写）',
-      href: null,
-      isPlaceholder: true,
+      label: 'GitHub',
+      href: 'https://github.com/XMDEMAMO',
+      isPlaceholder: false,
+    },
+    {
+      label: 'Email',
+      href: 'mailto:XMDEMAMO@outlook.com',
+      isPlaceholder: false,
     },
   ],
   navigation: [
@@ -67,7 +74,7 @@ export const siteConfig = {
     { label: '关于', href: '/about/' },
   ],
   footer: {
-    copyrightName: 'PonyLab',
+    copyrightName: 'XMDEMAMO',
     note: 'Built with Astro.',
   },
 } as const satisfies SiteConfig;

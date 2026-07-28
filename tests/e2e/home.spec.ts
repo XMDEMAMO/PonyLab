@@ -60,7 +60,7 @@ test('renders the P4 content in title, profile, and content order', async ({ pag
   await page.goto('./');
 
   const title = page.getByRole('heading', { level: 1, name: 'PonyLab' });
-  const profile = page.getByRole('heading', { level: 2, name: /作者名称待填写/ });
+  const profile = page.getByRole('heading', { level: 2, name: 'XMDEMAMO' });
   const latest = page.getByRole('heading', { level: 2, name: '最近更新' });
 
   await expect(title).toBeVisible();
@@ -98,7 +98,7 @@ for (const theme of ['light', 'dark'] as const) {
     const image = page.locator('[data-home-hero-image]');
     await expect(scene).toHaveAttribute('data-active-theme', theme);
     await expect(image).toHaveCount(1);
-    await expect(image).toHaveAttribute('alt', /插画/);
+    await expect(image).toHaveAttribute('alt', '哦不！这张图片掉进了次元裂缝');
     await expect.poll(async () => (await readScene(page)).currentSrc).toMatch(
       /_astro\//,
     );
@@ -226,7 +226,7 @@ for (const viewport of responsiveCases) {
         await expect(page.locator('[data-profile-avatar]')).toHaveCSS('opacity', '1');
         await expect(page.locator('[data-profile-terminal]')).toHaveCSS('opacity', '1');
       }
-      await expect(image).toHaveAttribute('alt', /插画/);
+      await expect(image).toHaveAttribute('alt', '哦不！这张图片掉进了次元裂缝');
     });
   }
 }
@@ -239,7 +239,7 @@ test.describe('without JavaScript', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'PonyLab' })).toBeVisible();
     await expect(
-      page.getByRole('heading', { level: 2, name: /作者名称待填写/ }),
+      page.getByRole('heading', { level: 2, name: 'XMDEMAMO' }),
     ).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: '最近更新' })).toBeVisible();
     const hero = page.locator('.home-hero');

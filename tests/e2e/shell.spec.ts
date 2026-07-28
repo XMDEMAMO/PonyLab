@@ -7,7 +7,7 @@ test('renders the shared zh-CN shell and base-aware metadata', async ({ page }) 
   await expect(page).toHaveTitle('PonyLab');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    /技术学习/,
+    /学习轨迹/,
   );
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
     'href',
