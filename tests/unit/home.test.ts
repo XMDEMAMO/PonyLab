@@ -9,39 +9,55 @@ describe('homeConfig', () => {
     expect(homeConfig.title).toBe('PonyLab');
     expect(homeConfig.titleLines).toEqual(['Pony', 'Lab']);
     expect(homeConfig.subtitle.length).toBeGreaterThan(0);
-    expect(homeConfig.terminal.prompt).toBe('ponylab:~$');
-    expect(homeConfig.terminal.sessions).toEqual([
+    expect(homeConfig.terminal).toMatchObject({
+      device: 'DEVICE // PONYLAB',
+      waiting: 'AWAITING TRANSMISSION',
+      signal: 'SIGNAL DETECTED',
+      source: 'SOURCE : UNKNOWN',
+      receiving: 'RECEIVING PRESCRIPT',
+      delivered: 'PRESCRIPT DELIVERED',
+    });
+    expect(homeConfig.terminal.messages).toEqual([
       {
-        command: 'whoami',
-        output: 'Developer · Learner · Dreamer',
+        primary: 'Sleep for a total of 800 hours per day',
+        translation: '致……请每日睡足八百小时',
       },
       {
-        command: 'cat current-focus.txt',
-        output: 'Astro · TypeScript · Frontend',
+        primary: 'Drink a liter of milk, warm up before you go play',
+        translation: '喝下一升牛奶，运动前请热身',
       },
       {
-        command: 'echo $STATUS',
-        output: '记录代码，也记录生活。',
+        primary: 'Only eat, or write, or pull the trigger with your right hand',
+        translation: '请在吃饭，写字，或扣下扳机时使用右手',
+      },
+      {
+        primary: 'In 30 minutes find a groom or bride, bonus if brunette',
+        translation: '在30分钟内找到一名伴侣，棕色头发为佳',
+      },
+      {
+        primary: 'In 90 hours spill their insides, paint your room picturesque',
+        translation: '90小时内挥洒他们的内脏，将房间粉刷一新',
+      },
+      {
+        primary: 'In 400,000 meters, turn right',
+        translation: '致……请在400,000米后右转',
+      },
+      {
+        primary: 'Pick up a knife and stab a familiar warm body',
+        translation: '捡起一把刀，刺入温暖而又熟悉的身体',
+      },
+      {
+        primary: 'Do not go home until you finish reading the value of e',
+        translation: '致……在读完自然常数e之前不要回家',
       },
     ]);
-    expect(
-      homeConfig.terminal.sessions.every(({ command }) =>
-        !command.includes(homeConfig.terminal.prompt),
-      ),
-    ).toBe(true);
-    expect(homeConfig.terminal.characterIntervalMs).toBe(42);
-    expect(homeConfig.terminal.outputDelayMs).toBe(180);
-    expect(homeConfig.terminal.sessionHoldMs).toBe(1800);
-    expect(homeConfig.terminal.transitionMs).toBe(260);
 
-    for (const timing of [
-      homeConfig.terminal.characterIntervalMs,
-      homeConfig.terminal.outputDelayMs,
-      homeConfig.terminal.sessionHoldMs,
-      homeConfig.terminal.transitionMs,
-    ]) {
+    for (const timing of Object.values(homeConfig.terminal.timings)) {
       expect(timing).toBeGreaterThan(0);
     }
+    expect(homeConfig.terminal.timings.decodeDurationMs).toBe(2600);
+    expect(homeConfig.terminal.timings.displayHoldMs).toBe(10_000);
+    expect(homeConfig.terminal.timings.scrambleFrameMs).toBe(58);
     expect(homeConfig.latestPostCount).toBe(4);
     expect(homeConfig.pageLinks.map(({ href }) => href)).toEqual([
       '/blog/',

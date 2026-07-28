@@ -87,9 +87,10 @@ describe('homepage terminal configuration flow', () => {
     expect(homepage).not.toContain('typingLines={homeConfig.typingLines}');
     expect(terminalTyping).toContain("import type { TerminalTypingConfig } from '../../config/home'");
     expect(terminalTyping).toContain('config: TerminalTypingConfig;');
-    expect(terminalTyping).toContain('const session = config.sessions[0];');
-    expect(terminalTyping).toContain('{session.command}');
-    expect(terminalTyping).toContain('{session.output}');
+    expect(terminalTyping).toContain('const message = config.messages[0]');
+    expect(terminalTyping).toContain('{config.device}');
+    expect(terminalTyping).toContain('{message.primary}');
+    expect(terminalTyping).toContain('{message.translation}');
     expect(terminalTyping).not.toContain('lines.map');
   });
 
@@ -100,32 +101,20 @@ describe('homepage terminal configuration flow', () => {
 
     expect(terminalTyping).toContain('data-terminal-typing-root');
     expect(terminalTyping).toContain('data-terminal-state="fallback"');
-    expect(terminalTyping).toContain('data-terminal-session-index="0"');
     expect(terminalTyping).toContain('data-terminal-enhanced');
-    expect(terminalTyping).toContain('data-terminal-sessions');
-    expect(terminalTyping).toContain('data-terminal-character-interval-ms');
-    expect(terminalTyping).toContain('data-terminal-output-delay-ms');
-    expect(terminalTyping).toContain('data-terminal-session-hold-ms');
-    expect(terminalTyping).toContain('data-terminal-transition-ms');
-    expect(terminalTyping).toContain('data-terminal-prompt');
-    expect(terminalTyping).toContain('{config.prompt}');
-    expect(terminalTyping).toContain('--terminal-transition-duration');
-    expect(terminalTyping).toContain('config.transitionMs');
+    expect(terminalTyping).toContain('data-terminal-config');
+    expect(terminalTyping).toContain('data-prescript-stage="complete"');
+    expect(terminalTyping).toContain('data-terminal-message');
     expect(terminalTyping).toContain('class="visually-hidden"');
     expect(terminalTyping).toContain('aria-hidden="true"');
     expect(terminalTyping).toContain("matchMedia('(prefers-reduced-motion: reduce)')");
     expect(terminalTyping).toContain("root.dataset.terminalState = 'static'");
     expect(terminalTyping).toContain("root.dataset.terminalEnhanced === 'true'");
-    expect(terminalTyping).toContain('[...text]');
-
-    const clearPreviousOutput = terminalTyping.indexOf("output.textContent = '';");
-    const startTypingCommand = terminalTyping.indexOf(
-      "root.dataset.terminalState = 'typing-command';",
-    );
-    expect(clearPreviousOutput).toBeGreaterThan(-1);
-    expect(clearPreviousOutput).toBeLessThan(startTypingCommand);
-    expect(terminalTyping).not.toContain(
-      "[data-terminal-state='transitioning'] .terminal__content",
-    );
+    expect(terminalTyping).toContain('createPrescriptCharacterPlan');
+    expect(terminalTyping).toContain('window.requestAnimationFrame(render)');
+    expect(terminalTyping).toContain('new AbortController()');
+    expect(terminalTyping).toContain("'visibilitychange'");
+    expect(terminalTyping).toContain("root.dataset.terminalLoop = 'stopped'");
+    expect(terminalTyping).not.toContain('aria-live');
   });
 });

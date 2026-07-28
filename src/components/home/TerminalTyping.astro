@@ -6,202 +6,664 @@ export interface Props {
 }
 
 const { config } = Astro.props;
-const session = config.sessions[0];
-const sessionSummary = config.sessions
-  .map(({ command, output }) => `${config.prompt} ${command}；${output}`)
-  .join('。');
+const message = config.messages[0] ?? { primary: '', translation: '' };
+const accessibleSummary = [
+  config.device,
+  config.waiting,
+  config.signal,
+  config.source,
+  config.receiving,
+  ...config.messages.flatMap(({ primary, translation }) => [primary, translation]),
+  config.delivered,
+].join('。');
 ---
 
 <div
   class="terminal"
-  aria-label="终端状态"
-  style={`--terminal-transition-duration: ${config.transitionMs}ms`}
+  role="group"
+  aria-label="指令接收终端"
   data-terminal-typing-root
   data-terminal-state="fallback"
-  data-terminal-session-index="0"
+  data-prescript-stage="complete"
+  data-terminal-loop="stopped"
   data-terminal-enhanced="false"
-  data-terminal-sessions={JSON.stringify(config.sessions)}
-  data-terminal-character-interval-ms={config.characterIntervalMs}
-  data-terminal-output-delay-ms={config.outputDelayMs}
-  data-terminal-session-hold-ms={config.sessionHoldMs}
-  data-terminal-transition-ms={config.transitionMs}
+  data-terminal-config={JSON.stringify(config)}
 >
-  <span class="visually-hidden">终端会依次显示：{sessionSummary}</span>
+  <span class="visually-hidden">{accessibleSummary}</span>
   <div class="terminal__bar" aria-hidden="true">
-    <span></span><span></span><span></span>
+    <span class="terminal__bar-lights"><i></i><i></i><i></i></span>
+    <span class="terminal__channel">RX / 01</span>
   </div>
   <div class="terminal__content" aria-hidden="true">
-    <p class="terminal__prompt">
-      <span data-terminal-prompt>{config.prompt}</span>{' '}
-      <span class="terminal__command"><span data-terminal-command>{session.command}</span><span class="terminal__cursor"></span></span>
-    </p>
-    <p class="terminal__output"><span data-terminal-output>{session.output}</span></p>
+    <div class="terminal__identity">
+      <p data-terminal-device>{config.device}</p>
+      <span class="terminal__cursor"></span>
+    </div>
+    <p class="terminal__waiting" data-terminal-waiting>{config.waiting}</p>
+    <div class="terminal__signal">
+      <p data-terminal-signal>{config.signal}</p>
+      <p class="terminal__source" data-terminal-source>{config.source}</p>
+    </div>
+    <p class="terminal__receiving" data-terminal-receiving>{config.receiving}</p>
+    <div class="terminal__message" data-terminal-message>
+      <p class="terminal__message-primary" data-terminal-message-primary>{message.primary}</p>
+      <p class="terminal__message-translation" data-terminal-message-translation lang="zh-CN">
+        {message.translation}
+      </p>
+    </div>
+    <p class="terminal__delivered" data-terminal-delivered>{config.delivered}</p>
   </div>
 </div>
 
 <script>
+  import type { TerminalTypingConfig } from '../../config/home';
   import { registerClientLifecycle } from '../../utils/client-lifecycle';
+  import {
+    createPrescriptCharacterPlan,
+    getPrescriptScrambleCharacter,
+    selectNextPrescriptIndex,
+    type PrescriptCharacterPlan,
+    type PrescriptStage,
+  } from '../../utils/prescript-terminal';
 
-  type TerminalSession = {
-    command: string;
-    output: string;
+  const setStage = (root: HTMLElement, stage: PrescriptStage): void => {
+    root.dataset.prescriptStage = stage;
+    root.dataset.terminalState = stage;
   };
 
-  registerClientLifecycle('terminal-typing', () => {
-    let active = true;
-    const timers = new Set<number>();
-    const wait = (duration: number): Promise<void> => new Promise((resolve) => {
-      const timer = window.setTimeout(() => {
-        timers.delete(timer);
-        resolve();
-      }, duration);
-      timers.add(timer);
-    });
-
-    document.querySelectorAll<HTMLElement>('[data-terminal-typing-root]').forEach((root) => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      root.dataset.terminalState = 'static';
+  const wait = (duration: number, signal: AbortSignal): Promise<void> => new Promise((resolve) => {
+    if (signal.aborted) {
+      resolve();
       return;
     }
-    if (root.dataset.terminalEnhanced === 'true') return;
-    root.dataset.terminalEnhanced = 'true';
 
-    const command = root.querySelector<HTMLElement>('[data-terminal-command]');
-    const output = root.querySelector<HTMLElement>('[data-terminal-output]');
-    const sessions = JSON.parse(root.dataset.terminalSessions ?? '[]') as TerminalSession[];
-    const characterIntervalMs = Number(root.dataset.terminalCharacterIntervalMs);
-    const outputDelayMs = Number(root.dataset.terminalOutputDelayMs);
-    const sessionHoldMs = Number(root.dataset.terminalSessionHoldMs);
-    const transitionMs = Number(root.dataset.terminalTransitionMs);
+    let remaining = Math.max(0, duration);
+    let startedAt = 0;
+    let timer = 0;
+    let running = false;
+    let settled = false;
 
-    if (!command || !output || sessions.length === 0) return;
+    const cleanUp = (): void => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      signal.removeEventListener('abort', finish);
+    };
+    const finish = (): void => {
+      if (settled) return;
+      settled = true;
+      cleanUp();
+      resolve();
+    };
+    const schedule = (): void => {
+      if (settled || signal.aborted || document.hidden) return;
+      running = true;
+      startedAt = window.performance.now();
+      timer = window.setTimeout(finish, remaining);
+    };
+    function handleVisibilityChange(): void {
+      if (document.hidden && running) {
+        window.clearTimeout(timer);
+        remaining = Math.max(0, remaining - (window.performance.now() - startedAt));
+        running = false;
+        return;
+      }
+      if (!document.hidden && !running) schedule();
+    }
 
-    const typeText = async (target: HTMLElement, text: string): Promise<void> => {
-      target.textContent = '';
-      for (const character of [...text]) {
-        if (!active) return;
-        target.textContent += character;
-        await wait(characterIntervalMs);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    signal.addEventListener('abort', finish, { once: true });
+    schedule();
+  });
+
+  const prepareMessage = (
+    target: HTMLElement,
+    plan: PrescriptCharacterPlan[],
+  ): HTMLSpanElement[] => {
+    const fragment = document.createDocumentFragment();
+    const spans = plan.map((character) => {
+      const span = document.createElement('span');
+      span.dataset.terminalCharacter = '';
+      span.dataset.locked = String(character.preserved);
+      span.textContent = character.preserved
+        ? character.finalCharacter
+        : getPrescriptScrambleCharacter(character, 0);
+      fragment.append(span);
+      return span;
+    });
+
+    target.replaceChildren(fragment);
+    return spans;
+  };
+
+  type DecodeChannel = {
+    target: HTMLElement;
+    message: string;
+  };
+
+  const decodePrescript = (
+    root: HTMLElement,
+    decodeChannels: DecodeChannel[],
+    duration: number,
+    frameDuration: number,
+    signal: AbortSignal,
+  ): Promise<void> => new Promise((resolve) => {
+    const channels = decodeChannels.map(({ target, message }) => {
+      const plan = createPrescriptCharacterPlan(message, duration);
+      return { plan, spans: prepareMessage(target, plan) };
+    });
+    let animationFrame = 0;
+    let startTime = 0;
+    let lastFrame = -1;
+    let pausedAt = 0;
+    let pausedDuration = 0;
+
+    const handleVisibilityChange = (): void => {
+      if (document.hidden && startTime > 0) {
+        pausedAt = window.performance.now();
+      } else if (!document.hidden && pausedAt > 0) {
+        pausedDuration += window.performance.now() - pausedAt;
+        pausedAt = 0;
       }
     };
 
-    const run = async (): Promise<void> => {
-      let index = 0;
-
-      while (active) {
-        const currentSession = sessions[index];
-        output.textContent = '';
-        root.dataset.terminalSessionIndex = String(index);
-        root.dataset.terminalState = 'typing-command';
-        await typeText(command, currentSession.command);
-
-        root.dataset.terminalState = 'typing-output';
-        await wait(outputDelayMs);
-        await typeText(output, currentSession.output);
-
-        root.dataset.terminalState = 'holding';
-        await wait(sessionHoldMs);
-
-        root.dataset.terminalState = 'transitioning';
-        await wait(transitionMs);
-        index = (index + 1) % sessions.length;
-      }
+    const finish = (): void => {
+      window.cancelAnimationFrame(animationFrame);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      signal.removeEventListener('abort', finish);
+      root.dataset.terminalLoop = 'stopped';
+      resolve();
     };
 
-    void run();
+    const render = (time: number): void => {
+      if (signal.aborted) {
+        finish();
+        return;
+      }
+      if (document.hidden) {
+        animationFrame = window.requestAnimationFrame(render);
+        return;
+      }
+
+      startTime ||= time;
+      const elapsed = time - startTime - pausedDuration;
+      const frame = Math.floor(elapsed / frameDuration);
+      let unlocked = 0;
+
+      channels.forEach(({ plan, spans }) => {
+        plan.forEach((character, index) => {
+          if (character.preserved || spans[index].dataset.locked === 'true') return;
+
+          if (elapsed >= character.lockAtMs) {
+            spans[index].textContent = character.finalCharacter;
+            spans[index].dataset.locked = 'true';
+            return;
+          }
+
+          unlocked += 1;
+          if (frame !== lastFrame) {
+            spans[index].textContent = getPrescriptScrambleCharacter(character, frame);
+          }
+        });
+      });
+
+      lastFrame = frame;
+      if (elapsed >= duration || unlocked === 0) {
+        channels.forEach(({ plan, spans }) => {
+          plan.forEach((character, index) => {
+            spans[index].textContent = character.finalCharacter;
+            spans[index].dataset.locked = 'true';
+          });
+        });
+        finish();
+        return;
+      }
+
+      animationFrame = window.requestAnimationFrame(render);
+    };
+
+    if (signal.aborted) {
+      finish();
+      return;
+    }
+
+    root.dataset.terminalLoop = 'running';
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    signal.addEventListener('abort', finish, { once: true });
+    animationFrame = window.requestAnimationFrame(render);
+  });
+
+  registerClientLifecycle('terminal-typing', () => {
+    const controllers = new Set<AbortController>();
+
+    document.querySelectorAll<HTMLElement>('[data-terminal-typing-root]').forEach((root) => {
+      if (root.dataset.terminalEnhanced === 'true') return;
+
+      const primaryTarget = root.querySelector<HTMLElement>('[data-terminal-message-primary]');
+      const translationTarget = root.querySelector<HTMLElement>('[data-terminal-message-translation]');
+      const config = JSON.parse(root.dataset.terminalConfig ?? 'null') as TerminalTypingConfig | null;
+      if (!primaryTarget || !translationTarget || !config || config.messages.length === 0) return;
+
+      root.dataset.terminalEnhanced = 'true';
+      const controller = new AbortController();
+      controllers.add(controller);
+      const { signal } = controller;
+      let messageIndex = 0;
+      let currentMessage = config.messages[messageIndex];
+
+      const completeImmediately = (): void => {
+        primaryTarget.textContent = currentMessage.primary;
+        translationTarget.textContent = currentMessage.translation;
+        root.dataset.terminalLoop = 'stopped';
+        root.dataset.terminalMessageIndex = String(messageIndex);
+        setStage(root, 'complete');
+      };
+
+      const selectNextMessage = (): void => {
+        messageIndex = selectNextPrescriptIndex(messageIndex, config.messages.length);
+        currentMessage = config.messages[messageIndex];
+        root.dataset.terminalMessageIndex = String(messageIndex);
+        primaryTarget.textContent = currentMessage.primary;
+        translationTarget.textContent = currentMessage.translation;
+      };
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
+        completeImmediately();
+        root.dataset.terminalState = 'static';
+
+        const runStaticRotation = async (): Promise<void> => {
+          while (!signal.aborted) {
+            await wait(config.timings.displayHoldMs, signal);
+            if (signal.aborted) return;
+            selectNextMessage();
+          }
+        };
+
+        void runStaticRotation().finally(() => {
+          controller.abort();
+          controllers.delete(controller);
+        });
+        return;
+      }
+
+      const run = async (): Promise<void> => {
+        root.dataset.terminalMessageIndex = String(messageIndex);
+        root.dataset.terminalLoop = 'waiting';
+        root.dataset.terminalSourceVisible = 'false';
+        setStage(root, 'idle');
+        await wait(config.timings.idleMs, signal);
+        if (signal.aborted) return;
+
+        root.dataset.terminalPulse = 'true';
+        setStage(root, 'signal');
+        await wait(config.timings.sourceDelayMs, signal);
+        if (signal.aborted) return;
+
+        root.dataset.terminalSourceVisible = 'true';
+        await wait(config.timings.signalHoldMs, signal);
+        if (signal.aborted) return;
+
+        setStage(root, 'receiving');
+        await wait(config.timings.receivingHoldMs, signal);
+        if (signal.aborted) return;
+
+        const decodeCurrentMessage = async (): Promise<void> => {
+          await decodePrescript(
+            root,
+            [
+              { target: primaryTarget, message: currentMessage.primary },
+              { target: translationTarget, message: currentMessage.translation },
+            ],
+            config.timings.decodeDurationMs,
+            config.timings.scrambleFrameMs,
+            signal,
+          );
+        };
+
+        setStage(root, 'decoding');
+        await decodeCurrentMessage();
+        if (signal.aborted) return;
+
+        setStage(root, 'delivered');
+        await wait(config.timings.deliveredHoldMs, signal);
+        if (signal.aborted) return;
+
+        setStage(root, 'complete');
+        delete root.dataset.terminalPulse;
+        await wait(
+          Math.max(0, config.timings.displayHoldMs - config.timings.deliveredHoldMs),
+          signal,
+        );
+        if (signal.aborted) return;
+
+        selectNextMessage();
+        root.dataset.terminalCycle = 'rotation';
+
+        while (!signal.aborted) {
+          await decodeCurrentMessage();
+          if (signal.aborted) return;
+
+          await wait(config.timings.displayHoldMs, signal);
+          if (signal.aborted) return;
+
+          selectNextMessage();
+        }
+      };
+
+      void run().finally(() => {
+        controller.abort();
+        controllers.delete(controller);
+      });
     });
 
     return () => {
-      active = false;
-      timers.forEach(window.clearTimeout);
+      controllers.forEach((controller) => controller.abort());
+      controllers.clear();
     };
   });
 </script>
 
 <style>
   .terminal {
+    position: relative;
     width: min(100%, 31rem);
     overflow: hidden;
+    isolation: isolate;
     color: #eaf4f5;
     border: 1px solid rgb(190 220 228 / 24%);
     border-radius: var(--radius-md);
-    background: rgb(7 19 26 / 82%);
+    background:
+      radial-gradient(circle at 82% 18%, rgb(68 167 166 / 10%), transparent 42%),
+      rgb(7 19 26 / 86%);
     box-shadow: var(--shadow-card);
   }
 
+  .terminal::before,
+  .terminal::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    pointer-events: none;
+    content: '';
+  }
+
+  .terminal::before {
+    opacity: 0.1;
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 3px, rgb(188 234 232 / 8%) 3px 4px),
+      radial-gradient(circle at 20% 30%, rgb(255 255 255 / 18%) 0 0.5px, transparent 0.7px);
+    background-size: auto, 6px 6px;
+    mix-blend-mode: screen;
+  }
+
+  .terminal::after {
+    right: 0;
+    left: 0;
+    height: 1px;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent, rgb(126 231 226 / 46%), transparent);
+    box-shadow: 0 0 10px rgb(83 201 197 / 22%);
+  }
+
   .terminal__bar {
+    position: relative;
+    z-index: 1;
     display: flex;
-    gap: 0.38rem;
-    padding: 0.65rem 0.8rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.62rem 0.8rem;
     border-bottom: 1px solid rgb(190 220 228 / 14%);
     background: rgb(255 255 255 / 4%);
   }
 
-  .terminal__bar span {
-    width: 0.48rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: rgb(220 235 238 / 34%);
+  .terminal__bar-lights {
+    display: flex;
+    gap: 0.38rem;
   }
 
-  .terminal__bar span:first-child {
-    background: var(--color-accent-warm);
+  .terminal__bar-lights i {
+    width: 0.42rem;
+    aspect-ratio: 1;
+    background: rgb(220 235 238 / 24%);
+  }
+
+  .terminal__bar-lights i:first-child {
+    background: rgb(92 211 205 / 72%);
+  }
+
+  .terminal__channel {
+    color: rgb(206 229 232 / 54%);
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    letter-spacing: 0.16em;
   }
 
   .terminal__content {
-    min-height: 5.4rem;
-    padding: 0.85rem 1rem 1rem;
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    min-block-size: 13.4rem;
+    padding: 0.9rem 1rem 1rem;
     overflow-wrap: anywhere;
     font-family: var(--font-mono);
-    font-size: clamp(0.76rem, 1.4vw, 0.9rem);
-    line-height: 1.65;
+    font-size: clamp(0.75rem, 1.35vw, 0.88rem);
+    line-height: 1.55;
   }
 
-  .terminal__prompt {
-    color: #d7c766;
+  .terminal__content p {
+    margin: 0;
   }
 
-  .terminal__command,
-  .terminal__output {
-    transition: opacity var(--terminal-transition-duration) ease;
+  .terminal__identity {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: rgb(221 244 244 / 88%);
+    letter-spacing: 0.12em;
   }
 
   .terminal__cursor {
-    display: inline-block;
-    width: 0.55ch;
-    height: 1em;
-    margin-left: 0.12ch;
-    vertical-align: -0.12em;
-    background: currentColor;
-    animation: terminal-cursor 900ms steps(1, end) infinite;
+    width: 0.48rem;
+    aspect-ratio: 1;
+    background: rgb(92 211 205 / 82%);
+    box-shadow: 0 0 8px rgb(92 211 205 / 32%);
+    animation: terminal-cursor 1.25s steps(1, end) infinite;
   }
 
-  [data-terminal-state='transitioning'] .terminal__command,
-  [data-terminal-state='transitioning'] .terminal__output {
+  .terminal__waiting,
+  .terminal__signal,
+  .terminal__receiving,
+  .terminal__message,
+  .terminal__delivered {
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .terminal__waiting {
+    margin-top: 0.3rem !important;
+    color: rgb(173 204 209 / 64%);
+    font-size: 0.72em;
+    letter-spacing: 0.14em;
+  }
+
+  .terminal__signal {
+    min-block-size: 2.8rem;
+    margin-top: 1rem;
+    color: rgb(113 224 217 / 92%);
+    letter-spacing: 0.08em;
+  }
+
+  .terminal__source {
+    margin-top: 0.12rem !important;
+    color: rgb(175 207 211 / 66%);
+    font-size: 0.78em;
+  }
+
+  .terminal__receiving {
+    margin-top: 0.6rem !important;
+    color: rgb(210 231 233 / 76%);
+    font-size: 0.76em;
+    letter-spacing: 0.11em;
+  }
+
+  .terminal__message {
+    block-size: 6.2rem;
+    margin-top: 0.48rem !important;
+    white-space: normal;
+  }
+
+  .terminal__message-primary {
+    color: #eaf7f6;
+    font-family: var(--font-sans);
+    font-size: clamp(0.92rem, 1.8vw, 1.08rem);
+    font-weight: 650;
+    line-height: 1.42;
+    letter-spacing: 0.02em;
+  }
+
+  .terminal__message-translation {
+    margin-top: 0.34rem !important;
+    color: rgb(112 188 220 / 90%);
+    font-family: var(--font-sans);
+    font-size: clamp(0.7rem, 1.25vw, 0.78rem);
+    font-weight: 600;
+    line-height: 1.48;
+    letter-spacing: 0.045em;
+  }
+
+  .terminal__delivered {
+    margin-top: 0.6rem !important;
+    color: rgb(105 222 215 / 88%);
+    font-size: 0.72em;
+    letter-spacing: 0.13em;
+  }
+
+  [data-terminal-enhanced='true'] .terminal__signal,
+  [data-terminal-enhanced='true'] .terminal__receiving,
+  [data-terminal-enhanced='true'] .terminal__message,
+  [data-terminal-enhanced='true'] .terminal__delivered {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(0.2rem);
+  }
+
+  [data-prescript-stage='signal'] .terminal__waiting,
+  [data-prescript-stage='receiving'] .terminal__waiting,
+  [data-prescript-stage='decoding'] .terminal__waiting,
+  [data-prescript-stage='delivered'] .terminal__waiting,
+  [data-prescript-stage='complete'] .terminal__waiting {
+    opacity: 0.42;
+  }
+
+  [data-prescript-stage='signal'] .terminal__signal,
+  [data-prescript-stage='receiving'] .terminal__signal,
+  [data-prescript-stage='decoding'] .terminal__signal,
+  [data-prescript-stage='delivered'] .terminal__signal,
+  [data-prescript-stage='complete'] .terminal__signal,
+  [data-prescript-stage='receiving'] .terminal__receiving,
+  [data-prescript-stage='decoding'] .terminal__receiving,
+  [data-prescript-stage='delivered'] .terminal__receiving,
+  [data-prescript-stage='complete'] .terminal__receiving,
+  [data-prescript-stage='decoding'] .terminal__message,
+  [data-prescript-stage='delivered'] .terminal__message,
+  [data-prescript-stage='complete'] .terminal__message,
+  [data-prescript-stage='delivered'] .terminal__delivered,
+  [data-prescript-stage='complete'] .terminal__delivered,
+  [data-terminal-state='static'] .terminal__signal,
+  [data-terminal-state='static'] .terminal__receiving,
+  [data-terminal-state='static'] .terminal__message,
+  [data-terminal-state='static'] .terminal__delivered {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-terminal-source-visible='false'] .terminal__source {
+    visibility: hidden;
     opacity: 0;
   }
 
+  [data-terminal-pulse='true'] {
+    animation: terminal-signal-pulse 240ms ease-out 1;
+  }
+
+  [data-prescript-stage='decoding']::after {
+    opacity: 0.62;
+    animation: terminal-scan 1.15s linear infinite;
+  }
+
+  [data-prescript-stage='decoding'] .terminal__message {
+    animation: terminal-decode-shift 310ms steps(2, end) infinite;
+    text-shadow: 1px 0 rgb(78 194 194 / 28%), -1px 0 rgb(112 152 208 / 18%);
+  }
+
+  [data-prescript-stage='complete'] .terminal__cursor,
+  [data-terminal-state='static'] .terminal__cursor {
+    opacity: 0.62;
+    animation: none;
+  }
+
   @keyframes terminal-cursor {
-    50% { opacity: 0; }
+    0%, 62% { opacity: 1; }
+    63%, 78% { opacity: 0.25; }
+    79%, 86% { opacity: 0.9; }
+    87%, 100% { opacity: 0.38; }
+  }
+
+  @keyframes terminal-signal-pulse {
+    45% { filter: brightness(1.14); }
+  }
+
+  @keyframes terminal-scan {
+    from { transform: translateY(-1px); }
+    to { transform: translateY(13.4rem); }
+  }
+
+  @keyframes terminal-decode-shift {
+    0%, 68%, 100% { transform: translateX(0); }
+    72% { transform: translateX(1px); }
+    78% { transform: translateX(-1px); }
   }
 
   @media (max-width: 47.99rem) {
     .terminal {
-      width: min(78%, 18rem);
+      width: 100%;
+      max-width: 31rem;
     }
 
     .terminal__content {
-      box-sizing: border-box;
-      block-size: 6.9rem;
+      min-block-size: 14.2rem;
+      padding-inline: 0.82rem;
+      font-size: 0.75rem;
+    }
+
+    .terminal__message {
+      block-size: 8.2rem;
+    }
+
+    .terminal__message-primary {
+      font-size: 0.94rem;
+    }
+
+    .terminal__message-translation {
+      font-size: 0.73rem;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    [data-prescript-stage='decoding'] .terminal__message {
+      animation: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .terminal__command,
-    .terminal__output,
-    .terminal__cursor {
-      animation: none;
-      transition: none;
+    .terminal *,
+    .terminal::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .terminal::after {
+      opacity: 0;
     }
   }
 </style>

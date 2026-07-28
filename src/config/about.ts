@@ -59,6 +59,6 @@ export const aboutConfig = {
   hobbies: {
     eyebrow: 'Personal archive',
     title: '爱好展柜',
-    description: '作品、角色、游戏与番剧统一陈列；正式图片与文字可按数据文件逐项替换。',
+    description: '在游戏、动漫与音乐之间切换，从一张宽幅画面进入每项收藏。',
   },
 } as const satisfies AboutConfig;

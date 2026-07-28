@@ -17,18 +17,27 @@ export interface HomeHeroSceneConfig {
   maskStrength: number;
 }
 
-export interface TerminalSessionConfig {
-  command: string;
-  output: string;
-}
-
 export interface TerminalTypingConfig {
-  prompt: string;
-  sessions: readonly TerminalSessionConfig[];
-  characterIntervalMs: number;
-  outputDelayMs: number;
-  sessionHoldMs: number;
-  transitionMs: number;
+  device: string;
+  waiting: string;
+  signal: string;
+  source: string;
+  receiving: string;
+  messages: readonly {
+    primary: string;
+    translation: string;
+  }[];
+  delivered: string;
+  timings: {
+    idleMs: number;
+    sourceDelayMs: number;
+    signalHoldMs: number;
+    receivingHoldMs: number;
+    decodeDurationMs: number;
+    deliveredHoldMs: number;
+    displayHoldMs: number;
+    scrambleFrameMs: number;
+  };
 }
 
 export interface HomeConfig {
@@ -70,25 +79,56 @@ export const homeConfig = {
   titleLines: ['Pony', 'Lab'],
   subtitle: '在冷雾与代码之间，记录技术学习、项目实践与个人兴趣。',
   terminal: {
-    prompt: 'ponylab:~$',
-    sessions: [
+    device: 'DEVICE // PONYLAB',
+    waiting: 'AWAITING TRANSMISSION',
+    signal: 'SIGNAL DETECTED',
+    source: 'SOURCE : UNKNOWN',
+    receiving: 'RECEIVING PRESCRIPT',
+    messages: [
       {
-        command: 'whoami',
-        output: 'Developer · Learner · Dreamer',
+        primary: 'Sleep for a total of 800 hours per day',
+        translation: '致……请每日睡足八百小时',
       },
       {
-        command: 'cat current-focus.txt',
-        output: 'Astro · TypeScript · Frontend',
+        primary: 'Drink a liter of milk, warm up before you go play',
+        translation: '喝下一升牛奶，运动前请热身',
       },
       {
-        command: 'echo $STATUS',
-        output: '记录代码，也记录生活。',
+        primary: 'Only eat, or write, or pull the trigger with your right hand',
+        translation: '请在吃饭，写字，或扣下扳机时使用右手',
+      },
+      {
+        primary: 'In 30 minutes find a groom or bride, bonus if brunette',
+        translation: '在30分钟内找到一名伴侣，棕色头发为佳',
+      },
+      {
+        primary: 'In 90 hours spill their insides, paint your room picturesque',
+        translation: '90小时内挥洒他们的内脏，将房间粉刷一新',
+      },
+      {
+        primary: 'In 400,000 meters, turn right',
+        translation: '致……请在400,000米后右转',
+      },
+      {
+        primary: 'Pick up a knife and stab a familiar warm body',
+        translation: '捡起一把刀，刺入温暖而又熟悉的身体',
+      },
+      {
+        primary: 'Do not go home until you finish reading the value of e',
+        translation: '致……在读完自然常数e之前不要回家',
       },
     ],
-    characterIntervalMs: 42,
-    outputDelayMs: 180,
-    sessionHoldMs: 1800,
-    transitionMs: 260,
+    delivered: 'PRESCRIPT DELIVERED',
+    timings: {
+      idleMs: 1400,
+      sourceDelayMs: 400,
+      signalHoldMs: 500,
+      receivingHoldMs: 500,
+      decodeDurationMs: 2600,
+      deliveredHoldMs: 1400,
+      displayHoldMs: 10000,
+      scrambleFrameMs: 58,
+    },
   },
   latestPostCount: 4,
   heroScenes: {

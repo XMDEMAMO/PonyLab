@@ -47,7 +47,7 @@ test.describe('projects without JavaScript', () => {
 test.describe('about without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('keeps the profile, status, and every hobby readable', async ({ page }) => {
+  test('keeps the profile, status, and hobby archive available', async ({ page }) => {
     await page.goto('./about/');
 
     await expect(page.getByRole('heading', { level: 2, name: '作者名称待填写' })).toBeVisible();
@@ -55,10 +55,11 @@ test.describe('about without JavaScript', () => {
     await expect(page.locator('[data-about-timeline-item]')).toHaveCount(3);
     await expect(page.locator('[data-hobby-card]')).toHaveCount(9);
     await expect(page.locator('[data-hobby-filter]')).toBeHidden();
+    await expect(page.locator('[data-hobby-panel][data-active="true"]')).toHaveCount(1);
   });
 });
 
-test('renders the dossier, timeline, and one filterable hobby cabinet', async ({ page }) => {
+test('renders the dossier, timeline, and library-style hobby cabinet', async ({ page }) => {
   const response = await page.goto('./about/');
 
   expect(response?.status()).toBe(200);
@@ -69,29 +70,108 @@ test('renders the dossier, timeline, and one filterable hobby cabinet', async ({
   await expect(page.getByRole('heading', { level: 3, name: '当前状态' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: '时间线' })).toBeVisible();
   await expect(page.locator('[data-about-timeline-item]')).toHaveCount(3);
-  await expect(page.locator('[data-hobby-grid]')).toHaveCount(1);
+  await expect(page.locator('[data-hobby-stage]')).toHaveCount(1);
   await expect(page.locator('[data-hobby-card]')).toHaveCount(9);
   await expect(page.locator('[data-hobby-filter-value]')).toHaveText([
-    '全部 9',
-    '作品 2',
-    '角色 3',
-    '游戏 3',
-    '番剧 1',
+    '游戏 4',
+    '动漫 3',
+    '音乐 2',
   ]);
+  await expect(page.locator('[data-hobby-card]:visible')).toHaveCount(4);
 
-  const animeFilter = page.getByRole('button', { name: /番剧 1/ });
+  const animeFilter = page.getByRole('button', { name: /动漫 3/ });
   await animeFilter.click();
   await expect(animeFilter).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-hobby-card]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-hobby-card]:visible')).toHaveCount(3);
+  await expect(page.locator('[data-hobby-card][aria-selected="true"]')).toHaveText(
+    /动漫条目待填写 01/,
+  );
   await expect(page.locator('[data-hobby-filter-status]')).toHaveText(
-    '当前显示番剧 1 项。',
+    '当前显示动漫 · 动漫条目待填写 01（1 / 3）',
   );
 
-  const hobbyAlts = await page.locator('[data-hobby-card] img').evaluateAll((images) =>
+  const hobbyAlts = await page.locator('[data-hobby-panel] picture img').evaluateAll((images) =>
     images.map((image) => image.getAttribute('alt')),
   );
   expect(hobbyAlts).toHaveLength(9);
   expect(hobbyAlts.every((alt) => Boolean(alt?.trim()))).toBe(true);
+});
+
+test('switches the complete hobby detail and supports tab-list keyboard navigation', async ({ page }) => {
+  await page.goto('./about/');
+
+  const limbus = page.getByRole('tab', { name: /Limbus Company/ });
+  const ruina = page.getByRole('tab', { name: /Library of Ruina/ });
+  const blackSouls = page.getByRole('tab', { name: /BLACK SOULS II/ });
+
+  await expect(limbus).toHaveAttribute('aria-selected', 'true');
+  await ruina.click();
+  await expect(ruina).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[data-hobby-panel][data-active="true"]')).toHaveAttribute(
+    'data-hobby-slug',
+    'library-of-ruina',
+  );
+
+  await ruina.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(blackSouls).toBeFocused();
+  await expect(blackSouls).toHaveAttribute('aria-selected', 'true');
+
+  await page.getByRole('button', { name: /音乐 2/ }).click();
+  await expect(page.getByRole('tab', { name: /音乐条目待填写 01/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(
+    page.locator('[data-hobby-panel][data-active="true"] .hobby-detail__title'),
+  ).toHaveText('音乐条目待填写 01');
+});
+
+test('uses a cover-fit hero, a restrained desktop selection, and a horizontal mobile catalog', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./about/');
+
+  const desktop = await page.locator('[data-hobby-stage]').evaluate((stage) => {
+    const catalog = document.querySelector<HTMLElement>('[data-hobby-catalog]')!;
+    const hero = stage.querySelector<HTMLImageElement>('picture img')!;
+    const selected = catalog.querySelector<HTMLElement>('[aria-selected="true"]')!;
+    const stageRect = stage.getBoundingClientRect();
+    const catalogRect = catalog.getBoundingClientRect();
+
+    return {
+      catalogIsLeft: catalogRect.right <= stageRect.left,
+      heroFit: getComputedStyle(hero).objectFit,
+      selectedTransform: getComputedStyle(selected).transform,
+      stageHeight: stageRect.height,
+    };
+  });
+
+  expect(desktop.catalogIsLeft).toBe(true);
+  expect(desktop.heroFit).toBe('cover');
+  expect(desktop.selectedTransform).toBe('none');
+
+  await page.getByRole('tab', { name: /Library of Ruina/ }).click();
+  await expect(page.locator('[data-hobby-stage]')).toHaveJSProperty(
+    'clientHeight',
+    Math.round(desktop.stageHeight),
+  );
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = await page.locator('[data-hobby-catalog]').evaluate((catalog) => {
+    const stage = document.querySelector<HTMLElement>('[data-hobby-stage]')!;
+    const catalogRect = catalog.getBoundingClientRect();
+    const stageRect = stage.getBoundingClientRect();
+
+    return {
+      catalogIsBelow: catalogRect.top >= stageRect.bottom,
+      horizontalScroll: catalog.scrollWidth > catalog.clientWidth,
+      pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+
+  expect(mobile.catalogIsBelow).toBe(true);
+  expect(mobile.horizontalScroll).toBe(true);
+  expect(mobile.pageOverflow).toBeLessThanOrEqual(1);
 });
 
 test('uses a sharp desktop dossier and keeps the full portrait visible', async ({ page }) => {

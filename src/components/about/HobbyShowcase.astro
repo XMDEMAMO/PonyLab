@@ -1,4 +1,6 @@
 ---
+import { Image, Picture } from 'astro:assets';
+
 import { hobbyTypeMeta } from '../../data/hobbies';
 import type { HobbyRecord, HobbyType } from '../../types/showcase';
 import HobbyCard from './HobbyCard.astro';
@@ -19,10 +21,12 @@ const counts = types.map((type) => ({
   label: hobbyTypeMeta[type].label,
   count: hobbies.filter((hobby) => hobby.type === type).length,
 }));
+const firstHobbySlug = hobbies[0]?.slug;
+const firstType = hobbies[0]?.type;
 ---
 
 <section class="hobby-showcase" data-hobby-showcase aria-labelledby="hobby-showcase-title">
-  <header>
+  <header class="hobby-showcase__header">
     <p>{eyebrow}</p>
     <h2 id="hobby-showcase-title">{title}</h2>
     <span>{description}</span>
@@ -30,67 +34,209 @@ const counts = types.map((type) => ({
 
   <div class="hobby-filter" data-hobby-filter hidden>
     <div role="group" aria-label="兴趣类型筛选">
-      <button type="button" data-hobby-filter-value="all" aria-pressed="true">
-        全部 <span>{hobbies.length}</span>
-      </button>
       {counts.map(({ type, label, count }) => (
-        <button type="button" data-hobby-filter-value={type} aria-pressed="false">
+        <button
+          type="button"
+          data-hobby-filter-value={type}
+          aria-pressed={type === firstType}
+        >
           {label} <span>{count}</span>
         </button>
       ))}
     </div>
-    <p data-hobby-filter-status aria-live="polite">当前显示全部 {hobbies.length} 项。</p>
+    <p data-hobby-filter-status aria-live="polite">
+      {hobbies[0]
+        ? `当前显示${hobbyTypeMeta[hobbies[0].type].label} · ${hobbies[0].name}`
+        : '暂无兴趣条目。'}
+    </p>
   </div>
 
-  <div class="hobby-grid" data-hobby-grid role="list">
-    {hobbies.map((hobby, index) => <HobbyCard hobby={hobby} index={index} />)}
-  </div>
+  {hobbies.length > 0 ? (
+    <div class="hobby-library">
+      <div
+        class="hobby-catalog"
+        data-hobby-catalog
+        role="tablist"
+        aria-label="兴趣条目"
+      >
+        {hobbies.map((hobby, index) => (
+          <HobbyCard hobby={hobby} index={index} selected={hobby.slug === firstHobbySlug} />
+        ))}
+      </div>
+
+      <div class="hobby-stage" data-hobby-stage>
+        {hobbies.map((hobby, index) => {
+          const selected = hobby.slug === firstHobbySlug;
+
+          return (
+            <article
+              class="hobby-detail"
+              id={`hobby-panel-${hobby.slug}`}
+              role="tabpanel"
+              aria-labelledby={`hobby-tab-${hobby.slug}`}
+              aria-hidden={!selected}
+              inert={!selected}
+              data-hobby-panel
+              data-hobby-slug={hobby.slug}
+              data-hobby-type={hobby.type}
+              data-active={String(selected)}
+              style={`--hobby-hero-position: ${hobby.heroPosition}; --hobby-logo-position: ${hobby.logoPosition ?? 'left bottom'}`}
+            >
+              <Picture
+                class="hobby-detail__hero"
+                src={hobby.hero}
+                alt={hobby.heroAlt}
+                widths={[640, 960, 1280, 1920]}
+                sizes="(max-width: 48rem) calc(100vw - 2rem), (max-width: 80rem) 68vw, 920px"
+                formats={['avif']}
+                fallbackFormat="webp"
+                quality={78}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+
+              <div class="hobby-detail__content">
+                <p class="hobby-detail__eyebrow">
+                  {hobbyTypeMeta[hobby.type].eyebrow}
+                </p>
+
+                {hobby.logo ? (
+                  <Image
+                    class="hobby-detail__logo"
+                    src={hobby.logo}
+                    alt={hobby.logoAlt ?? `${hobby.name} 标志`}
+                    width={640}
+                    format="webp"
+                    quality={90}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                ) : (
+                  <h3 class="hobby-detail__title">{hobby.name}</h3>
+                )}
+
+                <p class="hobby-detail__description">{hobby.description}</p>
+
+                {hobby.tags && hobby.tags.length > 0 && (
+                  <ul class="hobby-detail__tags" aria-label="标签">
+                    {hobby.tags.map((tag) => <li>{tag}</li>)}
+                  </ul>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  ) : (
+    <p class="hobby-showcase__empty">兴趣条目正在整理中。</p>
+  )}
 </section>
 
 <script>
   import { registerClientLifecycle } from '../../utils/client-lifecycle';
 
-  registerClientLifecycle('hobby-filter', () => {
+  registerClientLifecycle('hobby-library', () => {
     const cleanups = Array.from(
       document.querySelectorAll<HTMLElement>('[data-hobby-showcase]'),
       (root) => {
         const controller = new AbortController();
         const filter = root.querySelector<HTMLElement>('[data-hobby-filter]');
-        const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-hobby-filter-value]')];
-        const cards = [...root.querySelectorAll<HTMLElement>('[data-hobby-card]')];
+        const filterButtons = [
+          ...root.querySelectorAll<HTMLButtonElement>('[data-hobby-filter-value]'),
+        ];
+        const entries = [...root.querySelectorAll<HTMLButtonElement>('[data-hobby-entry]')];
+        const panels = [...root.querySelectorAll<HTMLElement>('[data-hobby-panel]')];
         const status = root.querySelector<HTMLElement>('[data-hobby-filter-status]');
-        if (!filter || !status || buttons.length === 0) return () => controller.abort();
+        const catalog = root.querySelector<HTMLElement>('[data-hobby-catalog]');
+
+        if (!filter || !status || !catalog || entries.length === 0) {
+          return () => controller.abort();
+        }
 
         filter.hidden = false;
 
-        const applyFilter = (value: string) => {
-          let visibleCount = 0;
+        const categoryLabel = (type: string) =>
+          filterButtons
+            .find((button) => button.dataset.hobbyFilterValue === type)
+            ?.childNodes[0]?.textContent?.trim() ?? type;
 
-          for (const card of cards) {
-            const visible = value === 'all' || card.dataset.hobbyType === value;
-            card.hidden = !visible;
-            if (visible) visibleCount += 1;
-          }
+        const selectEntry = (entry: HTMLButtonElement, moveFocus = false) => {
+          const slug = entry.dataset.hobbySlug;
+          const type = entry.dataset.hobbyType;
+          if (!slug || !type) return;
 
-          for (const button of buttons) {
+          for (const button of filterButtons) {
             button.setAttribute(
               'aria-pressed',
-              String(button.dataset.hobbyFilterValue === value),
+              String(button.dataset.hobbyFilterValue === type),
             );
           }
 
-          const label = value === 'all'
-            ? '全部'
-            : buttons.find((button) => button.dataset.hobbyFilterValue === value)
-              ?.childNodes[0]?.textContent?.trim() ?? value;
-          status.textContent = `当前显示${label} ${visibleCount} 项。`;
+          for (const button of entries) {
+            const inCategory = button.dataset.hobbyType === type;
+            const selected = button === entry;
+            button.hidden = !inCategory;
+            button.setAttribute('aria-selected', String(selected));
+            button.tabIndex = selected ? 0 : -1;
+          }
+
+          for (const panel of panels) {
+            const selected = panel.dataset.hobbySlug === slug;
+            panel.dataset.active = String(selected);
+            panel.setAttribute('aria-hidden', String(!selected));
+            panel.toggleAttribute('inert', !selected);
+          }
+
+          const visibleEntries = entries.filter((button) => !button.hidden);
+          const position = visibleEntries.indexOf(entry) + 1;
+          const name = entry.querySelector('strong')?.textContent?.trim() ?? slug;
+          status.textContent = `当前显示${categoryLabel(type)} · ${name}（${position} / ${visibleEntries.length}）`;
+
+          if (moveFocus) entry.focus();
         };
 
-        buttons.forEach((button) => {
-          button.addEventListener('click', () => {
-            applyFilter(button.dataset.hobbyFilterValue ?? 'all');
+        for (const filterButton of filterButtons) {
+          filterButton.addEventListener('click', () => {
+            const type = filterButton.dataset.hobbyFilterValue;
+            const firstEntry = entries.find((entry) => entry.dataset.hobbyType === type);
+            if (firstEntry) selectEntry(firstEntry);
           }, { signal: controller.signal });
-        });
+        }
+
+        for (const entry of entries) {
+          entry.addEventListener('click', () => selectEntry(entry), {
+            signal: controller.signal,
+          });
+        }
+
+        catalog.addEventListener('keydown', (event) => {
+          if (!(event.target instanceof HTMLButtonElement)) return;
+
+          const visibleEntries = entries.filter((entry) => !entry.hidden);
+          const currentIndex = visibleEntries.indexOf(event.target);
+          if (currentIndex < 0) return;
+
+          let nextIndex: number | undefined;
+
+          if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+            nextIndex = (currentIndex + 1) % visibleEntries.length;
+          } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+            nextIndex = (currentIndex - 1 + visibleEntries.length) % visibleEntries.length;
+          } else if (event.key === 'Home') {
+            nextIndex = 0;
+          } else if (event.key === 'End') {
+            nextIndex = visibleEntries.length - 1;
+          }
+
+          if (nextIndex === undefined) return;
+          event.preventDefault();
+          selectEntry(visibleEntries[nextIndex], true);
+        }, { signal: controller.signal });
+
+        const initiallySelected =
+          entries.find((entry) => entry.getAttribute('aria-selected') === 'true') ?? entries[0];
+        selectEntry(initiallySelected);
 
         return () => controller.abort();
       },
@@ -103,10 +249,11 @@ const counts = types.map((type) => ({
 <style>
   .hobby-showcase {
     display: grid;
-    gap: clamp(2rem, 6vw, 4rem);
+    gap: clamp(1.75rem, 4.5vw, 3.5rem);
+    min-width: 0;
   }
 
-  .hobby-showcase > header > p {
+  .hobby-showcase__header > p {
     color: var(--color-pink);
     font-family: var(--font-mono);
     font-size: 0.7rem;
@@ -115,14 +262,14 @@ const counts = types.map((type) => ({
     text-transform: uppercase;
   }
 
-  .hobby-showcase > header h2 {
+  .hobby-showcase__header h2 {
     margin-top: var(--space-3);
     font-size: clamp(2.8rem, 7vw, 5.4rem);
     line-height: 1;
     letter-spacing: -0.055em;
   }
 
-  .hobby-showcase > header > span {
+  .hobby-showcase__header > span {
     display: block;
     max-width: 44rem;
     margin-top: var(--space-4);
@@ -134,6 +281,7 @@ const counts = types.map((type) => ({
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
+    min-width: 0;
   }
 
   .hobby-filter > div {
@@ -153,12 +301,21 @@ const counts = types.map((type) => ({
     font-size: 0.82rem;
     font-weight: 700;
     cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
   }
 
   .hobby-filter button span {
     margin-left: var(--space-2);
     font-family: var(--font-mono);
     font-size: 0.68rem;
+  }
+
+  .hobby-filter button:hover {
+    color: var(--color-ink);
+    border-color: color-mix(in srgb, var(--color-ink) 36%, var(--color-line));
   }
 
   .hobby-filter button[aria-pressed='true'] {
@@ -168,27 +325,297 @@ const counts = types.map((type) => ({
   }
 
   .hobby-filter > p {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
     color: var(--color-muted);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.68rem;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .hobby-grid {
+  .hobby-library {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: 'catalog stage';
+    grid-template-columns: minmax(14.5rem, 0.31fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     gap: var(--space-3);
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--color-line) 84%, transparent);
+    background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  }
+
+  .hobby-catalog {
+    grid-area: catalog;
+    min-width: 0;
+    max-height: 100%;
+    padding: var(--space-2);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-color: color-mix(in srgb, var(--color-muted) 36%, transparent) transparent;
+    scrollbar-width: thin;
+  }
+
+  .hobby-stage {
+    position: relative;
+    grid-area: stage;
+    min-width: 0;
+    min-height: clamp(24rem, 33vw, 31rem);
+    overflow: hidden;
+    background: #0b1116;
+  }
+
+  .hobby-detail {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    overflow: hidden;
+    color: #f4f7f8;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 340ms var(--ease-out),
+      visibility 0s linear 340ms;
+  }
+
+  .hobby-detail[data-active='true'] {
+    z-index: 2;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  .hobby-detail::before,
+  .hobby-detail::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    content: '';
+    pointer-events: none;
+  }
+
+  .hobby-detail::before {
+    background: linear-gradient(
+      90deg,
+      rgb(5 10 15 / 90%) 0%,
+      rgb(5 10 15 / 70%) 26%,
+      rgb(5 10 15 / 24%) 58%,
+      transparent 78%
+    );
+  }
+
+  .hobby-detail::after {
+    background: linear-gradient(
+      180deg,
+      transparent 52%,
+      rgb(5 10 15 / 14%) 70%,
+      rgb(5 10 15 / 54%) 100%
+    );
+  }
+
+  .hobby-detail :global(picture) {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hobby-detail :global(picture img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--hobby-hero-position, 50% 50%);
+  }
+
+  .hobby-detail__content {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    opacity: 0;
+    transform: translateY(0.55rem);
+    transition:
+      opacity 320ms var(--ease-out) 35ms,
+      transform 320ms var(--ease-out) 35ms;
+  }
+
+  .hobby-detail[data-active='true'] .hobby-detail__content {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hobby-detail__eyebrow {
+    margin-bottom: var(--space-3);
+    color: rgb(244 247 248 / 72%);
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .hobby-detail__logo {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 36%;
+    max-height: 46%;
+    object-fit: contain;
+    object-position: var(--hobby-logo-position, left bottom);
+  }
+
+  .hobby-detail__title {
+    max-width: min(78%, 34rem);
+    font-size: clamp(2rem, 4.5vw, 4.1rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .hobby-detail__description {
+    max-width: min(72%, 32rem);
+    margin-top: clamp(0.85rem, 2vw, 1.35rem);
+    color: rgb(244 247 248 / 86%);
+    font-size: clamp(0.78rem, 1.2vw, 0.94rem);
+    line-height: 1.65;
+    text-shadow: 0 1px 12px rgb(0 0 0 / 48%);
+  }
+
+  .hobby-detail__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    max-width: min(78%, 38rem);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hobby-detail__tags li {
+    padding: 0.22rem 0.6rem;
+    color: rgb(244 247 248 / 82%);
+    border: 1px solid rgb(244 247 248 / 24%);
+    border-radius: var(--radius-pill);
+    background: rgb(5 10 15 / 28%);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    line-height: 1.45;
+    backdrop-filter: blur(5px);
+  }
+
+  .hobby-showcase__empty {
+    padding: var(--space-8);
+    color: var(--color-muted);
+    border: 1px solid var(--color-line);
   }
 
   @media (max-width: 63.99rem) {
-    .hobby-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hobby-library {
+      grid-template-columns: minmax(12.5rem, 0.34fr) minmax(0, 1fr);
+    }
+
+    .hobby-stage { min-height: 25rem; }
+
+    .hobby-detail__description { max-width: 82%; }
   }
 
   @media (max-width: 47.99rem) {
-    .hobby-filter { align-items: stretch; flex-direction: column; }
+    .hobby-filter {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .hobby-filter > div {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .hobby-filter > div::-webkit-scrollbar { display: none; }
+
+    .hobby-filter button { flex: 0 0 auto; }
+
+    .hobby-filter > p {
+      text-align: left;
+    }
+
+    .hobby-library {
+      grid-template-areas:
+        'stage'
+        'catalog';
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      gap: 0;
+      overflow: visible;
+      border-inline: 0;
+      background: transparent;
+    }
+
+    .hobby-stage {
+      min-height: clamp(27rem, 132vw, 34rem);
+      border-inline: 1px solid color-mix(in srgb, var(--color-line) 84%, transparent);
+    }
+
+    .hobby-catalog {
+      display: flex;
+      gap: var(--space-2);
+      width: 100%;
+      max-width: 100%;
+      padding: var(--space-2) 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      overscroll-behavior-inline: contain;
+      scrollbar-width: thin;
+    }
+
+    .hobby-catalog :global(.hobby-entry) { scroll-snap-align: start; }
+
+    .hobby-detail::before {
+      background: linear-gradient(
+        90deg,
+        rgb(5 10 15 / 88%) 0%,
+        rgb(5 10 15 / 54%) 58%,
+        rgb(5 10 15 / 16%) 100%
+      );
+    }
+
+    .hobby-detail::after {
+      background: linear-gradient(
+        180deg,
+        transparent 28%,
+        rgb(5 10 15 / 20%) 54%,
+        rgb(5 10 15 / 72%) 100%
+      );
+    }
+
+    .hobby-detail__content { padding: clamp(1.25rem, 6vw, 2rem); }
+
+    .hobby-detail__title,
+    .hobby-detail__description,
+    .hobby-detail__tags { max-width: 92%; }
   }
 
-  @media (max-width: 31.99rem) {
-    .hobby-grid { grid-template-columns: 1fr; }
+  @media (prefers-reduced-motion: reduce) {
+    .hobby-filter button,
+    .hobby-detail,
+    .hobby-detail__content {
+      transition: none;
+    }
+
+    .hobby-catalog { scroll-behavior: auto; }
   }
 </style>
