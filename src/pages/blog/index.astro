@@ -34,10 +34,9 @@ const searchIndex = createBlogSearchIndex(posts);
 >
   <div class="page-shell blog-page__shell">
     <PageHeader
-      metaTitle="Notes and records"
-      countLabel={`${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}`}
       title="文章归档"
-      subtitle="按年份浏览记录；搜索、Tag 与分类可以叠加筛选。"
+      subtitle="按年份浏览记录；搜索、标签与分类可以叠加筛选。"
+      count={posts.length}
     />
 
     <nav class="blog-page__secondary" aria-label="博客辅助导航">

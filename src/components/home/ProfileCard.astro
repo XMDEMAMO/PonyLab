@@ -20,7 +20,12 @@ const {
 } = Astro.props;
 ---
 
-<article class="profile-card" data-home-reading-step="profile">
+<article
+  class="profile-card"
+  data-home-reading-step="profile"
+  data-profile-card
+  data-profile-typing-state="fallback"
+>
   <div class="profile-card__avatar-shell" data-profile-avatar>
     <span class="profile-card__halo" aria-hidden="true"></span>
     <Image
@@ -48,9 +53,16 @@ const {
     </div>
 
     <div class="profile-card__terminal-content" data-terminal-typing>
-      <p class="profile-card__path profile-card__typed-line">C:\Users\PonyLab\profile</p>
-      <h2 class="profile-card__command profile-card__typed-line">
-        <span>profile@ponylab:~$</span> {author.name}<i aria-hidden="true"></i>
+      <p class="profile-card__path">C:\Users\PonyLab\profile</p>
+      <h2 class="profile-card__command" aria-label={author.name}>
+        <span class="profile-card__prompt" aria-hidden="true">profile@ponylab:~$</span>
+        <span
+          class="profile-card__name"
+          data-profile-typing-text
+          data-text={author.name}
+          aria-hidden="true"
+        >{author.name}</span>
+        <i class="profile-card__caret" data-profile-typing-caret aria-hidden="true"></i>
       </h2>
       <p class="profile-card__identity profile-card__late-line">{author.identity}</p>
       <p class="profile-card__bio profile-card__late-line">{author.bio}</p>
@@ -68,6 +80,118 @@ const {
     </div>
   </div>
 </article>
+
+<script>
+  import { registerClientLifecycle } from '../../utils/client-lifecycle';
+
+  registerClientLifecycle('profile-card-typing', () => {
+    const scene = document.querySelector<HTMLElement>('[data-home-scroll-scene]');
+    const card = scene?.querySelector<HTMLElement>('[data-profile-card]');
+    const output = card?.querySelector<HTMLElement>('[data-profile-typing-text]');
+    if (!scene || !card || !output) return undefined;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const characters = Array.from(output.dataset.text ?? output.textContent ?? '');
+    const timers = new Set<number>();
+    let runId = 0;
+    let previousMotion = '';
+
+    card.dataset.profileTypingEnhanced = 'true';
+
+    const clearTimers = (): void => {
+      for (const timer of timers) window.clearTimeout(timer);
+      timers.clear();
+    };
+
+    const schedule = (callback: () => void, delay: number): void => {
+      const timer = window.setTimeout(() => {
+        timers.delete(timer);
+        callback();
+      }, delay);
+      timers.add(timer);
+    };
+
+    const showComplete = (): void => {
+      runId += 1;
+      clearTimers();
+      output.textContent = characters.join('');
+      card.dataset.profileTypingState = 'complete';
+    };
+
+    const queue = (): void => {
+      runId += 1;
+      clearTimers();
+      output.textContent = '';
+      card.dataset.profileTypingState = 'queued';
+    };
+
+    const typeName = (delay: number): void => {
+      const currentRun = ++runId;
+      clearTimers();
+      output.textContent = '';
+      card.dataset.profileTypingState = 'queued';
+
+      schedule(() => {
+        if (currentRun !== runId) return;
+        card.dataset.profileTypingState = 'typing';
+
+        const typeCharacter = (index: number): void => {
+          if (currentRun !== runId) return;
+          output.textContent = characters.slice(0, index).join('');
+
+          if (index > characters.length - 1) {
+            card.dataset.profileTypingState = 'complete';
+            return;
+          }
+
+          const pause = index === 0 ? 65 : 38 + ((index * 11) % 20);
+          schedule(() => typeCharacter(index + 1), pause);
+        };
+
+        typeCharacter(0);
+      }, delay);
+    };
+
+    const sync = (): void => {
+      const motion = scene.dataset.homeMotionState ?? 'natural';
+      const natural = scene.dataset.homeScrollMode !== 'enhanced' || reducedMotion.matches;
+
+      if (natural) {
+        showComplete();
+      } else if (motion === 'docking' && previousMotion !== 'docking') {
+        typeName(980);
+      } else if (
+        motion === 'profile'
+        && previousMotion !== 'docking'
+        && card.dataset.profileTypingState !== 'typing'
+        && card.dataset.profileTypingState !== 'complete'
+      ) {
+        typeName(40);
+      } else if (motion === 'content') {
+        showComplete();
+      } else if (motion === 'intro' || motion === 'pulling' || motion === 'rebounding') {
+        queue();
+      }
+
+      previousMotion = motion;
+    };
+
+    const observer = new MutationObserver(sync);
+    observer.observe(scene, {
+      attributes: true,
+      attributeFilter: ['data-home-motion-state', 'data-home-scroll-mode'],
+    });
+    reducedMotion.addEventListener('change', sync);
+    sync();
+
+    return () => {
+      runId += 1;
+      clearTimers();
+      observer.disconnect();
+      reducedMotion.removeEventListener('change', sync);
+    };
+  });
+</script>
 
 <style>
   .profile-card {
@@ -203,8 +327,10 @@ const {
   }
 
   .profile-card__command {
+    display: flex;
+    min-height: 2.1em;
+    align-items: baseline;
     margin-top: var(--space-4);
-    overflow: hidden;
     color: #f3f7f8;
     font-family: var(--font-mono);
     font-size: clamp(1rem, 2vw, 1.35rem);
@@ -212,17 +338,34 @@ const {
     white-space: nowrap;
   }
 
-  .profile-card__command span {
+  .profile-card__prompt {
+    margin-right: 0.52em;
     color: var(--color-accent-warm);
   }
 
-  .profile-card__command i {
+  .profile-card__name {
+    min-width: 0.6ch;
+    font-weight: 780;
+    letter-spacing: 0.025em;
+  }
+
+  .profile-card__caret {
     display: inline-block;
     width: 0.55em;
     height: 1.05em;
     margin-left: 0.16em;
     vertical-align: -0.14em;
+    opacity: 0;
     background: var(--color-accent-warm);
+    transition: opacity 120ms ease-out;
+  }
+
+  .profile-card[data-profile-typing-state='typing'] .profile-card__caret {
+    opacity: 1;
+  }
+
+  .profile-card[data-profile-typing-state='complete'] .profile-card__caret {
+    opacity: 1;
     animation: terminal-caret 850ms steps(1, end) infinite;
   }
 
@@ -333,9 +476,29 @@ const {
     transform: scaleX(0.72);
   }
 
-  :global([data-home-scroll-mode='enhanced']) .profile-card__typed-line,
   :global([data-home-scroll-mode='enhanced']) .profile-card__late-line {
     opacity: 0;
+  }
+
+  .profile-card[data-profile-typing-enhanced='true'] .profile-card__late-line {
+    opacity: 0;
+    transform: translateY(0.45rem);
+    transition:
+      opacity 260ms ease-out,
+      transform 260ms ease-out;
+  }
+
+  .profile-card[data-profile-typing-state='complete'] .profile-card__late-line {
+    opacity: 1;
+    transform: none;
+  }
+
+  .profile-card[data-profile-typing-state='complete'] .profile-card__bio {
+    transition-delay: 90ms;
+  }
+
+  .profile-card[data-profile-typing-state='complete'] .profile-card__footer {
+    transition-delay: 180ms;
   }
 
   :global([data-home-motion-state='pulling']) .profile-card__avatar-shell {
@@ -362,32 +525,13 @@ const {
     animation: profile-terminal-open 560ms cubic-bezier(0.16, 1, 0.3, 1) 720ms both;
   }
 
-  :global([data-home-motion-state='docking']) .profile-card__typed-line:first-child {
-    animation: terminal-type-line 420ms steps(24, end) 1.08s both;
-  }
-
-  :global([data-home-motion-state='docking']) .profile-card__typed-line:nth-child(2) {
-    animation: terminal-type-line 620ms steps(32, end) 1.48s both;
-  }
-
-  :global([data-home-motion-state='docking']) .profile-card__late-line {
-    animation: terminal-late-line 260ms ease-out 2.06s both;
-  }
-
-  :global([data-home-motion-state='docking']) .profile-card__late-line:nth-child(4),
-  :global([data-home-motion-state='docking']) .profile-card__late-line:nth-child(5) {
-    animation-delay: 2.2s;
-  }
-
   :global([data-home-motion-state='profile']) .profile-card {
     pointer-events: auto;
   }
 
   :global([data-home-motion-state='profile']) .profile-card__avatar-shell,
   :global([data-home-motion-state='profile']) .profile-card__connector,
-  :global([data-home-motion-state='profile']) .profile-card__terminal,
-  :global([data-home-motion-state='profile']) .profile-card__typed-line,
-  :global([data-home-motion-state='profile']) .profile-card__late-line {
+  :global([data-home-motion-state='profile']) .profile-card__terminal {
     clip-path: none;
     opacity: 1;
     transform: none;
@@ -431,9 +575,12 @@ const {
       scale(calc(1 - (var(--profile-card-exit) * 0.08)));
   }
 
-  :global([data-home-motion-state='content']) .profile-card__typed-line,
-  :global([data-home-motion-state='content']) .profile-card__late-line {
+  :global([data-home-motion-state='content'])
+    .profile-card[data-profile-typing-enhanced='true']
+    .profile-card__late-line {
     opacity: calc(1 - var(--profile-card-exit));
+    transform: none;
+    transition-delay: 0ms;
   }
 
   :global([data-home-motion-state='retreating']) .profile-card__terminal {
@@ -448,7 +595,6 @@ const {
     animation: profile-avatar-retreat 620ms cubic-bezier(0.4, 0, 0.8, 0.2) 180ms both;
   }
 
-  :global([data-home-motion-state='retreating']) .profile-card__typed-line,
   :global([data-home-motion-state='retreating']) .profile-card__late-line {
     opacity: 1;
   }
@@ -539,16 +685,6 @@ const {
     to { opacity: 0; transform: scaleX(0); }
   }
 
-  @keyframes terminal-type-line {
-    0% { clip-path: inset(0 100% 0 0); opacity: 1; }
-    100% { clip-path: inset(0 0 0 0); opacity: 1; }
-  }
-
-  @keyframes terminal-late-line {
-    from { opacity: 0; transform: translateY(0.45rem); }
-    to { opacity: 1; transform: none; }
-  }
-
   @keyframes terminal-caret {
     0%, 48% { opacity: 1; }
     49%, 100% { opacity: 0; }
@@ -612,14 +748,13 @@ const {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .profile-card__command i {
-      animation: none;
+    .profile-card__caret {
+      animation: none !important;
     }
 
     .profile-card__avatar-shell,
     .profile-card__connector,
     .profile-card__terminal,
-    .profile-card__typed-line,
     .profile-card__late-line {
       animation: none !important;
       clip-path: none !important;

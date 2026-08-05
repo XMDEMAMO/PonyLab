@@ -1,6 +1,5 @@
 ---
 export interface HomePageLink {
-  label: string;
   title: string;
   description: string;
   href: string;
@@ -15,13 +14,11 @@ const { links } = Astro.props;
 
 <section class="home-page-links" data-home-page-links aria-labelledby="home-page-links-title">
   <header>
-    <p>Explore / PonyLab</p>
     <h2 id="home-page-links-title">页面入口</h2>
   </header>
   <nav aria-label="更多页面">
     {links.map((link) => (
       <a href={link.href}>
-        <span>{link.label}</span>
         <strong>{link.title}</strong>
         <p>{link.description}</p>
         <i aria-hidden="true">↗</i>
@@ -36,18 +33,7 @@ const { links } = Astro.props;
     gap: clamp(2rem, 5vw, 4rem);
   }
 
-  header p,
-  nav a > span {
-    color: var(--color-yellow);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 750;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-  }
-
   h2 {
-    margin-top: var(--space-2);
     font-size: clamp(2rem, 5vw, 3.6rem);
     letter-spacing: -0.05em;
   }
@@ -82,7 +68,6 @@ const { links } = Astro.props;
   }
 
   nav strong {
-    margin-top: var(--space-5);
     font-size: 1.45rem;
   }
 

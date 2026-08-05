@@ -2,25 +2,15 @@
 export interface Props {
   title: string;
   subtitle?: string;
-  eyebrow?: string;
   count?: number;
-  metaTitle?: string;
-  countLabel?: string;
 }
 
-const { title, subtitle, eyebrow, count, metaTitle, countLabel } = Astro.props;
+const { title, subtitle, count } = Astro.props;
 const hasBreadcrumbs = Astro.slots.has('breadcrumbs');
 ---
 
 <header class="page-header">
   {hasBreadcrumbs && <div class="page-header__breadcrumbs"><slot name="breadcrumbs" /></div>}
-  {(metaTitle || countLabel) && (
-    <div class="page-header__meta">
-      {metaTitle && <p>{metaTitle}</p>}
-      {countLabel && <span>{countLabel}</span>}
-    </div>
-  )}
-  {eyebrow && <p class="page-header__eyebrow">{eyebrow}</p>}
   <div class="page-header__title-row">
     <h1>{title}</h1>
     {count !== undefined && <span class="page-header__count" aria-label={`共 ${count} 项`}>{count}</span>}
@@ -36,46 +26,8 @@ const hasBreadcrumbs = Astro.slots.has('breadcrumbs');
   }
 
   .page-header__breadcrumbs,
-  .page-header__eyebrow,
   .page-header__subtitle {
     color: var(--color-text-muted);
-  }
-
-  .page-header__eyebrow {
-    font-size: 0.78rem;
-    font-weight: 750;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .page-header__meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-5);
-    color: var(--color-muted);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-  }
-
-  .page-header__meta::after {
-    height: 1px;
-    flex: 1 1 auto;
-    order: 1;
-    background: linear-gradient(90deg, var(--color-line), transparent);
-    content: '';
-  }
-
-  .page-header__meta p {
-    order: 0;
-    color: var(--color-pink);
-    font-weight: 750;
-  }
-
-  .page-header__meta span {
-    order: 2;
-    white-space: nowrap;
   }
 
   .page-header__title-row {

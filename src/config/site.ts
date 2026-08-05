@@ -35,7 +35,6 @@ export interface SiteConfig {
   navigation: readonly NavigationItem[];
   footer: {
     copyrightName: string;
-    note: string;
   };
 }
 
@@ -75,6 +74,5 @@ export const siteConfig = {
   ],
   footer: {
     copyrightName: 'XMDEMAMO',
-    note: 'Built with Astro.',
   },
 } as const satisfies SiteConfig;

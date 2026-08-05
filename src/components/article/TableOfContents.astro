@@ -13,7 +13,7 @@ const { headings, variant } = Astro.props;
 {headings.length > 0 && (
   variant === 'desktop' ? (
     <aside class="article-toc article-toc--desktop" data-article-toc aria-label="文章目录">
-      <p>On this page</p>
+      <p>文章目录</p>
       <TocList nodes={headings} />
     </aside>
   ) : (

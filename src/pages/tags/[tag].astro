@@ -46,17 +46,16 @@ const groups = groupPostsByArchive(posts);
 
 <BaseLayout
   title={`#${tag.displayName}`}
-  description={`浏览带有 ${tag.displayName} Tag 的文章。`}
+  description={`浏览带有 ${tag.displayName} 标签的文章。`}
 >
   <div class="page-shell taxonomy-page">
     <PageHeader
-      eyebrow="Notebook / Tag"
       title={`#${tag.displayName}`}
       subtitle="这个入口由文章 frontmatter 自动生成；最后一篇相关内容移除后，入口也会自动消失。"
       count={posts.length}
     >
       <nav slot="breadcrumbs" aria-label="面包屑">
-        <a href={sitePaths.page('/blog/')}>博客</a><span aria-hidden="true"> / </span><span>Tag</span>
+        <a href={sitePaths.page('/blog/')}>博客</a><span aria-hidden="true"> / </span><span>标签</span>
       </nav>
     </PageHeader>
 
@@ -67,7 +66,7 @@ const groups = groupPostsByArchive(posts);
       ) : (
         <EmptyState
           hidden={false}
-          title="这个 Tag 下还没有文章"
+          title="这个标签下还没有文章"
           description="返回博客归档继续浏览其他内容。"
         />
       )}

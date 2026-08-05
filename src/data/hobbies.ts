@@ -19,22 +19,19 @@ import type { HobbyRecord, HobbyType } from '../types/showcase';
 export const hobbyTypeMeta = {
   games: {
     label: '游戏',
-    eyebrow: 'Games / 01',
     description: '会反复回到的游戏与互动世界。',
   },
   anime: {
     label: '动漫',
-    eyebrow: 'Anime / 02',
     description: '想放进档案里反复回看的动画与片段。',
   },
   music: {
     label: '音乐',
-    eyebrow: 'Music / 03',
     description: '陪伴工作、阅读与夜晚的声音收藏。',
   },
 } as const satisfies Record<
   HobbyType,
-  { label: string; eyebrow: string; description: string }
+  { label: string; description: string }
 >;
 
 export const hobbies = [

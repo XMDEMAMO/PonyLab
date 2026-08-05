@@ -7,12 +7,11 @@ import HobbyCard from './HobbyCard.astro';
 
 export interface Props {
   hobbies: readonly HobbyRecord[];
-  eyebrow: string;
   title: string;
   description: string;
 }
 
-const { hobbies, eyebrow, title, description } = Astro.props;
+const { hobbies, title, description } = Astro.props;
 const types = (Object.keys(hobbyTypeMeta) as HobbyType[]).filter((type) =>
   hobbies.some((hobby) => hobby.type === type),
 );
@@ -60,7 +59,6 @@ function parseDescription(description: string): DescriptionPart[] {
 
 <section class="hobby-showcase" data-hobby-showcase aria-labelledby="hobby-showcase-title">
   <header class="hobby-showcase__header">
-    <p>{eyebrow}</p>
     <h2 id="hobby-showcase-title">{title}</h2>
     <span>{description}</span>
   </header>
@@ -151,10 +149,6 @@ function parseDescription(description: string): DescriptionPart[] {
               </div>
 
               <div class="hobby-detail__content">
-                <p class="hobby-detail__eyebrow">
-                  {hobbyTypeMeta[hobby.type].eyebrow}
-                </p>
-
                 {hobby.logo ? (
                   <Image
                     class="hobby-detail__logo"
@@ -310,17 +304,7 @@ function parseDescription(description: string): DescriptionPart[] {
     min-width: 0;
   }
 
-  .hobby-showcase__header > p {
-    color: var(--color-pink);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-  }
-
   .hobby-showcase__header h2 {
-    margin-top: var(--space-3);
     font-size: clamp(2.8rem, 7vw, 5.4rem);
     line-height: 1;
     letter-spacing: -0.055em;
@@ -583,17 +567,6 @@ function parseDescription(description: string): DescriptionPart[] {
   .hobby-detail[data-hobby-layout='music'] .hobby-detail__content {
     right: auto;
     width: 44%;
-  }
-
-  .hobby-detail__eyebrow {
-    margin-bottom: var(--space-3);
-    color: rgb(244 247 248 / 72%);
-    font-family: var(--font-mono);
-    font-size: 0.63rem;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    text-shadow: 0 1px 12px rgb(0 0 0 / 76%);
   }
 
   .hobby-detail__logo {
