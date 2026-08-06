@@ -38,6 +38,6 @@ export const aboutConfig = {
   },
   hobbies: {
     title: '爱好展柜',
-    description: '在游戏、动漫与音乐之间切换，从一张宽幅画面进入每项收藏。',
+    description: '找了几个比较有代表性的（',
   },
 } as const satisfies AboutConfig;

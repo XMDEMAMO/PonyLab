@@ -4,6 +4,7 @@ import {
   createPrescriptCharacterPlan,
   getPrescriptScrambleCharacter,
   PRESCRIPT_SCRAMBLE_CHARACTERS,
+  selectInitialPrescriptIndex,
   selectNextPrescriptIndex,
 } from '../../src/utils/prescript-terminal';
 
@@ -51,6 +52,12 @@ describe('prescript character plan', () => {
 });
 
 describe('prescript message selection', () => {
+  it('can select any message for the initial prescript', () => {
+    expect(selectInitialPrescriptIndex(8, () => 0)).toBe(0);
+    expect(selectInitialPrescriptIndex(8, () => 0.5)).toBe(4);
+    expect(selectInitialPrescriptIndex(8, () => 0.999)).toBe(7);
+  });
+
   it('selects any other message without immediately repeating the current one', () => {
     expect(selectNextPrescriptIndex(0, 8, () => 0)).toBe(1);
     expect(selectNextPrescriptIndex(0, 8, () => 0.999)).toBe(7);
@@ -59,7 +66,10 @@ describe('prescript message selection', () => {
   });
 
   it('keeps a single message and rejects invalid selection inputs', () => {
+    expect(selectInitialPrescriptIndex(1, () => 0.5)).toBe(0);
     expect(selectNextPrescriptIndex(0, 1, () => 0.5)).toBe(0);
+    expect(() => selectInitialPrescriptIndex(0)).toThrow(RangeError);
+    expect(() => selectInitialPrescriptIndex(2, () => Number.NaN)).toThrow(RangeError);
     expect(() => selectNextPrescriptIndex(0, 0)).toThrow(RangeError);
     expect(() => selectNextPrescriptIndex(2, 2)).toThrow(RangeError);
     expect(() => selectNextPrescriptIndex(0, 2, () => Number.NaN)).toThrow(RangeError);

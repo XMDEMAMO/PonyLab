@@ -157,7 +157,7 @@ export const homeConfig = {
   },
   latestPosts: {
     title: '最近更新',
-    description: '最新几篇记录，按置顶与发布时间自动整理。',
+    description: '看看我最近写了点什么',
     emptyMessage: '当前还没有已发布文章。',
     actionLabel: '查看完整博客',
     actionHref: '/blog/',

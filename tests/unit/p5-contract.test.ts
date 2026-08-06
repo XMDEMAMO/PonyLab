@@ -88,6 +88,10 @@ describe('homepage terminal configuration flow', () => {
     expect(terminalTyping).toContain("import type { TerminalTypingConfig } from '../../config/home'");
     expect(terminalTyping).toContain('config: TerminalTypingConfig;');
     expect(terminalTyping).toContain('const message = config.messages[0]');
+    expect(terminalTyping).toContain('selectInitialPrescriptIndex');
+    expect(terminalTyping).toContain(
+      'let messageIndex = selectInitialPrescriptIndex(config.messages.length)',
+    );
     expect(terminalTyping).toContain('{config.device}');
     expect(terminalTyping).toContain('{message.primary}');
     expect(terminalTyping).toContain('{message.translation}');

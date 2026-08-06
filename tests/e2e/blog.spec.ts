@@ -53,6 +53,13 @@ async function injectFixturePosts(page: Page): Promise<void> {
   }, fixturePosts);
 }
 
+test('omits the page total and list reading time from the blog index', async ({ page }) => {
+  await page.goto('./blog/');
+
+  await expect(page.locator('.page-header__count')).toHaveCount(0);
+  await expect(page.getByText(/分钟阅读/)).toHaveCount(0);
+});
+
 test.describe('blog progressive enhancement', () => {
   test.beforeEach(async ({ page }) => {
     await injectFixturePosts(page);

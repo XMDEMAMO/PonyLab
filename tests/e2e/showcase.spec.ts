@@ -5,6 +5,7 @@ test('filters the complete project wall as a progressive enhancement', async ({ 
 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1, name: '项目' })).toBeVisible();
+  await expect(page.locator('.page-header__count')).toHaveCount(0);
   await expect(page.locator('[data-project-card]:visible')).toHaveCount(2);
   await expect(page.locator('[data-project-filter]')).toBeVisible();
   await expect(page.locator('[data-project-card] img')).toHaveCount(0);
@@ -17,9 +18,7 @@ test('filters the complete project wall as a progressive enhancement', async ({ 
   await page.keyboard.press('Enter');
   await expect(learningFilter).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-project-card]:visible')).toHaveCount(1);
-  await expect(page.locator('[data-project-filter-status]')).toHaveText(
-    '当前显示学习项目 1 个。',
-  );
+  await expect(page.locator('[data-project-filter-status]')).toHaveCount(0);
 
   const allFilter = page.getByRole('button', { name: /全部 2/ });
   await allFilter.focus();
@@ -85,9 +84,7 @@ test('renders the completed dossier and library-style hobby cabinet', async ({ p
   await expect(page.locator('[data-hobby-card][aria-selected="true"]')).toHaveText(
     /碧蓝之海/,
   );
-  await expect(page.locator('[data-hobby-filter-status]')).toHaveText(
-    '当前显示动漫 · 碧蓝之海（1 / 4）',
-  );
+  await expect(page.locator('[data-hobby-filter-status]')).toHaveCount(0);
 
   const hobbyAlts = await page.locator('[data-hobby-panel] picture img').evaluateAll((images) =>
     images.map((image) => image.getAttribute('alt')),

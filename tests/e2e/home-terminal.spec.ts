@@ -45,10 +45,56 @@ const messages = [
   },
 ];
 
-test('decodes multiple characters in parallel and stops on the exact prescript', async ({ page }) => {
+test('reveals the source with an upward fade instead of a hard cut', async ({ page }) => {
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
+
+  const terminal = page.locator('[data-terminal-typing-root]');
+  const source = terminal.locator('[data-terminal-source]');
+  await expect(terminal).toHaveAttribute('data-terminal-source-visible', 'false');
+  await expect.poll(async () => source.evaluate((element) => getComputedStyle(element).opacity), {
+    timeout: 1_000,
+  }).toBe('0');
+
+  const hiddenStyle = await source.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      opacity: style.opacity,
+      transform: style.transform,
+      transitionDuration: style.transitionDuration,
+      transitionProperty: style.transitionProperty,
+      visibility: style.visibility,
+    };
+  });
+  const transitionProperties = hiddenStyle.transitionProperty
+    .split(',')
+    .map((property) => property.trim());
+  const transitionDurations = hiddenStyle.transitionDuration
+    .split(',')
+    .map((duration) => Number.parseFloat(duration));
+
+  expect(hiddenStyle.opacity).toBe('0');
+  expect(hiddenStyle.visibility).toBe('hidden');
+  expect(hiddenStyle.transform).not.toBe('none');
+  expect(transitionProperties).toEqual(expect.arrayContaining(['opacity', 'transform']));
+  expect(transitionDurations.every((duration) => duration > 0)).toBe(true);
+
+  await expect(terminal).toHaveAttribute('data-terminal-source-visible', 'true', {
+    timeout: 3_000,
+  });
+  await expect(source).toBeVisible();
+  await expect.poll(async () => source.evaluate((element) => getComputedStyle(element).transform), {
+    timeout: 1_000,
+  }).toBe('none');
+});
+
+test('randomizes the initial prescript, decodes in parallel, and stops on the exact text', async ({ page }) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.5;
+  });
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('./');
 
+  const initialMessage = messages[4];
   const terminal = page.locator('[data-terminal-typing-root]');
   const message = terminal.locator('[data-terminal-message]');
   const primary = terminal.locator('[data-terminal-message-primary]');
@@ -56,11 +102,12 @@ test('decodes multiple characters in parallel and stops on the exact prescript',
   await expect(terminal.locator('[data-terminal-device]')).toHaveText(copy.device);
   await expect(terminal.locator('[data-terminal-waiting]')).toHaveText(copy.waiting);
   await expect(terminal).toHaveAttribute('data-prescript-stage', 'decoding', { timeout: 5_000 });
+  await expect(terminal).toHaveAttribute('data-terminal-message-index', '4');
   await expect(terminal.locator('[data-terminal-signal]')).toHaveText(copy.signal);
   await expect(terminal.locator('[data-terminal-source]')).toHaveText(copy.source);
   await expect(terminal.locator('[data-terminal-receiving]')).toHaveText(copy.receiving);
   await expect(terminal.locator('[data-terminal-character]')).toHaveCount(
-    [...copy.message.primary, ...copy.message.translation].length,
+    [...initialMessage.primary, ...initialMessage.translation].length,
   );
 
   await expect.poll(async () => terminal.locator(
@@ -77,12 +124,12 @@ test('decodes multiple characters in parallel and stops on the exact prescript',
     return locked.some((lockedIndex) => unlocked.some((unlockedIndex) => unlockedIndex < lockedIndex));
   })).toBe(true);
 
-  expect(await primary.textContent()).not.toBe(copy.message.primary);
+  expect(await primary.textContent()).not.toBe(initialMessage.primary);
   await expect(terminal).toHaveAttribute('data-prescript-stage', /delivered|complete/, {
     timeout: 6_000,
   });
-  await expect(primary).toHaveText(copy.message.primary);
-  await expect(translation).toHaveText(copy.message.translation);
+  await expect(primary).toHaveText(initialMessage.primary);
+  await expect(translation).toHaveText(initialMessage.translation);
   const primaryStyle = await primary.evaluate((element) => {
     const style = getComputedStyle(element);
     return { color: style.color, fontSize: Number.parseFloat(style.fontSize) };
@@ -109,14 +156,16 @@ test('switching theme does not restart the active decode', async ({ page }) => {
 
   const terminal = page.locator('[data-terminal-typing-root]');
   await expect(terminal).toHaveAttribute('data-prescript-stage', 'decoding', { timeout: 5_000 });
+  const initialIndex = Number(await terminal.getAttribute('data-terminal-message-index'));
+  const initialMessage = messages[initialIndex];
   await page.locator('[data-theme-trigger]').click();
   await page.locator('[data-theme-option="dark"]').click();
 
   await expect(terminal).not.toHaveAttribute('data-prescript-stage', 'idle');
   await expect(terminal).toHaveAttribute('data-prescript-stage', 'complete', { timeout: 6_000 });
-  await expect(terminal.locator('[data-terminal-message-primary]')).toHaveText(copy.message.primary);
+  await expect(terminal.locator('[data-terminal-message-primary]')).toHaveText(initialMessage.primary);
   await expect(terminal.locator('[data-terminal-message-translation]')).toHaveText(
-    copy.message.translation,
+    initialMessage.translation,
   );
 });
 
@@ -127,23 +176,27 @@ test('holds the delivered prescript for ten seconds before selecting another', a
   const primary = terminal.locator('[data-terminal-message-primary]');
   const translation = terminal.locator('[data-terminal-message-translation]');
   await expect(terminal).toHaveAttribute('data-prescript-stage', 'delivered', { timeout: 7_000 });
-  await expect(terminal).toHaveAttribute('data-terminal-message-index', '0');
-  await expect(primary).toHaveText(copy.message.primary);
-  await expect(translation).toHaveText(copy.message.translation);
+  const initialIndex = Number(await terminal.getAttribute('data-terminal-message-index'));
+  const initialMessage = messages[initialIndex];
+  expect(initialIndex).toBeGreaterThanOrEqual(0);
+  expect(initialIndex).toBeLessThan(messages.length);
+  await expect(primary).toHaveText(initialMessage.primary);
+  await expect(translation).toHaveText(initialMessage.translation);
 
   await page.waitForTimeout(9_000);
-  await expect(terminal).toHaveAttribute('data-terminal-message-index', '0');
-  await expect(primary).toHaveText(copy.message.primary);
-  await expect(translation).toHaveText(copy.message.translation);
+  await expect(terminal).toHaveAttribute('data-terminal-message-index', String(initialIndex));
+  await expect(primary).toHaveText(initialMessage.primary);
+  await expect(translation).toHaveText(initialMessage.translation);
 
-  await expect(terminal).not.toHaveAttribute('data-terminal-message-index', '0', {
+  await expect(terminal).not.toHaveAttribute('data-terminal-message-index', String(initialIndex), {
     timeout: 2_000,
   });
   await expect(terminal).toHaveAttribute('data-terminal-cycle', 'rotation');
   await expect(terminal).toHaveAttribute('data-prescript-stage', 'complete');
   await expect(terminal).toHaveAttribute('data-terminal-loop', 'running');
   const nextIndex = Number(await terminal.getAttribute('data-terminal-message-index'));
-  expect(nextIndex).toBeGreaterThan(0);
+  expect(nextIndex).not.toBe(initialIndex);
+  expect(nextIndex).toBeGreaterThanOrEqual(0);
   expect(nextIndex).toBeLessThan(messages.length);
   await expect(terminal).toHaveAttribute('data-terminal-loop', 'stopped', { timeout: 4_000 });
   await expect(primary).toHaveText(messages[nextIndex].primary);
@@ -181,14 +234,17 @@ test.describe('reduced motion', () => {
     await expect(terminal).toHaveAttribute('data-terminal-state', 'static');
     await expect(terminal).toHaveAttribute('data-prescript-stage', 'complete');
     await expect(terminal).toHaveAttribute('data-terminal-loop', 'stopped');
-    await expect(terminal).toHaveAttribute('data-terminal-message-index', '0');
-    await expect(terminal.locator('[data-terminal-message-primary]')).toHaveText(copy.message.primary);
+    const initialIndex = Number(await terminal.getAttribute('data-terminal-message-index'));
+    const initialMessage = messages[initialIndex];
+    expect(initialIndex).toBeGreaterThanOrEqual(0);
+    expect(initialIndex).toBeLessThan(messages.length);
+    await expect(terminal.locator('[data-terminal-message-primary]')).toHaveText(initialMessage.primary);
     await expect(terminal.locator('[data-terminal-message-translation]')).toHaveText(
-      copy.message.translation,
+      initialMessage.translation,
     );
     await expect(terminal.locator('[data-terminal-character]')).toHaveCount(0);
 
-    await expect(terminal).not.toHaveAttribute('data-terminal-message-index', '0', {
+    await expect(terminal).not.toHaveAttribute('data-terminal-message-index', String(initialIndex), {
       timeout: 11_000,
     });
     const nextIndex = Number(await terminal.getAttribute('data-terminal-message-index'));

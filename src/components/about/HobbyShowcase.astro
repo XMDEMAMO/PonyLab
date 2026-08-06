@@ -75,11 +75,6 @@ function parseDescription(description: string): DescriptionPart[] {
         </button>
       ))}
     </div>
-    <p data-hobby-filter-status aria-live="polite">
-      {hobbies[0]
-        ? `当前显示${hobbyTypeMeta[hobbies[0].type].label} · ${hobbies[0].name}`
-        : '暂无兴趣条目。'}
-    </p>
   </div>
 
   {hobbies.length > 0 ? (
@@ -198,19 +193,13 @@ function parseDescription(description: string): DescriptionPart[] {
         ];
         const entries = [...root.querySelectorAll<HTMLButtonElement>('[data-hobby-entry]')];
         const panels = [...root.querySelectorAll<HTMLElement>('[data-hobby-panel]')];
-        const status = root.querySelector<HTMLElement>('[data-hobby-filter-status]');
         const catalog = root.querySelector<HTMLElement>('[data-hobby-catalog]');
 
-        if (!filter || !status || !catalog || entries.length === 0) {
+        if (!filter || !catalog || entries.length === 0) {
           return () => controller.abort();
         }
 
         filter.hidden = false;
-
-        const categoryLabel = (type: string) =>
-          filterButtons
-            .find((button) => button.dataset.hobbyFilterValue === type)
-            ?.childNodes[0]?.textContent?.trim() ?? type;
 
         const selectEntry = (entry: HTMLButtonElement, moveFocus = false) => {
           const slug = entry.dataset.hobbySlug;
@@ -238,11 +227,6 @@ function parseDescription(description: string): DescriptionPart[] {
             panel.setAttribute('aria-hidden', String(!selected));
             panel.toggleAttribute('inert', !selected);
           }
-
-          const visibleEntries = entries.filter((button) => !button.hidden);
-          const position = visibleEntries.indexOf(entry) + 1;
-          const name = entry.querySelector('strong')?.textContent?.trim() ?? slug;
-          status.textContent = `当前显示${categoryLabel(type)} · ${name}（${position} / ${visibleEntries.length}）`;
 
           if (moveFocus) entry.focus();
         };
@@ -363,18 +347,6 @@ function parseDescription(description: string): DescriptionPart[] {
     color: var(--color-paper);
     border-color: var(--color-ink);
     background: var(--color-ink);
-  }
-
-  .hobby-filter > p {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    color: var(--color-muted);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    text-align: right;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .hobby-library {
@@ -645,10 +617,6 @@ function parseDescription(description: string): DescriptionPart[] {
     .hobby-filter > div::-webkit-scrollbar { display: none; }
 
     .hobby-filter button { flex: 0 0 auto; }
-
-    .hobby-filter > p {
-      text-align: left;
-    }
 
     .hobby-library {
       grid-template-areas:
