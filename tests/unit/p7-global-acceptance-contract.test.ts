@@ -6,7 +6,7 @@ const projectRoot = new URL('../../', import.meta.url);
 const read = (pathname: string) => readFile(new URL(pathname, projectRoot), 'utf8');
 
 describe('P7 global acceptance contract', () => {
-  it('keeps GitHub Pages validation on the complete production build', async () => {
+  it('keeps VPS deployment gated on the complete production build', async () => {
     const [deploy, ci, packageJsonSource] = await Promise.all([
       read('.github/workflows/deploy.yml'),
       read('.github/workflows/ci.yml'),
@@ -20,7 +20,8 @@ describe('P7 global acceptance contract', () => {
     expect(deploy).toContain('npm run test:unit');
     expect(deploy).toContain('npm run build');
     expect(deploy).toContain('npm run test:e2e');
-    expect(deploy).toContain('actions/upload-pages-artifact');
+    expect(deploy).toContain('rsync -az --delete');
+    expect(deploy).toContain('/var/www/ponylab/');
     expect(ci).toContain('playwright install --with-deps chromium firefox');
   });
 

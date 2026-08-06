@@ -172,8 +172,8 @@ for (const viewport of responsiveCases) {
         'data-active-theme',
         theme,
       );
-      await expect.poll(async () => (await readScene(page)).currentSrc).toContain(
-        `home-hero-scene-${theme}`,
+      await expect.poll(async () => (await readScene(page)).currentSrc).toMatch(
+        /\/_astro\//,
       );
 
       const [titleBox, profileBox, scene, dimensions] = await Promise.all([

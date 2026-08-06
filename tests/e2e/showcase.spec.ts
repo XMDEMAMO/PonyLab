@@ -341,7 +341,7 @@ test('keeps the projects entry on the refreshed home page', async ({ page }) => 
   const pageLinks = page.locator('[data-home-page-links]');
   await expect(pageLinks.getByRole('link', { name: /项目/ })).toHaveAttribute(
     'href',
-    '/PonyLab/projects/',
+    '/projects/',
   );
   await expect(page.locator('.site-stats')).toHaveCount(0);
 });

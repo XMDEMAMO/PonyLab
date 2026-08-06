@@ -14,7 +14,7 @@ P0–P13 已实施，当前发布范围包括：
 - `/rss.xml`、`/sitemap-index.xml`、`/404.html`：发布与发现入口；
 - Astro ClientRouter、唯一持久 `<audio>` 播放器、右侧辅助阅读进度和返回顶部；
 - Chromium 与 Firefox 的 production preview E2E；
-- GitHub Pages 官方 Actions 部署工作流。
+- GitHub Actions 构建、测试并通过 SSH/rsync 部署到 VPS。
 
 作者资料、社交链接、首页文案、Logo、默认封面和音乐都保留为类型化或固定路径的可替换输入，不需要修改组件接口。
 
@@ -26,7 +26,7 @@ P0–P13 已实施，当前发布范围包括：
 - Pagefind 静态中文全文索引；
 - Vitest、Playwright Chromium/Firefox；
 - `@astrojs/rss`、`@astrojs/sitemap`；
-- GitHub Pages 普通项目站：`base=/PonyLab`。
+- VPS 自定义域名根站：`site=https://pony-lab.com`，省略 `base`。
 
 项目没有引入 React、Vue、Svelte、Tailwind、Swup、GSAP 或全局状态库。
 
@@ -35,26 +35,25 @@ P0–P13 已实施，当前发布范围包括：
 公开目标地址：
 
 ```text
-https://xmdemamo.github.io/PonyLab/
+https://pony-lab.com/
 ```
 
 冻结配置位于 `astro.config.mjs`：
 
 ```js
-site: 'https://xmdemamo.github.io'
-base: '/PonyLab'
+site: 'https://pony-lab.com'
 trailingSlash: 'always'
 ```
 
-内部页面和 public 资源路径由 `import.meta.env.BASE_URL` 或 `src/utils/paths.ts` 生成，不能在组件中硬编码 `/PonyLab/`。
+省略 `base` 表示站点发布在域名根路径 `/`。内部页面和 public 资源路径仍由 `import.meta.env.BASE_URL` 或 `src/utils/paths.ts` 生成，组件中不能硬编码部署前缀。
 
-项目站内的 `/PonyLab/robots.txt` 不是主机根 robots 文件，因此本仓库不会生成它。默认公开页面允许抓取；只有未来能控制 `XMDEMAMO.github.io` 根站仓库时，才应在根站 `/robots.txt` 中引用完整 Sitemap 地址：
+仓库当前不生成 `public/robots.txt`，默认公开页面允许抓取。需要自定义爬虫规则时，应在站点根路径添加 `/robots.txt`，并引用完整 Sitemap 地址：
 
 ```text
-https://xmdemamo.github.io/PonyLab/sitemap-index.xml
+https://pony-lab.com/sitemap-index.xml
 ```
 
-GitHub 仓库 Settings → Pages → Source 必须设为 **GitHub Actions**。推送到 `main` 后，`.github/workflows/deploy.yml` 会先执行完整质量门槛，再上传 `dist` 并部署。
+推送到 `main` 后，`.github/workflows/deploy.yml` 会先执行完整质量门槛，再使用仓库 Secrets 中的 `VPS_HOST`、`VPS_PORT`、`VPS_USER` 和 `VPS_SSH_KEY`，把同一次构建的 `dist/` 同步到 VPS 的 `/var/www/ponylab/`。远端目录必须已存在，并允许部署用户写入。
 
 ## 安装、开发与验证
 
@@ -134,7 +133,7 @@ src/types/            跨模块数据类型
 src/utils/            路径、内容、搜索、生命周期等工具
 scripts/              内容验证、E2E runner、图片清理和占位音频生成
 tests/                Vitest 与 Playwright 测试
-.github/workflows/    CI 与 GitHub Pages 部署
+.github/workflows/    CI 与 VPS 部署
 ```
 
 ## 文档

@@ -5,7 +5,7 @@ import { isNavigationActive } from '../../src/utils/navigation';
 
 const paths = createPathHelpers({
   baseUrl: '/PonyLab/',
-  siteUrl: 'https://xmdemamo.github.io',
+  siteUrl: 'https://example.com',
 });
 
 describe('isNavigationActive', () => {

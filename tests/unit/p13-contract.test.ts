@@ -30,18 +30,24 @@ describe('P13 release contract', () => {
     await expect(exists('public/robots.txt')).resolves.toBe(false);
   });
 
-  it('uses one quality-gated Pages workflow and the same production build command', async () => {
+  it('uses one quality-gated VPS workflow and the same production build command', async () => {
     const deploy = await read('.github/workflows/deploy.yml');
 
-    expect(deploy).toContain('pages: write');
-    expect(deploy).toContain('id-token: write');
+    expect(deploy).toContain('branches: [main]');
+    expect(deploy).toContain('contents: read');
     expect(deploy).toContain('npm run validate:content');
     expect(deploy).toContain('npm run check');
     expect(deploy).toContain('npm run test:unit');
     expect(deploy).toContain('npm run build');
     expect(deploy).toContain('npm run test:e2e');
-    expect(deploy).toContain('actions/upload-pages-artifact');
-    expect(deploy).toContain('actions/deploy-pages');
+    expect(deploy).toContain('secrets.VPS_HOST');
+    expect(deploy).toContain('secrets.VPS_PORT');
+    expect(deploy).toContain('secrets.VPS_USER');
+    expect(deploy).toContain('secrets.VPS_SSH_KEY');
+    expect(deploy).toContain('rsync -az --delete');
+    expect(deploy).toContain('/var/www/ponylab/');
+    expect(deploy).not.toContain('actions/upload-pages-artifact');
+    expect(deploy).not.toContain('actions/deploy-pages');
   });
 
   it('runs the production E2E suite in Chromium and Firefox', async () => {

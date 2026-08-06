@@ -19,7 +19,7 @@ export const projects = [
     category: '网站',
     stack: ['Astro', 'TypeScript', 'CSS'],
     github: 'https://github.com/XMDEMAMO/PonyLab',
-    demo: 'https://xmdemamo.github.io/PonyLab/',
+    demo: 'https://pony-lab.com/',
     order: 1,
     date: '2026-07-25',
   },

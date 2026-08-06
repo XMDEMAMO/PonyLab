@@ -13,7 +13,7 @@ export async function GET(context: { site: URL | undefined }) {
     description: siteConfig.description,
     site: context.site
       ? new URL(sitePaths.page('/'), context.site)
-      : new URL('https://xmdemamo.github.io/PonyLab/'),
+      : new URL('https://pony-lab.com/'),
     customData: `<language>${siteConfig.language}</language>`,
     items: posts.map((post) => ({
       title: post.data.title,

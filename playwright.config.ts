@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const previewOrigin = 'http://127.0.0.1:4321';
-const projectBaseUrl = `${previewOrigin}/PonyLab/`;
+const projectBaseUrl = `${previewOrigin}/`;
 const usesExternalPreview = process.env.PONYLAB_E2E_EXTERNAL_PREVIEW === '1';
 
 export default defineConfig({

@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
-const previewUrl = 'http://127.0.0.1:4321/PonyLab/';
+const previewUrl = 'http://127.0.0.1:4321/';
 const astroCli = fileURLToPath(
   new URL('../node_modules/astro/bin/astro.mjs', import.meta.url),
 );

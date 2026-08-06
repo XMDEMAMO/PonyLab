@@ -6,7 +6,7 @@ test.describe('lightweight blog metadata search', () => {
   }) => {
     const pagefindRequests: string[] = [];
     page.on('response', (response) => {
-      if (response.url().includes('/PonyLab/pagefind/')) {
+      if (response.url().includes('/pagefind/')) {
         pagefindRequests.push(`${response.status()} ${response.url()}`);
       }
     });
@@ -40,7 +40,7 @@ test.describe('lightweight blog metadata search', () => {
   });
 
   test('keeps metadata search independent from the Pagefind bundle', async ({ page }) => {
-    await page.route('**/PonyLab/pagefind/pagefind.js', (route) => route.abort());
+    await page.route('**/pagefind/pagefind.js', (route) => route.abort());
     await page.goto('./blog/');
     await page.locator('[data-search-input]').fill('PonyLab');
     await page.locator('[data-search-form]').press('Enter');

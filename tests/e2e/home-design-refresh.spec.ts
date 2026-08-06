@@ -53,9 +53,9 @@ test('renders content-driven latest posts and the three page entries', async ({ 
   const entries = page.locator('[data-home-page-links]');
 
   for (const [name, href] of [
-    ['文章', '/PonyLab/blog/'],
-    ['项目', '/PonyLab/projects/'],
-    ['关于', '/PonyLab/about/'],
+    ['文章', '/blog/'],
+    ['项目', '/projects/'],
+    ['关于', '/about/'],
   ] as const) {
     await expect(entries.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', href);
   }

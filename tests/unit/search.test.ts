@@ -20,7 +20,7 @@ describe('Pagefind result mapping', () => {
   it('normalizes project-site and index.html result URLs', () => {
     expect(
       normalizeSearchResultPath(
-        'https://xmdemamo.github.io/PonyLab/blog/astro/older-post/index.html?x=1',
+        'https://example.com/PonyLab/blog/astro/older-post/index.html?x=1',
         '/PonyLab/',
       ),
     ).toBe('/blog/astro/older-post/');

@@ -55,8 +55,8 @@ test('reinitializes page interactions exactly once across repeated ClientRouter 
   await page.locator('[data-search-form]').press('Enter');
   await expect(page.locator('[data-blog-post]:visible')).toHaveCount(1);
 
-  await page.locator('[data-blog-post] .archive-post').click();
-  await expect(page).toHaveURL(/\/PonyLab\/blog\/astro\/ponylab-content-foundation\/$/);
+  await page.locator('[data-blog-post]:visible .archive-post').click();
+  await expect(page).toHaveURL(/\/blog\/astro\/ponylab-content-foundation\/$/);
   await expect(page.locator('.article-toc--desktop')).toBeVisible();
   const copyButton = page.locator('.code-copy-button').first();
   await copyButton.click();

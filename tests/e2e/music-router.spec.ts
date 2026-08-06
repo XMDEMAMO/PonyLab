@@ -106,7 +106,7 @@ test.describe('ClientRouter and persistent music', () => {
     const timeBeforeRoute = await audio.evaluate((element) => (element as HTMLAudioElement).currentTime);
 
     await page.getByRole('link', { name: '博客', exact: true }).click();
-    await expect(page).toHaveURL(/\/PonyLab\/blog\/$/);
+    await expect(page).toHaveURL(/\/blog\/$/);
     expect(
       await page.evaluate(
         () =>
@@ -117,13 +117,17 @@ test.describe('ClientRouter and persistent music', () => {
     await expect(page.locator('[data-music-audio]')).toHaveCount(1);
     await expect.poll(() => audio.evaluate((element) => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(timeBeforeRoute);
 
-    await page.locator('[data-blog-post] .archive-post').click();
-    await expect(page).toHaveURL(/\/PonyLab\/blog\/astro\/ponylab-content-foundation\/$/);
+    await page
+      .locator(
+        '[data-blog-post] .archive-post[href="/blog/astro/ponylab-content-foundation/"]',
+      )
+      .click();
+    await expect(page).toHaveURL(/\/blog\/astro\/ponylab-content-foundation\/$/);
     await expect(page.locator('[data-music-audio]')).toHaveCount(1);
     await expect(page.locator('[data-article-content]')).toBeVisible();
 
     await page.goBack();
-    await expect(page).toHaveURL(/\/PonyLab\/blog\/$/);
+    await expect(page).toHaveURL(/\/blog\/$/);
     await expect(page.locator('[data-music-audio]')).toHaveCount(1);
   });
 
@@ -150,7 +154,7 @@ test.describe('ClientRouter and persistent music', () => {
   });
 
   test('reports an unavailable local track without breaking navigation', async ({ page }) => {
-    await page.route('**/PonyLab/audio/*.mp3', (route) => route.abort());
+    await page.route('**/audio/*.mp3', (route) => route.abort());
     await page.goto('./');
     await page.locator('[data-music-toggle]').click();
     await page.locator('[data-music-play]').click();
@@ -162,7 +166,7 @@ test.describe('ClientRouter and persistent music', () => {
     await expect(page.locator('[data-music-toggle-status]')).toHaveText('加载失败');
 
     await page.getByRole('link', { name: '项目', exact: true }).click();
-    await expect(page).toHaveURL(/\/PonyLab\/projects\/$/);
+    await expect(page).toHaveURL(/\/projects\/$/);
     await expect(page.locator('[data-project-explorer]')).toBeVisible();
   });
 });

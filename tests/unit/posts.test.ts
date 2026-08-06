@@ -31,7 +31,7 @@ describe('article URL helpers', () => {
   it('builds a nested, base-aware article URL through the shared API', () => {
     const paths = createPathHelpers({
       baseUrl: '/PonyLab/',
-      siteUrl: 'https://xmdemamo.github.io',
+      siteUrl: 'https://example.com',
     });
 
     expect(toArticlePath('astro/content-collections/index.md', paths)).toBe(

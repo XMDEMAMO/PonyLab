@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const projectUrl = 'http://127.0.0.1:4321/PonyLab/';
+const projectUrl = 'http://127.0.0.1:4321/';
 
 test('mobile dialog supports keyboard close and focus restoration', async ({
   page,

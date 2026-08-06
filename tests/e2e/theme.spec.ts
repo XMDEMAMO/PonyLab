@@ -43,6 +43,10 @@ async function navigateByPrimaryLink(page: Page, name: string): Promise<void> {
     .getByRole('navigation', { name: '主导航' })
     .getByRole('link', { name, exact: true })
     .click();
+  await expect(page.locator('[data-page-transition]')).toHaveAttribute(
+    'data-transition-state',
+    'idle',
+  );
 }
 
 async function traverseHistory(
@@ -144,8 +148,12 @@ test('keeps dark mode through repeated ClientRouter navigation without a light a
     await expectTheme(page, 'dark');
     await navigateByPrimaryLink(page, '博客');
     await expectTheme(page, 'dark');
-    await page.locator('[data-blog-post] .archive-post').click();
-    await expect(page).toHaveURL(/\/PonyLab\/blog\/astro\/ponylab-content-foundation\/$/);
+    await page
+      .locator(
+        '[data-blog-post] .archive-post[href="/blog/astro/ponylab-content-foundation/"]',
+      )
+      .click();
+    await expect(page).toHaveURL(/\/blog\/astro\/ponylab-content-foundation\/$/);
     await expectTheme(page, 'dark');
     await navigateByPrimaryLink(page, '项目');
     await expectTheme(page, 'dark');
@@ -187,13 +195,13 @@ test('keeps the theme through browser history and rebinds the controller after n
   await expectTheme(page, 'light');
 
   await traverseHistory(page, 'back');
-  await expect(page).toHaveURL(/\/PonyLab\/projects\/$/);
+  await expect(page).toHaveURL(/\/projects\/$/);
   await expectTheme(page, 'light');
   await traverseHistory(page, 'back');
-  await expect(page).toHaveURL(/\/PonyLab\/blog\/$/);
+  await expect(page).toHaveURL(/\/blog\/$/);
   await expectTheme(page, 'light');
   await traverseHistory(page, 'forward');
-  await expect(page).toHaveURL(/\/PonyLab\/projects\/$/);
+  await expect(page).toHaveURL(/\/projects\/$/);
   await expectTheme(page, 'light');
 });
 

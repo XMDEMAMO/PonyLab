@@ -73,7 +73,7 @@ test.describe('blog progressive enhancement', () => {
     await expect(page.locator('[data-filter-status]')).toContainText('共 25 篇文章');
     await expect(page.locator('[data-blog-post]:visible')).toHaveCount(12);
     await page.getByRole('button', { name: '下一页' }).click();
-    await expect(page).toHaveURL(/\/PonyLab\/blog\/\?page=2$/);
+    await expect(page).toHaveURL(/\/blog\/\?page=2$/);
     await expect(page.locator('[data-blog-post]:visible')).toHaveCount(12);
     await expect(page.locator('[data-pagination-status]')).toHaveText('第 2 / 3 页');
 
@@ -102,7 +102,7 @@ test.describe('blog progressive enhancement', () => {
     await expect(page.locator('[data-blog-post]:visible')).toHaveCount(1);
 
     await page.locator('[data-filter-clear]').click();
-    await expect(page).toHaveURL(/\/PonyLab\/blog\/$/);
+    await expect(page).toHaveURL(/\/blog\/$/);
     await expect(page.locator('[data-blog-post]:visible')).toHaveCount(12);
 
     await page.locator('[data-filter-kind="tag"][data-filter-value="astro"]').click();
@@ -224,7 +224,7 @@ test.describe('blog without JavaScript', () => {
   test('shows the complete HTML list and does not pretend query pagination is static', async ({
     page,
   }) => {
-    await page.route('**/PonyLab/blog/**', async (route) => {
+    await page.route('**/blog/**', async (route) => {
       const response = await route.fetch();
       const html = (await response.text()).replaceAll(
         'data-blog-post',
@@ -247,7 +247,7 @@ test.describe('blog without JavaScript', () => {
     await expect(page.locator('[data-blog-post]:visible')).toHaveCount(25);
     await expect(page.getByRole('link', { name: /浏览完整归档/ })).toHaveAttribute(
       'href',
-      '/PonyLab/archive/',
+      '/archive/',
     );
     await expect(page.locator('[data-pagination]')).toBeHidden();
     await expect(page.locator('[data-filter-copy]')).toBeHidden();

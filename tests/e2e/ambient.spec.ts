@@ -30,7 +30,7 @@ test('cleans up the old canvas during ClientRouter navigation', async ({ page })
   await page.goto('./about/');
   await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '项目', exact: true }).click();
 
-  await expect(page).toHaveURL(/\/PonyLab\/projects\/$/);
+  await expect(page).toHaveURL(/\/projects\/$/);
   await expect(page.locator('[data-ambient-backdrop]')).toHaveAttribute('data-ambient-mode', 'projects');
   await expect(page.locator('[data-ambient-canvas]')).toHaveCount(1);
 });

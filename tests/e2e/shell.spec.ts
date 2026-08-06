@@ -11,7 +11,7 @@ test('renders the shared zh-CN shell and base-aware metadata', async ({ page }) 
   );
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
     'href',
-    '/PonyLab/favicon.ico',
+    '/favicon.ico',
   );
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
     'type',
@@ -19,7 +19,7 @@ test('renders the shared zh-CN shell and base-aware metadata', async ({ page }) 
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://xmdemamo.github.io/PonyLab/',
+    'https://pony-lab.com/',
   );
 
   const faviconHref = await page.locator('link[rel="icon"]').getAttribute('href');
@@ -33,7 +33,7 @@ test('renders the shared zh-CN shell and base-aware metadata', async ({ page }) 
     };
   }, faviconHref!);
   expect(faviconResponse.status).toBe(200);
-  expect(faviconResponse.url).toMatch(/\/PonyLab\/favicon\.ico$/);
+  expect(faviconResponse.url).toMatch(/\/favicon\.ico$/);
   expect(faviconResponse.contentType).toContain('image/x-icon');
 });
 
@@ -55,19 +55,19 @@ test('provides a working skip link and base-aware navigation links', async ({
   const primaryNavigation = page.getByRole('navigation', { name: '主导航' });
   await expect(primaryNavigation.getByRole('link', { name: '首页' })).toHaveAttribute(
     'href',
-    '/PonyLab/',
+    '/',
   );
   await expect(primaryNavigation.getByRole('link', { name: '博客' })).toHaveAttribute(
     'href',
-    '/PonyLab/blog/',
+    '/blog/',
   );
   await expect(primaryNavigation.getByRole('link', { name: '项目' })).toHaveAttribute(
     'href',
-    '/PonyLab/projects/',
+    '/projects/',
   );
   await expect(primaryNavigation.getByRole('link', { name: '关于' })).toHaveAttribute(
     'href',
-    '/PonyLab/about/',
+    '/about/',
   );
   await expect(primaryNavigation.getByRole('link', { name: '首页' })).toHaveAttribute(
     'aria-current',

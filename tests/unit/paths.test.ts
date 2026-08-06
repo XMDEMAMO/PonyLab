@@ -21,7 +21,7 @@ describe('createPathHelpers', () => {
   });
   const projectPaths = createPathHelpers({
     baseUrl: '/PonyLab/',
-    siteUrl: 'https://xmdemamo.github.io',
+    siteUrl: 'https://example.com',
   });
 
   it('builds trailing-slash page URLs for root and project deployments', () => {
@@ -49,10 +49,10 @@ describe('createPathHelpers', () => {
 
   it('builds canonical absolute URLs from the configured site and base', () => {
     expect(projectPaths.absolutePage('/blog')).toBe(
-      'https://xmdemamo.github.io/PonyLab/blog/',
+      'https://example.com/PonyLab/blog/',
     );
     expect(projectPaths.absoluteAsset('rss.xml')).toBe(
-      'https://xmdemamo.github.io/PonyLab/rss.xml',
+      'https://example.com/PonyLab/rss.xml',
     );
   });
 

@@ -8,7 +8,7 @@ test('runs exit, curtain, and entry states while preserving the global interacti
   });
 
   await page.getByRole('link', { name: '博客', exact: true }).click();
-  await expect(page).toHaveURL(/\/PonyLab\/blog\/$/);
+  await expect(page).toHaveURL(/\/blog\/$/);
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.pageTransitionState)).toBe('idle');
 
   expect(
@@ -34,7 +34,7 @@ test.describe('reduced page motion', () => {
     await expect(curtain).toHaveCSS('transition-duration', '0s');
 
     await page.getByRole('link', { name: '项目', exact: true }).click();
-    await expect(page).toHaveURL(/\/PonyLab\/projects\/$/);
+    await expect(page).toHaveURL(/\/projects\/$/);
     await expect(page.locator('[data-project-explorer]')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.pageTransitionState)).toBe('idle');
   });
