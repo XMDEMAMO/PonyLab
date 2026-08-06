@@ -48,6 +48,41 @@
   text-underline-offset: 0.22em;
 }
 
+.article-prose del {
+  color: var(--color-text-muted);
+  text-decoration-line: line-through;
+  text-decoration-color: color-mix(in srgb, var(--color-text) 72%, transparent);
+  text-decoration-thickness: 0.1em;
+}
+
+.article-prose .spoiler {
+  padding: 0.05em 0.25em;
+  border-radius: 0.2em;
+  color: transparent;
+  background: var(--color-text);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: help;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.article-prose .spoiler :where(*) {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+
+.article-prose .spoiler:is(:hover, :focus, :active) {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 14%, transparent);
+}
+
+.article-prose .spoiler:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .article-prose blockquote {
   padding: 0.9rem 1.2rem;
   color: var(--color-text-muted);
@@ -140,6 +175,10 @@ html[data-theme='dark'] .article-prose .astro-code span {
   }
 
   .article-prose a { color: inherit; }
+  .article-prose .spoiler {
+    color: inherit;
+    background: transparent;
+  }
   .article-prose pre { white-space: pre-wrap; }
   .article-prose :is(h2, h3, h4) { break-after: avoid; }
   .article-prose :is(pre, table, blockquote) { break-inside: avoid; }

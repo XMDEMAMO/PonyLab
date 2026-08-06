@@ -114,3 +114,19 @@ describe('global CSS foundation', () => {
     expect(global).toContain('var(--color-text)');
   });
 });
+
+describe('article prose', () => {
+  it('styles deletion text and supports accessible inline spoiler reveals', async () => {
+    const prose = await readStyleSheet('prose.css');
+
+    expect(prose).toContain('.article-prose del');
+    expect(prose).toContain('text-decoration-line: line-through');
+    expect(prose).toContain('.article-prose .spoiler');
+    expect(prose).toContain('.article-prose .spoiler :where(*)');
+    expect(prose).toContain('color: inherit');
+    expect(prose).toContain('text-decoration-color: currentColor');
+    expect(prose).toContain('.spoiler:is(:hover, :focus, :active)');
+    expect(prose).toContain('.article-prose .spoiler:focus-visible');
+    expect(prose).toMatch(/@media print[\s\S]*\.article-prose \.spoiler[\s\S]*color: inherit/);
+  });
+});

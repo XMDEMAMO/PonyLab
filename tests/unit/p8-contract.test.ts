@@ -89,7 +89,8 @@ describe('P8 projects and about boundary', () => {
     ]);
 
     expect(aboutConfig).not.toContain("label: 'Link'");
-    expect(aboutProfile).toContain('about-dossier__socials-label');
+    expect(aboutProfile).toContain('aria-label="社交链接"');
+    expect(aboutProfile).not.toContain('about-dossier__socials-label');
     expect(aboutProfile).toContain('last-child:nth-child(odd)');
   });
 

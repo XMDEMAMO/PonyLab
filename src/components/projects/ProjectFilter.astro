@@ -22,9 +22,6 @@ const { counts, total } = Astro.props;
           </button>
         ))}
       </div>
-      <p class="project-filter__status" data-project-filter-status aria-live="polite">
-        当前显示全部 {total} 个项目。
-      </p>
     </div>
   )}
   <slot />
@@ -41,19 +38,15 @@ const { counts, total } = Astro.props;
       const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-project-filter-value]')];
       const cards = [...root.querySelectorAll<HTMLElement>('[data-project-card]')];
       const groups = [...root.querySelectorAll<HTMLElement>('[data-project-group]')];
-      const status = root.querySelector<HTMLElement>('[data-project-filter-status]');
-      if (!filter || !status || buttons.length === 0) return;
+      if (!filter || buttons.length === 0) return;
 
       root.dataset.enhanced = 'true';
       filter.hidden = false;
 
       const applyFilter = (value: string) => {
-        let visibleCount = 0;
-
         for (const card of cards) {
           const visible = value === 'all' || card.dataset.projectCategory === value;
           card.hidden = !visible;
-          if (visible) visibleCount += 1;
         }
 
         for (const group of groups) {
@@ -67,12 +60,6 @@ const { counts, total } = Astro.props;
             String(button.dataset.projectFilterValue === value),
           );
         }
-
-        const label = value === 'all'
-          ? '全部'
-          : buttons.find((button) => button.dataset.projectFilterValue === value)
-            ?.childNodes[0]?.textContent?.trim() ?? value;
-        status.textContent = `当前显示${label}项目 ${visibleCount} 个。`;
       };
 
       buttons.forEach((button) => {
@@ -130,15 +117,7 @@ const { counts, total } = Astro.props;
     background: var(--color-ink);
   }
 
-  .project-filter__status {
-    flex: 0 0 auto;
-    color: var(--color-muted);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-  }
-
   @media (max-width: 47.99rem) {
     .project-filter { align-items: stretch; flex-direction: column; }
-    .project-filter__status { padding-inline: var(--space-2); }
   }
 </style>

@@ -8,7 +8,6 @@ import { getProjectCategoryCounts, groupProjectsByCategory } from '../utils/proj
 
 const groups = groupProjectsByCategory(projects);
 const categoryCounts = getProjectCategoryCounts(projects);
-const projectCount: number = projects.length;
 ---
 
 <BaseLayout
@@ -19,10 +18,8 @@ const projectCount: number = projects.length;
 >
   <div class="page-shell projects-page__shell">
     <PageHeader
-      metaTitle="Selected works"
-      countLabel={`${projectCount} ${projectCount === 1 ? 'project' : 'projects'}`}
       title="项目"
-      subtitle="按分类自动整理的文字项目索引；新增数据后不需要修改页面模板。"
+      subtitle="这里会记录我做过的一些作品"
     />
 
     <ProjectFilter counts={categoryCounts} total={projects.length}>

@@ -146,12 +146,27 @@ test('wheel intent rebounds below the threshold and docks as one linked sequence
   await expect(root).toHaveAttribute('data-home-motion-state', 'docking');
   await expect(root).toHaveAttribute('data-home-scroll-stage', '2');
   await expect(page.locator('[data-home-title-layer]')).toHaveCSS('opacity', '0');
+  const profileCard = page.locator('[data-profile-card]');
+  const typedName = page.locator('[data-profile-typing-text]');
+  await expect(profileCard).toHaveAttribute('data-profile-typing-state', 'queued');
+  await expect(profileCard).toHaveAttribute('data-profile-typing-state', 'typing', {
+    timeout: 2_000,
+  });
+  await expect.poll(async () => (await typedName.textContent())?.length ?? 0).toBeGreaterThan(0);
   await expect(root).toHaveAttribute('data-home-motion-state', 'profile', {
     timeout: 3_200,
   });
   await expect(page.locator('[data-profile-avatar]')).toBeVisible();
-  await expect(page.locator('[data-profile-terminal]')).toBeVisible();
-  await expect(page.locator('[data-terminal-typing]')).toContainText('profile@ponylab:~$');
+  const profileTerminal = page.locator('[data-profile-terminal]');
+  await expect(profileTerminal).toBeVisible();
+  await expect(profileTerminal).toContainText('ponylab-profile.exe');
+  await expect(profileTerminal).toContainText('C:\\Users\\PonyLab\\profile');
+  await expect(profileTerminal).toContainText('profile@ponylab:~$');
+  await expect(profileCard).toHaveAttribute('data-profile-typing-state', 'complete');
+  await expect(typedName).toHaveText('XMDEMAMO');
+  const typingCaret = page.locator('[data-profile-typing-caret]');
+  await expect(typingCaret).toHaveCSS('animation-name', 'terminal-caret');
+  await expect(typingCaret).toHaveCSS('animation-iteration-count', 'infinite');
 });
 
 for (const theme of ['light', 'dark'] as const) {
@@ -229,6 +244,11 @@ test('stage three exits the complete hero visual and reveals content', async ({ 
   await page.mouse.wheel(0, Math.round(page.viewportSize()!.height * 0.55));
   await expect(page.getByRole('heading', { level: 2, name: '最近更新' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: '最近更新' })).toBeInViewport();
+  await expect(page.getByText('Notebook / Recent', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Explore / PonyLab', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('ARTICLES', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('PROJECTS', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('PROFILE', { exact: true })).toHaveCount(0);
 });
 
 for (const viewport of [

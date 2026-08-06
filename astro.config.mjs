@@ -7,8 +7,7 @@ import remarkMath from 'remark-math';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://xmdemamo.github.io',
-  base: '/PonyLab',
+  site: 'https://pony-lab.com',
   trailingSlash: 'always',
   integrations: [sitemap()],
   markdown: {

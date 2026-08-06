@@ -57,8 +57,7 @@ const firstTrack = browserTracks[0];
   >
     <header class="music-player__panel-header">
       <div class="music-player__radio-status">
-        <span>PONY RADIO</span>
-        <small>NOW SPINNING</small>
+        <span>音乐</span>
       </div>
       <span class="music-player__equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <button class="music-player__icon-button music-player__close" type="button" data-music-close aria-label="收起音乐播放器">
@@ -74,7 +73,6 @@ const firstTrack = browserTracks[0];
         </span>
       </div>
       <div class="music-player__identity-copy">
-        <small>SELECTED TRACK</small>
         <strong data-music-title>{firstTrack?.title}</strong>
         <span data-music-artist>{firstTrack?.artist}</span>
       </div>
@@ -106,14 +104,14 @@ const firstTrack = browserTracks[0];
           <svg data-music-icon="muted" data-hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM16 9l5 6M21 9l-5 6" /></svg>
         </button>
         <label>
-          <span>VOLUME</span>
+          <span class="visually-hidden">音量</span>
           <input type="range" min="0" max="1" value="0.65" step="0.05" data-music-volume aria-label="音量" />
         </label>
       </div>
     </div>
 
     <div class="music-player__queue">
-      <p><span>UP NEXT</span><b>{String(browserTracks.length).padStart(2, '0')}</b></p>
+      <p><span>播放列表</span><b>{browserTracks.length}</b></p>
       <div class="music-player__queue-scroll" data-music-queue>
         {browserTracks.map((track, index) => (
           <button type="button" data-music-track-index={index} aria-current={index === 0 ? 'true' : undefined}>
@@ -626,11 +624,9 @@ const firstTrack = browserTracks[0];
   .music-player[data-expanded='true'] .music-player__panel { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
 
   .music-player__panel-header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.6rem; }
-  .music-player__radio-status { display: grid; gap: 0.16rem; }
-  .music-player__radio-status span,
-  .music-player__radio-status small { font-family: var(--font-mono); letter-spacing: 0.13em; }
+  .music-player__radio-status { display: grid; }
+  .music-player__radio-status span { font-family: var(--font-mono); letter-spacing: 0.08em; }
   .music-player__radio-status span { color: var(--player-accent); font-size: 0.68rem; font-weight: 700; }
-  .music-player__radio-status small { color: var(--color-text-muted); font-size: 0.56rem; }
 
   .music-player__equalizer,
   .music-player__queue-equalizer { display: flex; align-items: end; gap: 0.13rem; }
@@ -653,7 +649,6 @@ const firstTrack = browserTracks[0];
   .music-player__vinyl i { position: absolute; inset: 0.65rem; border: 1px solid rgb(255 255 255 / 5%); border-radius: 50%; }
   .music-player[data-playback-state='playing'] .music-player__vinyl { animation-play-state: running; }
   .music-player__identity-copy { position: relative; z-index: 3; display: grid; min-width: 0; gap: 0.25rem; padding-left: 0.25rem; }
-  .music-player__identity-copy small { color: var(--player-accent); font: 0.58rem var(--font-mono); letter-spacing: 0.12em; }
   .music-player__identity-copy strong { overflow: hidden; color: var(--color-text); font-size: clamp(1.15rem, 2vw, 1.45rem); line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
   .music-player__identity-copy span { overflow: hidden; color: var(--color-text-muted); font-size: 0.76rem; text-overflow: ellipsis; white-space: nowrap; }
 

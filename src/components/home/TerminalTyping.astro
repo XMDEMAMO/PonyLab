@@ -61,6 +61,7 @@ const accessibleSummary = [
   import {
     createPrescriptCharacterPlan,
     getPrescriptScrambleCharacter,
+    selectInitialPrescriptIndex,
     selectNextPrescriptIndex,
     type PrescriptCharacterPlan,
     type PrescriptStage,
@@ -247,7 +248,7 @@ const accessibleSummary = [
       const controller = new AbortController();
       controllers.add(controller);
       const { signal } = controller;
-      let messageIndex = 0;
+      let messageIndex = selectInitialPrescriptIndex(config.messages.length);
       let currentMessage = config.messages[messageIndex];
 
       const completeImmediately = (): void => {
@@ -472,6 +473,7 @@ const accessibleSummary = [
 
   .terminal__waiting,
   .terminal__signal,
+  .terminal__source,
   .terminal__receiving,
   .terminal__message,
   .terminal__delivered {
@@ -580,6 +582,7 @@ const accessibleSummary = [
   [data-terminal-source-visible='false'] .terminal__source {
     visibility: hidden;
     opacity: 0;
+    transform: translateY(0.2rem);
   }
 
   [data-terminal-pulse='true'] {

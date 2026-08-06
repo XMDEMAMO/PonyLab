@@ -1,0 +1,4 @@
+index.html: HTML parsed; inline CSS present; JavaScript syntax passed
+blog.html: HTML parsed; inline CSS present; JavaScript syntax passed
+projects.html: HTML parsed; inline CSS present; JavaScript syntax passed
+about.html: HTML parsed; inline CSS present; JavaScript syntax passed

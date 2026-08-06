@@ -2,7 +2,6 @@
 import { categories, resolveTaxonomyEntry } from '../../config/taxonomy';
 import type { ArchiveYear } from '../../utils/blog';
 import { formatContentDate, toArticlePath } from '../../utils/posts';
-import { calculateReadingTime } from '../../utils/reading-time';
 
 export interface Props {
   groups: readonly ArchiveYear[];
@@ -35,7 +34,6 @@ const { groups, filterable = false } = Astro.props;
           {posts.map((post) => {
             const category = resolveTaxonomyEntry(post.data.category, categories);
             const tagSlugs = post.data.tags.map((tag) => resolveTaxonomyEntry(tag).slug);
-            const readingTime = calculateReadingTime(post.body ?? '').label;
 
             return (
               <li
@@ -56,7 +54,6 @@ const { groups, filterable = false } = Astro.props;
                   </span>
                   <span class="archive-post__meta">
                     <span>{category.displayName}</span>
-                    <span>{readingTime}</span>
                   </span>
                 </a>
               </li>

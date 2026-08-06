@@ -97,6 +97,26 @@ export function getPrescriptScrambleCharacter(
   ];
 }
 
+function getClampedRandomValue(random: () => number): number {
+  const randomValue = random();
+  if (!Number.isFinite(randomValue)) {
+    throw new RangeError('random must return a finite number.');
+  }
+
+  return Math.min(1 - Number.EPSILON, Math.max(0, randomValue));
+}
+
+export function selectInitialPrescriptIndex(
+  messageCount: number,
+  random: () => number = Math.random,
+): number {
+  if (!Number.isInteger(messageCount) || messageCount <= 0) {
+    throw new RangeError('messageCount must be a positive integer.');
+  }
+
+  return Math.floor(getClampedRandomValue(random) * messageCount);
+}
+
 export function selectNextPrescriptIndex(
   currentIndex: number,
   messageCount: number,
@@ -110,11 +130,7 @@ export function selectNextPrescriptIndex(
   }
   if (messageCount === 1) return currentIndex;
 
-  const randomValue = random();
-  if (!Number.isFinite(randomValue)) {
-    throw new RangeError('random must return a finite number.');
-  }
-  const clampedRandomValue = Math.min(1 - Number.EPSILON, Math.max(0, randomValue));
+  const clampedRandomValue = getClampedRandomValue(random);
   const offset = 1 + Math.floor(clampedRandomValue * (messageCount - 1));
   return (currentIndex + offset) % messageCount;
 }
