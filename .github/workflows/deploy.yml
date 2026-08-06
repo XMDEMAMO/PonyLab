@@ -1,4 +1,4 @@
-name: Deploy GitHub Pages
+name: Deploy PonyLab
 
 on:
   push:
@@ -7,18 +7,17 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: ponylab-production
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Validate, test, and build
+  build-and-deploy:
+    name: Validate, test, build, and deploy
     runs-on: ubuntu-latest
     timeout-minutes: 25
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -28,9 +27,6 @@ jobs:
         with:
           node-version: 22.12.0
           cache: npm
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
 
       - name: Install dependencies
         run: npm ci
@@ -53,19 +49,36 @@ jobs:
       - name: Run production E2E tests
         run: npm run test:e2e
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: dist
+      - name: Configure SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          : "${VPS_HOST:?VPS_HOST secret is required}"
+          : "${VPS_PORT:?VPS_PORT secret is required}"
+          : "${VPS_SSH_KEY:?VPS_SSH_KEY secret is required}"
 
-  deploy:
-    name: Deploy
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > "$HOME/.ssh/ponylab_deploy_key"
+          chmod 600 "$HOME/.ssh/ponylab_deploy_key"
+
+          ssh-keyscan -T 10 -p "$VPS_PORT" -H "$VPS_HOST" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Upload website
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          : "${VPS_HOST:?VPS_HOST secret is required}"
+          : "${VPS_PORT:?VPS_PORT secret is required}"
+          : "${VPS_USER:?VPS_USER secret is required}"
+
+          rsync -az --delete \
+            -e "ssh -i $HOME/.ssh/ponylab_deploy_key -p ${VPS_PORT} -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+            dist/ \
+            "${VPS_USER}@${VPS_HOST}:/var/www/ponylab/"
