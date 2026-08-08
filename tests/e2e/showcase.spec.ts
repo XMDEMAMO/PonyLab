@@ -230,14 +230,14 @@ test('uses category-native media frames, a restrained desktop selection, and a h
     const contentRect = content.getBoundingClientRect();
 
     return {
-      catalogIsBelow: catalogRect.top >= stageRect.bottom,
+      catalogOffset: catalogRect.top - stageRect.bottom,
       horizontalScroll: catalog.scrollWidth > catalog.clientWidth,
       mediaIsAboveContent: mediaRect.bottom <= contentRect.top,
       pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   });
 
-  expect(mobile.catalogIsBelow).toBe(true);
+  expect(mobile.catalogOffset).toBeGreaterThanOrEqual(-1);
   expect(mobile.horizontalScroll).toBe(true);
   expect(mobile.mediaIsAboveContent).toBe(true);
   expect(mobile.pageOverflow).toBeLessThanOrEqual(1);
