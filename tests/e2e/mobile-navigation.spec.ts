@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-const projectUrl = 'http://127.0.0.1:4321/';
-
 test('mobile dialog supports keyboard close and focus restoration', async ({
   page,
 }) => {
@@ -24,14 +22,16 @@ test('mobile dialog supports keyboard close and focus restoration', async ({
 
 test('keeps navigation and core content available without JavaScript', async ({
   browser,
+  baseURL,
 }) => {
   const context = await browser.newContext({
+    baseURL,
     javaScriptEnabled: false,
     viewport: { width: 375, height: 720 },
   });
   const page = await context.newPage();
 
-  await page.goto(projectUrl);
+  await page.goto('./');
   await expect(page.getByRole('navigation', { name: '无脚本导航' })).toBeVisible();
   await expect(page.locator('#main-content')).toContainText('PonyLab');
 

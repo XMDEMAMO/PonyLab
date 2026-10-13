@@ -85,7 +85,7 @@ describe('P4 documentation boundary', () => {
     expect(readme).toContain('npm run validate:content');
     expect(readme).toContain('npm run test:e2e');
     expect(readme).toContain('https://pony-lab.com/');
-    expect(readme).toContain('/var/www/ponylab/');
+    expect(readme).toContain('FTP_SERVER_DIR');
     expect(readme).toContain('src/assets/home/home-hero-scene-light.png');
     expect(readme).toContain('src/assets/home/home-hero-scene-dark.jpg');
     expect(readme).not.toContain('P1 说明');

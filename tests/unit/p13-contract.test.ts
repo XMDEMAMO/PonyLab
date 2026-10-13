@@ -1,6 +1,7 @@
 import { access, readFile } from 'node:fs/promises';
 
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 
 const projectRoot = new URL('../../', import.meta.url);
 const read = (pathname: string) => readFile(new URL(pathname, projectRoot), 'utf8');
@@ -30,8 +31,16 @@ describe('P13 release contract', () => {
     await expect(exists('public/robots.txt')).resolves.toBe(false);
   });
 
-  it('uses one quality-gated VPS workflow and the same production build command', async () => {
+  it('uses one quality-gated hosting workflow and uploads only the static build', async () => {
     const deploy = await read('.github/workflows/deploy.yml');
+    const workflow = parse(deploy);
+    const steps = workflow.jobs['build-and-deploy'].steps as Array<{
+      uses?: string;
+      with?: Record<string, unknown>;
+    }>;
+    const upload = steps.find((step) =>
+      step.uses?.startsWith('SamKirkland/FTP-Deploy-Action@'),
+    );
 
     expect(deploy).toContain('branches: [main]');
     expect(deploy).toContain('contents: read');
@@ -40,12 +49,16 @@ describe('P13 release contract', () => {
     expect(deploy).toContain('npm run test:unit');
     expect(deploy).toContain('npm run build');
     expect(deploy).toContain('npm run test:e2e');
-    expect(deploy).toContain('secrets.VPS_HOST');
-    expect(deploy).toContain('secrets.VPS_PORT');
-    expect(deploy).toContain('secrets.VPS_USER');
-    expect(deploy).toContain('secrets.VPS_SSH_KEY');
-    expect(deploy).toContain('rsync -az --delete');
-    expect(deploy).toContain('/var/www/ponylab/');
+    expect(upload).toBeDefined();
+    expect(upload?.with).toMatchObject({
+      server: '${{ secrets.FTP_SERVER }}',
+      username: '${{ secrets.FTP_USERNAME }}',
+      password: '${{ secrets.FTP_PASSWORD }}',
+      'local-dir': 'dist/',
+      'server-dir': '${{ secrets.FTP_SERVER_DIR }}',
+      'dangerous-clean-slate': false,
+    });
+    expect(deploy).not.toContain('secrets.VPS_');
     expect(deploy).not.toContain('actions/upload-pages-artifact');
     expect(deploy).not.toContain('actions/deploy-pages');
   });
