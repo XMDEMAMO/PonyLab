@@ -2,91 +2,126 @@ import type { AmbientParticle, AmbientState } from './types';
 
 export function color(hex: string, alpha: number): string {
   const value = hex.replace('#', '');
-  const expanded = value.length === 3
-    ? value.split('').map((character) => character + character).join('')
-    : value;
+  const expanded =
+    value.length === 3
+      ? value
+          .split('')
+          .map((character) => character + character)
+          .join('')
+      : value;
   const number = Number.parseInt(expanded, 16);
-  return `rgb(${(number >> 16) & 255} ${(number >> 8) & 255} ${number & 255} / ${alpha})`;
+  const clamped = Math.max(0, Math.min(1, alpha));
+  return `rgb(${(number >> 16) & 255} ${(number >> 8) & 255} ${number & 255} / ${clamped})`;
 }
 
-export function drawRibbon(
+export function getDampedParallax(state: AmbientState): { px: number; py: number } {
+  if (state.reducedMotion) return { px: 0, py: 0 };
+  const px = (state.smoothPointer.x / Math.max(1, state.width) - 0.5) * state.smoothPointer.active;
+  const py = (state.smoothPointer.y / Math.max(1, state.height) - 0.5) * state.smoothPointer.active;
+  return { px, py };
+}
+
+export function drawSoftRibbon(
   context: CanvasRenderingContext2D,
   state: AmbientState,
   offset: number,
   amplitude: number,
+  speed: number,
   stroke: string,
   alpha: number,
-  width = 1,
+  width = 1.1,
+  layerIndex = 0,
 ): void {
-  const drift = state.reducedMotion ? 0 : Math.sin(state.time * 0.00012 + offset) * state.width * 0.035;
-  const baseY = state.height * offset + drift;
+  const { px, py } = getDampedParallax(state);
+  const seconds = state.reducedMotion ? 2.4 : state.time * 0.001;
+  const scrollShift = Math.sin(state.smoothScroll * 0.0016 + layerIndex * 0.9) * state.height * 0.028;
+  const baseY = state.height * offset + py * (14 + layerIndex * 7) + scrollShift;
+  const step = Math.max(28, Math.round(state.width / 36));
+
   context.beginPath();
-  context.moveTo(-state.width * 0.08, baseY);
-  context.bezierCurveTo(
-    state.width * 0.24,
-    baseY - amplitude,
-    state.width * 0.58,
-    baseY + amplitude,
-    state.width * 1.08,
-    baseY - amplitude * 0.22,
-  );
+  for (let x = -40; x <= state.width + 40; x += step) {
+    const wave =
+      Math.sin(x * 0.0021 + seconds * speed + layerIndex * 1.4) * amplitude +
+      Math.cos(x * 0.0042 - seconds * speed * 0.7 + layerIndex) * (amplitude * 0.28);
+    const drawX = x + px * (16 + layerIndex * 4);
+    const drawY = baseY + wave;
+    if (x === -40) context.moveTo(drawX, drawY);
+    else context.lineTo(drawX, drawY);
+  }
   context.strokeStyle = color(stroke, alpha * state.energy * state.palette.lineStrength);
   context.lineWidth = width;
   context.stroke();
 }
 
-export function drawParticles(
+export function drawBokehMotes(
   context: CanvasRenderingContext2D,
   state: AmbientState,
   particles: AmbientParticle[] = state.particles,
-  alpha = 0.34,
-  trails = true,
+  alphaScale = 1,
 ): void {
-  for (const particle of particles) {
-    const travel = state.reducedMotion ? 0 : (state.time * particle.speed * 0.00001) % 1.2;
-    const x = ((particle.x + travel + Math.sin(state.time * 0.00018 + particle.phase) * 0.025) % 1.18) * state.width;
-    const y = (particle.y + Math.cos(state.time * 0.00014 + particle.phase) * 0.018) * state.height;
-    if (trails) {
-      context.beginPath();
-      context.moveTo(x - 16 * particle.speed, y + 8 * particle.speed);
-      context.lineTo(x, y);
-      context.strokeStyle = color(
-        state.palette.line,
-        alpha * 0.38 * state.energy * state.palette.lineStrength,
-      );
-      context.lineWidth = 0.7;
-      context.stroke();
+  const { px, py } = getDampedParallax(state);
+  const seconds = state.reducedMotion ? 2.6 : state.time * 0.001;
+  const dt = state.reducedMotion ? 0 : Math.min(0.05, Math.max(0, state.delta / 1000));
+
+  for (const mote of particles) {
+    if (!state.reducedMotion && dt > 0) {
+      mote.x += 0.0065 * mote.speed * dt;
+      mote.y -= 0.0048 * mote.speed * dt;
+      if (mote.x > 1.06) mote.x = -0.06;
+      if (mote.y < -0.06) mote.y = 1.06;
     }
-    context.beginPath();
-    context.arc(x, y, particle.size, 0, Math.PI * 2);
-    context.fillStyle = color(particle.phase > 3 ? state.palette.secondary : state.palette.primary, alpha * state.energy);
-    context.fill();
+
+    const swayX = Math.sin(seconds * 0.55 + mote.phase) * 0.012;
+    const parallaxFactor = (mote.depth + 1) * 18;
+    const x = (mote.x + swayX) * state.width + px * parallaxFactor;
+    const y = mote.y * state.height + py * parallaxFactor * 0.7;
+
+    // Smooth 12% viewport-edge fade-in/out prevents any harsh wrapping pops.
+    const marginX = Math.max(40, state.width * 0.12);
+    const marginY = Math.max(40, state.height * 0.12);
+    const edgeFade = Math.max(
+      0,
+      Math.min(x / marginX, (state.width - x) / marginX, y / marginY, (state.height - y) / marginY, 1),
+    );
+    if (edgeFade <= 0.01) continue;
+
+    const breathe = state.reducedMotion ? 0.85 : 0.65 + 0.35 * Math.sin(seconds * 1.1 + mote.phase);
+    const hex = state.palette[mote.tone];
+    const strength = edgeFade * breathe * alphaScale * state.energy * state.palette.lineStrength;
+
+    if (mote.depth === 2) {
+      const glowRadius = mote.size * 3;
+      const gradient = context.createRadialGradient(x, y, 0, x, y, glowRadius);
+      gradient.addColorStop(0, color(hex, 0.38 * strength));
+      gradient.addColorStop(1, color(hex, 0));
+      context.fillStyle = gradient;
+      context.beginPath();
+      context.arc(x, y, glowRadius, 0, Math.PI * 2);
+      context.fill();
+    } else {
+      const baseAlpha = mote.depth === 1 ? 0.44 : 0.28;
+      context.fillStyle = color(hex, baseAlpha * strength);
+      context.beginPath();
+      context.arc(x, y, mote.size, 0, Math.PI * 2);
+      context.fill();
+    }
   }
 }
 
-export function drawComet(context: CanvasRenderingContext2D, state: AmbientState, offset = 0): void {
-  const cycle = state.reducedMotion ? 0.56 : ((state.time * 0.000035 + offset) % 1.45) - 0.2;
-  const x = cycle * state.width;
-  const y = state.height * (0.18 + offset * 0.31) + cycle * state.height * 0.18;
-  const gradient = context.createLinearGradient(x - 110, y - 42, x, y);
-  gradient.addColorStop(0, color(state.palette.warm, 0));
-  gradient.addColorStop(1, color(state.palette.warm, 0.38 * state.energy));
-  context.beginPath();
-  context.moveTo(x - 110, y - 42);
-  context.lineTo(x, y);
-  context.strokeStyle = gradient;
-  context.lineWidth = 1.15;
-  context.stroke();
-}
-
-export function drawCrosshair(context: CanvasRenderingContext2D, x: number, y: number, radius: number, stroke: string): void {
+export function drawSoftHalo(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  hex: string,
+  alpha: number,
+): void {
+  if (alpha <= 0.005 || radius <= 0) return;
+  const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
+  gradient.addColorStop(0, color(hex, alpha));
+  gradient.addColorStop(1, color(hex, 0));
+  context.fillStyle = gradient;
   context.beginPath();
   context.arc(x, y, radius, 0, Math.PI * 2);
-  context.moveTo(x - radius - 8, y);
-  context.lineTo(x + radius + 8, y);
-  context.moveTo(x, y - radius - 8);
-  context.lineTo(x, y + radius + 8);
-  context.strokeStyle = stroke;
-  context.lineWidth = 0.7;
-  context.stroke();
+  context.fill();
 }

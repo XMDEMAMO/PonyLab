@@ -18,14 +18,10 @@ describe('P6 page transition contract', () => {
     expect(layout).toContain('<PageTransition />');
     expect(transition).toContain('transition:persist="page-transition"');
     expect(transition).toContain('data-page-transition');
-    expect(transition).toContain('data-transition-curtain="top"');
-    expect(transition).toContain('data-transition-curtain="bottom"');
-    expect(transition).toContain('page-transition__curtain--top');
-    expect(transition).toContain('page-transition__curtain--bottom');
-    expect(transition).toContain('linear-gradient(130deg, #273149, #3a4258)');
-    expect(transition).toContain('<b>PonyLab</b>');
-    expect(transition).toContain('@keyframes transition-line');
-    expect(transition).toContain('pointer-events: auto');
+    expect(transition).toContain('data-transition-sweep');
+    expect(transition).toContain('page-transition__sweep');
+    expect(transition).toContain('top: var(--site-header-height)');
+    expect(transition).toContain('pointer-events: none');
   });
 
   it('coordinates exit, swap, and entry through Astro lifecycle events', async () => {

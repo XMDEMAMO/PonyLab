@@ -3,10 +3,10 @@
   <desc id="desc">A rounded-square frame containing a stylized P and lowered L monogram, with a purple accent dot.</desc>
 
   <!-- Transparent background -->
-  <g fill="#111827">
+  <g fill="currentColor">
     <!-- Rounded frame -->
     <rect x="243" y="223" width="768" height="797" rx="163"
-          fill="none" stroke="#111827" stroke-width="39"/>
+          fill="none" stroke="currentColor" stroke-width="39"/>
 
     <!-- Stylized P -->
     <path d="
@@ -42,5 +42,5 @@
   </g>
 
   <!-- Accent dot -->
-  <circle cx="853" cy="364" r="28" fill="#D946EF"/>
+  <circle cx="853" cy="364" r="32" fill="var(--color-accent-secondary, #c982a2)"/>
 </svg>

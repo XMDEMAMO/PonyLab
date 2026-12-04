@@ -18,7 +18,7 @@ export interface AboutConfig {
 
 export const aboutConfig = {
   title: '关于我',
-  subtitle: '软件工程本科在读，喜欢研究一些自己感兴趣的东西，目前正在探索未来的方向',
+  subtitle: 'PonyLab 背后记录者的档案、近况与个人兴趣展柜。',
   role: '在读大学生，亚文化爱好者，（没有技术的）技术宅',
   profileNoteLead: '叫我XMDEMAMO吧',
   profileNote: '喜欢了解一些CS领域的知识，正在自学机器学习',

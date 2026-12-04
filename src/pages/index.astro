@@ -55,17 +55,19 @@ const pageLinks = homeConfig.pageLinks.map((link) => ({
     </section>
   </HomeScrollScene>
 
-  <div class="home-content page-shell" data-home-reading-step="content">
-    <LatestPosts
-      posts={latestPosts}
-      year={latestYear}
-      title={homeConfig.latestPosts.title}
-      description={homeConfig.latestPosts.description}
-      emptyMessage={homeConfig.latestPosts.emptyMessage}
-      actionLabel={homeConfig.latestPosts.actionLabel}
-      actionHref={sitePaths.page(homeConfig.latestPosts.actionHref)}
-    />
-    <HomePageLinks links={pageLinks} />
+  <div class="home-content-band">
+    <div class="home-content page-shell" data-home-reading-step="content">
+      <LatestPosts
+        posts={latestPosts}
+        year={latestYear}
+        title={homeConfig.latestPosts.title}
+        description={homeConfig.latestPosts.description}
+        emptyMessage={homeConfig.latestPosts.emptyMessage}
+        actionLabel={homeConfig.latestPosts.actionLabel}
+        actionHref={sitePaths.page(homeConfig.latestPosts.actionHref)}
+      />
+      <HomePageLinks links={pageLinks} />
+    </div>
   </div>
 </BaseLayout>
 
@@ -75,7 +77,33 @@ const pageLinks = homeConfig.pageLinks.map((link) => ({
     min-height: max(44rem, calc(100svh - var(--site-header-height)));
     overflow: clip;
     isolation: isolate;
-    border-bottom: 1px solid var(--color-border);
+  }
+
+  .home-hero::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    content: '';
+    pointer-events: none;
+    opacity: 0;
+    background: color-mix(in srgb, var(--color-paper) 16%, transparent);
+    transition: opacity 320ms var(--ease-out);
+  }
+
+  :global(html[data-theme='dark']) .home-hero::after {
+    background: rgb(11 20 27 / 24%);
+  }
+
+  :global([data-home-motion-state='docking']) .home-hero::after,
+  :global([data-home-motion-state='profile']) .home-hero::after {
+    opacity: 1;
+    backdrop-filter: blur(4px) saturate(94%);
+  }
+
+  :global([data-home-motion-state='content']) .home-hero::after {
+    opacity: calc(1 - var(--home-profile-exit, 1));
+    backdrop-filter: blur(4px) saturate(94%);
+    transition: none;
   }
 
   .home-hero__content {
@@ -152,24 +180,38 @@ const pageLinks = homeConfig.pageLinks.map((link) => ({
     pointer-events: none;
   }
 
-  .home-content {
+  .home-content-band {
     position: relative;
     z-index: 3;
+    width: 100%;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-paper) 82%, transparent),
+      color-mix(in srgb, var(--color-paper) 68%, transparent)
+    );
+  }
+
+  .home-content {
     display: grid;
-    gap: clamp(4rem, 9vw, 7rem);
-    padding-block: clamp(4rem, 10vw, 8rem);
-    background: color-mix(in srgb, var(--color-paper) 78%, transparent);
+    gap: clamp(4rem, 9vw, 6.5rem);
+    padding-block: clamp(4rem, 9vw, 7rem);
+    background: transparent;
+  }
+
+  :global(html[data-home-scroll-mode='enhanced']) .home-content-band {
+    margin-top: -42svh;
+    padding-top: 0;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      color-mix(in srgb, var(--color-paper) 74%, transparent) 10svh,
+      color-mix(in srgb, var(--color-paper) 88%, transparent) 22svh,
+      color-mix(in srgb, var(--color-paper) 70%, transparent) 100%
+    );
   }
 
   :global(html[data-home-scroll-mode='enhanced']) .home-content {
-    margin-top: -42svh;
-    padding-top: clamp(5rem, 12svh, 8rem);
     opacity: 0.72;
-    background: linear-gradient(
-      180deg,
-      transparent,
-      color-mix(in srgb, var(--color-paper) 78%, transparent) 7rem
-    );
     transform: translate3d(0, 2rem, 0);
     transition:
       opacity var(--duration-normal) var(--ease-out),
@@ -225,14 +267,9 @@ const pageLinks = homeConfig.pageLinks.map((link) => ({
 
     :global([data-home-scroll-mode='enhanced']) .home-hero__profile {
       align-self: stretch;
-      padding-top: 0;
-    }
-
-    :global(html[data-theme='dark'])
-      :global([data-home-scroll-mode='enhanced'])
-      .home-hero__profile {
-      align-self: stretch;
-      padding-block: 0;
+      padding-block: 0 calc(
+        var(--music-player-collapsed-height) + var(--floating-safe-bottom) + var(--floating-control-gap)
+      );
     }
   }
 
@@ -253,6 +290,10 @@ const pageLinks = homeConfig.pageLinks.map((link) => ({
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .home-hero::after {
+      transition: none;
+    }
+
     .home-hero__title,
     .home-hero__profile {
       opacity: 1;
@@ -260,9 +301,14 @@ const pageLinks = homeConfig.pageLinks.map((link) => ({
       will-change: auto;
     }
 
+    .home-content-band,
+    :global(html[data-home-scroll-mode='enhanced']) .home-content-band {
+      margin-top: 0;
+      padding-top: 0;
+    }
+
     .home-content,
     :global(html[data-home-scroll-mode='enhanced']) .home-content {
-      margin-top: 0;
       opacity: 1;
       transform: none;
       transition: none;

@@ -42,19 +42,19 @@ let projectIndex = 0;
 <style>
   .project-groups {
     display: grid;
-    gap: clamp(4rem, 11vw, 8rem);
+    gap: clamp(2.8rem, 6.5vw, 5rem);
   }
 
   .project-group {
     display: grid;
-    gap: clamp(1.5rem, 4vw, 3rem);
+    gap: clamp(1.15rem, 2.5vw, 2rem);
   }
 
   .project-group > header {
     display: grid;
     min-width: 0;
     align-content: start;
-    gap: clamp(0.7rem, 1.5vw, 1.15rem);
+    gap: clamp(0.45rem, 1vw, 0.85rem);
   }
 
   .project-group > header p {
@@ -72,12 +72,12 @@ let projectIndex = 0;
     padding-block: 0.06em 0.1em;
     overflow: visible;
     color: color-mix(in srgb, var(--color-ink) 3%, transparent);
-    font-size: clamp(4rem, 9vw, 8.1rem);
+    font-size: clamp(2.8rem, 5.5vw, 4.8rem);
     font-weight: 900;
-    line-height: 0.92;
-    letter-spacing: -0.065em;
+    line-height: 1.04;
+    letter-spacing: 0.01em;
     overflow-wrap: anywhere;
-    -webkit-text-stroke: 1.35px color-mix(in srgb, var(--color-ink) 27%, transparent);
+    -webkit-text-stroke: 1.3px color-mix(in srgb, var(--color-ink) 27%, transparent);
     paint-order: stroke fill;
     transition:
       color var(--duration-normal) var(--ease-standard),

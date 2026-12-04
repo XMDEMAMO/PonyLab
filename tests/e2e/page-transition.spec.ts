@@ -28,10 +28,10 @@ test('runs exit, curtain, and entry states while preserving the global interacti
 test.describe('reduced page motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-  test('removes curtain motion and still completes client-side navigation', async ({ page }) => {
+  test('removes sweep motion and still completes client-side navigation', async ({ page }) => {
     await page.goto('./');
-    const curtain = page.locator('[data-transition-curtain="top"]');
-    await expect(curtain).toHaveCSS('transition-duration', '0s');
+    const sweep = page.locator('[data-transition-sweep]');
+    await expect(sweep).toHaveCSS('transition-duration', '0s');
 
     await page.getByRole('link', { name: '项目', exact: true }).click();
     await expect(page).toHaveURL(/\/projects\/$/);

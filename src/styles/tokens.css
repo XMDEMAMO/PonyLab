@@ -10,6 +10,9 @@
   --color-pink: #c982a2;
   --color-blue: #6f93a5;
   --color-yellow: #d8b84a;
+  --color-warm-text: #8c670d;
+  --color-code-bg: #f4f8fa;
+  --color-code-bar: #ebf2f5;
   --color-panel: rgb(245 249 250 / 72%);
   --color-panel-strong: rgb(248 251 252 / 90%);
   --color-bg: var(--color-paper);
@@ -41,6 +44,9 @@
   --color-pink: #d6a4bb;
   --color-blue: #8db7c8;
   --color-yellow: #e0c45f;
+  --color-warm-text: #e0c45f;
+  --color-code-bg: #15212a;
+  --color-code-bar: #1b2b36;
   --color-panel: rgb(28 45 56 / 72%);
   --color-panel-strong: rgb(31 50 62 / 90%);
   --color-bg: var(--color-paper);

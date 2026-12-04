@@ -6,12 +6,7 @@
   aria-hidden="true"
   transition:persist="page-transition"
 >
-  <span class="page-transition__curtain page-transition__curtain--top" data-transition-curtain="top"></span>
-  <span class="page-transition__curtain page-transition__curtain--bottom" data-transition-curtain="bottom"></span>
-  <span class="page-transition__mark">
-    <b>PonyLab</b>
-    <i aria-hidden="true"></i>
-  </span>
+  <span class="page-transition__sweep" data-transition-sweep></span>
 </page-transition-shell>
 
 <script>
@@ -29,8 +24,8 @@
       this.dataset.enhanced = 'true';
 
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-      const closeDuration = 500;
-      const openDuration = 500;
+      const leadDuration = 165;
+      const exitDuration = 235;
       let finishTimer = 0;
 
       const setShellState = (state: 'idle' | 'leaving' | 'covered' | 'entering'): void => {
@@ -67,7 +62,7 @@
           try {
             await Promise.all([
               originalLoader(),
-              new Promise<void>((resolve) => window.setTimeout(resolve, closeDuration)),
+              new Promise<void>((resolve) => window.setTimeout(resolve, leadDuration)),
             ]);
           } catch (error) {
             finish();
@@ -95,7 +90,7 @@
           requestAnimationFrame(() => {
             setShellState('entering');
             setDocumentState('entering');
-            finishTimer = window.setTimeout(finish, openDuration);
+            finishTimer = window.setTimeout(finish, exitDuration);
           });
         });
       });
@@ -116,121 +111,109 @@
 </script>
 
 <style>
+  /* Mode 3: Single-direction soft light sweep strictly below sticky header & music player */
   .page-transition {
     position: fixed;
-    z-index: 90;
-    inset: 0;
-    display: grid;
-    grid-template-rows: 1fr 1fr;
-    place-items: center;
+    z-index: 18;
+    top: var(--site-header-height);
+    right: 0;
+    bottom: 0;
+    left: 0;
     overflow: hidden;
     pointer-events: none;
     visibility: hidden;
   }
 
-  .page-transition__curtain {
-    position: relative;
-    width: 100%;
-    height: 100.5%;
-    background:
-      radial-gradient(
-        circle at 30% 30%,
-        color-mix(in srgb, var(--color-accent-secondary) 30%, transparent),
-        transparent 36%
-      ),
-      linear-gradient(130deg, #273149, #3a4258);
-    will-change: transform;
-    transition: transform 500ms cubic-bezier(0.76, 0, 0.24, 1);
-  }
-
-  .page-transition__curtain--top {
-    transform: translateY(-101%);
-    transform-origin: top;
-  }
-
-  .page-transition__curtain--bottom {
-    transform: translateY(101%);
-    transform-origin: bottom;
-  }
-
-  .page-transition__mark {
+  .page-transition__sweep {
     position: absolute;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    color: #f8fbfc;
-    text-align: center;
+    inset: -10% -35%;
+    background: linear-gradient(
+      105deg,
+      transparent 16%,
+      color-mix(in srgb, var(--color-paper-secondary) 88%, var(--color-pink) 12%) 42%,
+      color-mix(in srgb, var(--color-paper) 94%, var(--color-blue) 6%) 58%,
+      transparent 84%
+    );
     opacity: 0;
-    transition: opacity 200ms ease;
-  }
-
-  .page-transition__mark b {
-    font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', var(--font-sans);
-    font-size: clamp(2rem, 5vw, 4rem);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.035em;
-    white-space: nowrap;
-  }
-
-  .page-transition__mark i {
-    display: block;
-    width: 5.75rem;
-    height: 2px;
-    margin-top: 1rem;
-    background: linear-gradient(90deg, transparent, #f4a8bf, transparent);
-    animation: transition-line 1s ease-in-out infinite;
+    transform: translate3d(-100%, 0, 0);
+    will-change: transform, opacity;
   }
 
   .page-transition[data-transition-state='leaving'],
   .page-transition[data-transition-state='covered'],
   .page-transition[data-transition-state='entering'] {
     visibility: visible;
-    pointer-events: auto;
   }
 
-  .page-transition[data-transition-state='leaving'] .page-transition__curtain,
-  .page-transition[data-transition-state='covered'] .page-transition__curtain { transform: translateY(0); }
-
-  .page-transition[data-transition-state='leaving'] .page-transition__mark,
-  .page-transition[data-transition-state='covered'] .page-transition__mark,
-  .page-transition[data-transition-state='entering'] .page-transition__mark {
+  .page-transition[data-transition-state='leaving'] .page-transition__sweep {
     opacity: 1;
+    transform: translate3d(-4%, 0, 0);
+    transition:
+      transform 170ms cubic-bezier(0.32, 0, 0.24, 1),
+      opacity 120ms ease-out;
   }
 
-  .page-transition[data-transition-state='leaving'] .page-transition__mark {
-    transition-delay: 170ms;
+  .page-transition[data-transition-state='covered'] .page-transition__sweep {
+    opacity: 1;
+    transform: translate3d(0%, 0, 0);
   }
 
-  .page-transition[data-transition-state='entering'] .page-transition__mark {
+  .page-transition[data-transition-state='entering'] .page-transition__sweep {
     opacity: 0;
+    transform: translate3d(100%, 0, 0);
+    transition:
+      transform 235ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease-in 35ms;
   }
 
-  .page-transition[data-transition-state='entering'] .page-transition__curtain--top {
-    transform: translateY(-101%);
+  :global(html[data-page-transition-state='leaving']) :global([data-site-header]),
+  :global(html[data-page-transition-state='covered']) :global([data-site-header]) {
+    pointer-events: none;
   }
 
-  .page-transition[data-transition-state='entering'] .page-transition__curtain--bottom {
-    transform: translateY(101%);
+  :global(html[data-page-transition-state='leaving']) :global(#main-content) {
+    opacity: 0.38;
+    transform: translate3d(0, -4px, 0);
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms ease-out;
   }
 
-  @keyframes transition-line {
-    0%, 100% { opacity: 0.45; transform: scaleX(0.35); }
-    50% { opacity: 1; transform: scaleX(1); }
+  :global(html[data-page-transition-state='covered']) :global(#main-content) {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+
+  :global(html[data-page-transition-state='entering']) :global(#main-content) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 230ms var(--ease-out),
+      transform 230ms var(--ease-out);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .page-transition { display: none; }
+    .page-transition {
+      display: none;
+    }
 
     .page-transition,
-    .page-transition *,
-    .page-transition__mark i {
+    .page-transition__sweep {
       animation: none !important;
       transition: none !important;
       transform: none !important;
     }
-    .page-transition__mark { opacity: 0; }
+
+    :global(html[data-page-transition-state]) :global(#main-content) {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 
-  @media print { .page-transition { display: none; } }
+  @media print {
+    .page-transition {
+      display: none;
+    }
+  }
 </style>

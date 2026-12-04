@@ -38,6 +38,7 @@ test('hides the auxiliary control on a narrow viewport', async ({ page }) => {
 });
 
 test('returns to the top and honors reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(articlePath);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -86,27 +87,27 @@ for (const width of [320, 390, 768, 1440]) {
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const backToTop = page.getByRole('button', { name: '返回页面顶部' });
-    await expect(backToTop).toBeVisible();
-    const [playerBox, backBox, footerTextBox] = await Promise.all([
+    const progress = page.locator('[data-scroll-progress-control]');
+    const [playerBox, footerTextBox] = await Promise.all([
       player.boundingBox(),
-      backToTop.boundingBox(),
       page.locator('.site-footer p').first().boundingBox(),
     ]);
     expect(playerBox).not.toBeNull();
-    expect(backBox).not.toBeNull();
     expect(footerTextBox).not.toBeNull();
-    expect(boxesOverlap(playerBox!, backBox!)).toBe(false);
     expect(boxesOverlap(playerBox!, footerTextBox!)).toBe(false);
 
-    const progress = page.locator('[data-scroll-progress-control]');
     if (width >= 1024) {
       await expect(progress).toBeVisible();
+      await expect(backToTop).toBeHidden();
       const progressBox = await progress.boundingBox();
       expect(progressBox).not.toBeNull();
       expect(boxesOverlap(playerBox!, progressBox!)).toBe(false);
-      expect(boxesOverlap(backBox!, progressBox!)).toBe(false);
     } else {
       await expect(progress).toBeHidden();
+      await expect(backToTop).toBeVisible();
+      const backBox = await backToTop.boundingBox();
+      expect(backBox).not.toBeNull();
+      expect(boxesOverlap(playerBox!, backBox!)).toBe(false);
     }
 
     expect(

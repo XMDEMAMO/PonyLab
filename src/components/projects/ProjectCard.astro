@@ -64,8 +64,15 @@ const demoUrl = isSafeExternalUrl(project.demo) ? project.demo : null;
     gap: var(--space-4);
     min-width: 0;
     padding: var(--space-5);
+    border-left: 2px solid color-mix(in srgb, var(--color-border) 90%, transparent);
     overflow: hidden;
     isolation: isolate;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .project-index:hover,
+  .project-index:focus-within {
+    border-left-color: var(--color-blue);
   }
 
   .project-index::before {

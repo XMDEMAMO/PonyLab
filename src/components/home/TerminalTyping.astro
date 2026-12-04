@@ -370,12 +370,26 @@ const accessibleSummary = [
     width: min(100%, 31rem);
     overflow: hidden;
     isolation: isolate;
-    color: #eaf4f5;
-    border: 1px solid rgb(190 220 228 / 24%);
+    color: var(--color-ink);
+    border: 1px solid rgb(54 95 115 / 24%);
     border-radius: var(--radius-md);
     background:
+      radial-gradient(circle at 82% 18%, rgb(68 167 166 / 10%), transparent 46%),
+      color-mix(in srgb, var(--color-paper-secondary) 80%, transparent);
+    box-shadow: 0 16px 44px rgb(22 44 56 / 14%);
+    backdrop-filter: blur(14px) saturate(125%);
+    transition:
+      background-color 280ms var(--ease-out),
+      border-color 280ms var(--ease-out),
+      color 280ms var(--ease-out);
+  }
+
+  :global(html[data-theme='dark']) .terminal {
+    color: #eaf4f5;
+    border-color: rgb(190 220 228 / 24%);
+    background:
       radial-gradient(circle at 82% 18%, rgb(68 167 166 / 10%), transparent 42%),
-      rgb(7 19 26 / 86%);
+      rgb(7 19 26 / 84%);
     box-shadow: var(--shadow-card);
   }
 
@@ -389,11 +403,19 @@ const accessibleSummary = [
   }
 
   .terminal::before {
+    opacity: 0.06;
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 3px, rgb(42 98 104 / 10%) 3px 4px),
+      radial-gradient(circle at 20% 30%, rgb(255 255 255 / 18%) 0 0.5px, transparent 0.7px);
+    background-size: auto, 6px 6px;
+    mix-blend-mode: multiply;
+  }
+
+  :global(html[data-theme='dark']) .terminal::before {
     opacity: 0.1;
     background-image:
       repeating-linear-gradient(0deg, transparent 0 3px, rgb(188 234 232 / 8%) 3px 4px),
       radial-gradient(circle at 20% 30%, rgb(255 255 255 / 18%) 0 0.5px, transparent 0.7px);
-    background-size: auto, 6px 6px;
     mix-blend-mode: screen;
   }
 
@@ -402,8 +424,8 @@ const accessibleSummary = [
     left: 0;
     height: 1px;
     opacity: 0;
-    background: linear-gradient(90deg, transparent, rgb(126 231 226 / 46%), transparent);
-    box-shadow: 0 0 10px rgb(83 201 197 / 22%);
+    background: linear-gradient(90deg, transparent, rgb(64 168 164 / 52%), transparent);
+    box-shadow: 0 0 10px rgb(64 168 164 / 22%);
   }
 
   .terminal__bar {
@@ -413,7 +435,12 @@ const accessibleSummary = [
     align-items: center;
     justify-content: space-between;
     padding: 0.62rem 0.8rem;
-    border-bottom: 1px solid rgb(190 220 228 / 14%);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 90%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+  }
+
+  :global(html[data-theme='dark']) .terminal__bar {
+    border-bottom-color: rgb(190 220 228 / 14%);
     background: rgb(255 255 255 / 4%);
   }
 
@@ -425,18 +452,31 @@ const accessibleSummary = [
   .terminal__bar-lights i {
     width: 0.42rem;
     aspect-ratio: 1;
-    background: rgb(220 235 238 / 24%);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-ink) 22%, transparent);
   }
 
   .terminal__bar-lights i:first-child {
+    background: #359590;
+  }
+
+  :global(html[data-theme='dark']) .terminal__bar-lights i {
+    background: rgb(220 235 238 / 24%);
+  }
+
+  :global(html[data-theme='dark']) .terminal__bar-lights i:first-child {
     background: rgb(92 211 205 / 72%);
   }
 
   .terminal__channel {
-    color: rgb(206 229 232 / 54%);
+    color: var(--color-muted);
     font-family: var(--font-mono);
     font-size: 0.63rem;
     letter-spacing: 0.16em;
+  }
+
+  :global(html[data-theme='dark']) .terminal__channel {
+    color: rgb(206 229 232 / 54%);
   }
 
   .terminal__content {
@@ -459,16 +499,26 @@ const accessibleSummary = [
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    color: rgb(221 244 244 / 88%);
+    color: var(--color-ink);
+    font-weight: 650;
     letter-spacing: 0.12em;
+  }
+
+  :global(html[data-theme='dark']) .terminal__identity {
+    color: rgb(221 244 244 / 88%);
   }
 
   .terminal__cursor {
     width: 0.48rem;
     aspect-ratio: 1;
+    background: #2f9691;
+    box-shadow: 0 0 8px rgb(47 150 145 / 28%);
+    animation: terminal-cursor 1.25s steps(1, end) infinite;
+  }
+
+  :global(html[data-theme='dark']) .terminal__cursor {
     background: rgb(92 211 205 / 82%);
     box-shadow: 0 0 8px rgb(92 211 205 / 32%);
-    animation: terminal-cursor 1.25s steps(1, end) infinite;
   }
 
   .terminal__waiting,
@@ -482,29 +532,46 @@ const accessibleSummary = [
 
   .terminal__waiting {
     margin-top: 0.3rem !important;
-    color: rgb(173 204 209 / 64%);
+    color: var(--color-muted);
     font-size: 0.72em;
     letter-spacing: 0.14em;
+  }
+
+  :global(html[data-theme='dark']) .terminal__waiting {
+    color: rgb(173 204 209 / 64%);
   }
 
   .terminal__signal {
     min-block-size: 2.8rem;
     margin-top: 1rem;
-    color: rgb(113 224 217 / 92%);
+    color: #257678;
+    font-weight: 600;
     letter-spacing: 0.08em;
+  }
+
+  :global(html[data-theme='dark']) .terminal__signal {
+    color: rgb(113 224 217 / 92%);
   }
 
   .terminal__source {
     margin-top: 0.12rem !important;
-    color: rgb(175 207 211 / 66%);
+    color: var(--color-muted);
     font-size: 0.78em;
+  }
+
+  :global(html[data-theme='dark']) .terminal__source {
+    color: rgb(175 207 211 / 66%);
   }
 
   .terminal__receiving {
     margin-top: 0.6rem !important;
-    color: rgb(210 231 233 / 76%);
+    color: var(--color-ink-secondary);
     font-size: 0.76em;
     letter-spacing: 0.11em;
+  }
+
+  :global(html[data-theme='dark']) .terminal__receiving {
+    color: rgb(210 231 233 / 76%);
   }
 
   .terminal__message {
@@ -514,7 +581,7 @@ const accessibleSummary = [
   }
 
   .terminal__message-primary {
-    color: #eaf7f6;
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: clamp(0.92rem, 1.8vw, 1.08rem);
     font-weight: 650;
@@ -522,9 +589,13 @@ const accessibleSummary = [
     letter-spacing: 0.02em;
   }
 
+  :global(html[data-theme='dark']) .terminal__message-primary {
+    color: #eaf7f6;
+  }
+
   .terminal__message-translation {
     margin-top: 0.34rem !important;
-    color: rgb(112 188 220 / 90%);
+    color: var(--color-focus);
     font-family: var(--font-sans);
     font-size: clamp(0.7rem, 1.25vw, 0.78rem);
     font-weight: 600;
@@ -532,11 +603,19 @@ const accessibleSummary = [
     letter-spacing: 0.045em;
   }
 
+  :global(html[data-theme='dark']) .terminal__message-translation {
+    color: rgb(112 188 220 / 90%);
+  }
+
   .terminal__delivered {
     margin-top: 0.6rem !important;
-    color: rgb(105 222 215 / 88%);
+    color: #257678;
     font-size: 0.72em;
     letter-spacing: 0.13em;
+  }
+
+  :global(html[data-theme='dark']) .terminal__delivered {
+    color: rgb(105 222 215 / 88%);
   }
 
   [data-terminal-enhanced='true'] .terminal__signal,

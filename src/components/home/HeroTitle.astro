@@ -29,17 +29,34 @@ const { eyebrow, title, titleLines, subtitle, terminal } = Astro.props;
     width: min(100%, 35rem);
     align-self: start;
     color: var(--color-text);
-    text-shadow: 0 2px 1.5rem color-mix(in srgb, var(--color-bg) 84%, transparent);
+    text-shadow: 0 6px 24px rgb(255 255 255 / 24%);
+  }
+
+  :global(html[data-theme='dark']) .hero-title {
+    text-shadow: 0 10px 30px rgb(4 12 18 / 52%);
   }
 
   .hero-title__eyebrow {
+    display: inline-flex;
+    align-items: center;
     margin-bottom: var(--space-4);
-    color: var(--color-accent-warm);
+    padding: 0.22rem 0.65rem;
+    color: var(--color-warm-text);
+    border: 1px solid color-mix(in srgb, var(--color-border) 90%, transparent);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-surface-strong) 78%, transparent);
+    backdrop-filter: blur(8px);
     font-family: var(--font-mono);
-    font-size: clamp(0.72rem, 1.2vw, 0.86rem);
+    font-size: clamp(0.72rem, 1.2vw, 0.84rem);
     font-weight: 750;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
+    text-shadow: none;
+  }
+
+  :global(html[data-theme='dark']) .hero-title__eyebrow {
+    border-color: rgb(224 196 95 / 26%);
+    background: rgb(17 26 33 / 54%);
   }
 
   h1 {

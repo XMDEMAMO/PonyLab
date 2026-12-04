@@ -30,9 +30,23 @@ const { mode } = Astro.props;
     z-index: 0;
     inset: 0;
     overflow: hidden;
-    opacity: 0.82;
+    opacity: 0.88;
     pointer-events: none;
     transition: opacity 420ms var(--ease-standard);
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000 0%,
+      rgb(0 0 0 / 54%) 26%,
+      rgb(0 0 0 / 54%) 74%,
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      #000 0%,
+      rgb(0 0 0 / 54%) 26%,
+      rgb(0 0 0 / 54%) 74%,
+      #000 100%
+    );
   }
 
   .ambient-backdrop__canvas,

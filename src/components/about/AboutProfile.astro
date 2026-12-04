@@ -131,7 +131,7 @@ const { author, role, noteLead, note, fields, status, socials } = Astro.props;
     min-width: 0;
     justify-content: center;
     flex-direction: column;
-    padding: clamp(1.5rem, 4vw, 3.5rem);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
     border: 1px solid var(--color-line);
     background:
       linear-gradient(135deg, color-mix(in srgb, var(--color-pink) 9%, transparent), transparent 48%),
@@ -147,12 +147,12 @@ const { author, role, noteLead, note, fields, status, socials } = Astro.props;
   }
 
   .about-dossier__identity h2 {
-    max-width: 12ch;
-    margin-top: var(--space-4);
-    font-size: clamp(2.8rem, 6vw, 5.8rem);
-    line-height: 0.98;
-    letter-spacing: -0.06em;
-    text-wrap: balance;
+    max-width: none;
+    margin-top: var(--space-3);
+    font-size: clamp(2rem, 3.3vw, 3.35rem);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
   }
 
   .about-dossier__bio,
@@ -247,6 +247,7 @@ const { author, role, noteLead, note, fields, status, socials } = Astro.props;
   .about-dossier__status {
     display: flex;
     min-width: 0;
+    align-self: stretch;
     justify-content: center;
     flex-direction: column;
     padding: clamp(1.25rem, 3vw, 2rem);

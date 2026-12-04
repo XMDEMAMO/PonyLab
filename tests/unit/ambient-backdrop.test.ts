@@ -26,7 +26,7 @@ describe('ambient backdrop contract', () => {
     expect(component).toContain("registerClientLifecycle('ambient-backdrop'");
     expect(component).toContain('data-ambient-canvas');
     expect(engine).toContain("attributeFilter: ['data-theme', 'data-home-scroll-mode', 'data-home-motion-state']");
-    expect(engine).toContain('Math.min(window.devicePixelRatio || 1, coarsePointer.matches ? 1 : 1.25)');
+    expect(engine).toContain('Math.min(window.devicePixelRatio || 1, coarsePointer.matches ? 1.5 : 2)');
     expect(engine).toContain("document.addEventListener('visibilitychange'");
     expect(engine).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')");
   });
@@ -51,9 +51,10 @@ describe('ambient backdrop contract', () => {
       readProjectFile('src/scripts/ambient/scene-blog.ts'),
     ]);
 
-    expect(engine).toContain("line: '#a36f00'");
-    expect(engine).toContain('lineStrength: 2.25');
-    expect(engine).toContain('gridStrength: 1.75');
+    expect(engine).toContain("line: '#4e798c'");
+    expect(engine).toContain("lineSecondary: '#bc7696'");
+    expect(engine).toContain('lineStrength: 1.08');
+    expect(engine).toContain('smoothPointer');
     expect(blogScene).not.toContain('fillText');
     expect(blogScene).not.toContain('activeLabel');
   });

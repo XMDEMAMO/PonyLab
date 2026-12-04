@@ -31,7 +31,7 @@
     const controller = new AbortController();
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const shortViewport = window.matchMedia(
-      '(max-height: 38rem) and (orientation: landscape)',
+      '(max-height: 38rem) and (orientation: landscape), (max-width: 47.99rem) and (max-height: 44rem)',
     );
     const navigatorWithMemory = navigator as Navigator & { deviceMemory?: number };
     const pullThreshold = 260;
@@ -358,7 +358,8 @@
   }
 
   @media (prefers-reduced-motion: reduce),
-    (max-height: 38rem) and (orientation: landscape) {
+    (max-height: 38rem) and (orientation: landscape),
+    (max-width: 47.99rem) and (max-height: 44rem) {
     .home-scroll-scene[data-home-scroll-mode='enhanced'] {
       height: auto;
     }

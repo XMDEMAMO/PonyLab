@@ -196,6 +196,9 @@ const {
 <style>
   .profile-card {
     --profile-dock-travel: clamp(8rem, 22vw, 18rem);
+    --profile-entry-offset: 42vh;
+    --profile-pull-offset: 31vh;
+    --profile-rebound-offset: 36vh;
     display: grid;
     width: min(46rem, 92vw);
     max-width: 100%;
@@ -461,7 +464,7 @@ const {
 
   :global([data-home-scroll-mode='enhanced']) .profile-card__avatar-shell {
     opacity: 0;
-    transform: translate3d(var(--profile-dock-travel), 42vh, 0) scale(0.74);
+    transform: translate3d(var(--profile-dock-travel), var(--profile-entry-offset), 0) scale(0.74);
   }
 
   :global([data-home-scroll-mode='enhanced']) .profile-card__connector {
@@ -503,7 +506,7 @@ const {
 
   :global([data-home-motion-state='pulling']) .profile-card__avatar-shell {
     opacity: 0.62;
-    transform: translate3d(var(--profile-dock-travel), 31vh, 0) scale(0.8);
+    transform: translate3d(var(--profile-dock-travel), var(--profile-pull-offset), 0) scale(0.8);
     transition:
       opacity 140ms ease-out,
       transform 180ms ease-out;
@@ -602,7 +605,7 @@ const {
   @keyframes profile-avatar-dock {
     0% {
       opacity: 0;
-      transform: translate3d(var(--profile-dock-travel), 42vh, 0) scale(0.74);
+      transform: translate3d(var(--profile-dock-travel), var(--profile-entry-offset), 0) scale(0.74);
     }
     55% {
       opacity: 1;
@@ -621,15 +624,15 @@ const {
   @keyframes profile-avatar-rebound {
     0% {
       opacity: 0.62;
-      transform: translate3d(var(--profile-dock-travel), 31vh, 0) scale(0.8);
+      transform: translate3d(var(--profile-dock-travel), var(--profile-pull-offset), 0) scale(0.8);
     }
     38% {
       opacity: 0.38;
-      transform: translate3d(var(--profile-dock-travel), 36vh, 0) scale(0.77);
+      transform: translate3d(var(--profile-dock-travel), var(--profile-rebound-offset), 0) scale(0.77);
     }
     100% {
       opacity: 0;
-      transform: translate3d(var(--profile-dock-travel), 42vh, 0) scale(0.74);
+      transform: translate3d(var(--profile-dock-travel), var(--profile-entry-offset), 0) scale(0.74);
     }
   }
 
@@ -644,7 +647,7 @@ const {
     }
     100% {
       opacity: 0;
-      transform: translate3d(var(--profile-dock-travel), 42vh, 0) scale(0.74);
+      transform: translate3d(var(--profile-dock-travel), var(--profile-entry-offset), 0) scale(0.74);
     }
   }
 
@@ -693,6 +696,9 @@ const {
   @media (max-width: 47.99rem) {
     .profile-card {
       --profile-dock-travel: 0;
+      --profile-entry-offset: 34vh;
+      --profile-pull-offset: 25vh;
+      --profile-rebound-offset: 29vh;
       width: min(22rem, 88vw);
       grid-template-columns: 1fr;
       justify-items: center;
@@ -700,7 +706,7 @@ const {
 
     .profile-card__avatar-shell {
       width: 6.5rem;
-      margin-bottom: -1.2rem;
+      margin-bottom: var(--space-3);
     }
 
     .profile-card__connector {
@@ -725,14 +731,6 @@ const {
     .profile-card__footer {
       align-items: flex-start;
       flex-direction: column;
-    }
-
-    :global([data-home-scroll-mode='enhanced']) .profile-card__avatar-shell {
-      transform: translate3d(0, 34vh, 0) scale(0.74);
-    }
-
-    :global([data-home-motion-state='pulling']) .profile-card__avatar-shell {
-      transform: translate3d(0, 25vh, 0) scale(0.8);
     }
 
     :global([data-home-motion-state='content']) .profile-card__avatar-shell {

@@ -20,6 +20,12 @@ const counts = types.map((type) => ({
   label: hobbyTypeMeta[type].label,
   count: hobbies.filter((hobby) => hobby.type === type).length,
 }));
+const categoryIndexCounter = new Map<HobbyType, number>();
+const hobbyEntries = hobbies.map((hobby) => {
+  const categoryIndex = categoryIndexCounter.get(hobby.type) ?? 0;
+  categoryIndexCounter.set(hobby.type, categoryIndex + 1);
+  return { hobby, categoryIndex };
+});
 const firstHobbySlug = hobbies[0]?.slug;
 const firstType = hobbies[0]?.type;
 const hobbyBackdropBySlug = new Map(
@@ -85,8 +91,8 @@ function parseDescription(description: string): DescriptionPart[] {
         role="tablist"
         aria-label="兴趣条目"
       >
-        {hobbies.map((hobby, index) => (
-          <HobbyCard hobby={hobby} index={index} selected={hobby.slug === firstHobbySlug} />
+        {hobbyEntries.map(({ hobby, categoryIndex }) => (
+          <HobbyCard hobby={hobby} index={categoryIndex} selected={hobby.slug === firstHobbySlug} />
         ))}
       </div>
 
@@ -121,7 +127,7 @@ function parseDescription(description: string): DescriptionPart[] {
               )}
 
               <div class="hobby-detail__media" data-hobby-media>
-                {backdropSrc && (
+                {backdropSrc && hobby.type === 'anime' && (
                   <div
                     class="hobby-detail__media-backdrop"
                     aria-hidden="true"
@@ -289,9 +295,9 @@ function parseDescription(description: string): DescriptionPart[] {
   }
 
   .hobby-showcase__header h2 {
-    font-size: clamp(2.8rem, 7vw, 5.4rem);
-    line-height: 1;
-    letter-spacing: -0.055em;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
   }
 
   .hobby-showcase__header > span {

@@ -59,7 +59,7 @@ const { post, headings, readingTime, adjacent } = Astro.props;
     grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem);
     gap: clamp(2rem, 5vw, 4.5rem);
     margin-inline: auto;
-    align-items: start;
+    align-items: stretch;
   }
 
   .article-shell__main {
@@ -72,6 +72,7 @@ const { post, headings, readingTime, adjacent } = Astro.props;
 
   .article-shell__toc-desktop {
     min-width: 0;
+    align-self: stretch;
   }
 
   @media (max-width: 63.99rem) {

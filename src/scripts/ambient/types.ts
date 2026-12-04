@@ -1,11 +1,15 @@
 export type AmbientMode = 'home-stage-3' | 'blog' | 'projects' | 'about';
 
+export type AmbientTone = 'primary' | 'secondary' | 'warm';
+
 export interface AmbientParticle {
   x: number;
   y: number;
   size: number;
   speed: number;
   phase: number;
+  depth: 0 | 1 | 2;
+  tone: AmbientTone;
 }
 
 export interface AmbientPalette {
@@ -26,8 +30,11 @@ export interface AmbientState {
   delta: number;
   energy: number;
   scroll: number;
+  smoothScroll: number;
   pointer: { x: number; y: number; active: boolean };
+  smoothPointer: { x: number; y: number; active: number };
   focus: { x: number; y: number; active: boolean };
+  smoothFocus: { x: number; y: number; active: number };
   particles: AmbientParticle[];
   nodes: AmbientParticle[];
   palette: AmbientPalette;

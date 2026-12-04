@@ -17,15 +17,23 @@
       if (pre.dataset.copyEnhanced === 'true' || !pre.querySelector('code')) return;
 
       const shell = document.createElement('div');
+      const bar = document.createElement('div');
+      const lang = document.createElement('span');
       const button = document.createElement('button');
+      const rawLang = pre.dataset.language ?? pre.querySelector('code')?.className.match(/language-([\w-]+)/)?.[1] ?? '';
+
       shell.className = 'code-block-shell';
+      bar.className = 'code-block-bar';
+      lang.className = 'code-block-lang';
+      lang.textContent = rawLang && rawLang !== 'plaintext' ? rawLang : 'code';
       button.className = 'code-copy-button';
       button.type = 'button';
       button.textContent = '复制';
       button.setAttribute('aria-label', '复制代码');
       pre.dataset.copyEnhanced = 'true';
       pre.before(shell);
-      shell.append(pre, button);
+      bar.append(lang, button);
+      shell.append(bar, pre);
 
       button.addEventListener('click', async () => {
         const code = pre.querySelector('code')?.textContent ?? '';
@@ -59,26 +67,55 @@
   .code-block-shell {
     position: relative;
     margin-block: 1.75rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-code-bg);
+  }
+
+  .code-block-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.45rem 0.85rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-code-bar);
+  }
+
+  .code-block-lang {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: lowercase;
   }
 
   .code-block-shell > pre {
     margin-block: 0;
-    padding-top: 3rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--color-code-bg) !important;
   }
 
   .code-copy-button {
-    position: absolute;
-    z-index: 2;
-    top: 0.62rem;
-    right: 0.62rem;
-    min-height: 2rem;
-    padding-inline: 0.72rem;
+    min-height: 1.85rem;
+    padding-inline: 0.68rem;
     color: var(--color-text-muted);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--color-bg-elevated) 88%, transparent);
+    background: var(--color-surface-strong);
     font-size: 0.72rem;
+    font-weight: 600;
     cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .code-copy-button:hover {
+    color: var(--color-text);
+    border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
   }
 
   .code-copy-button:focus-visible {
@@ -87,6 +124,7 @@
   }
 
   @media print {
+    .code-block-bar,
     .code-copy-button { display: none; }
   }
 </style>

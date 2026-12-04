@@ -68,6 +68,10 @@
 
   .back-to-top[hidden] { display: none; }
 
+  @media (min-width: 64rem) and (min-height: 30rem) and (hover: hover) and (pointer: fine) {
+    .back-to-top { display: none; }
+  }
+
   @media (max-width: 47.99rem) {
     .back-to-top {
       right: max(var(--floating-edge-gap), env(safe-area-inset-right));

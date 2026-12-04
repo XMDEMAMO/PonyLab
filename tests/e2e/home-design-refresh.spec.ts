@@ -79,3 +79,70 @@ test('keeps each outlined year digit separated on one line', async ({ page }) =>
   expect(Math.max(...boxes.map(({ top }) => top)) - Math.min(...boxes.map(({ top }) => top))).toBeLessThan(1);
   expect(boxes.every((box, index) => index === 0 || box.left > boxes[index - 1]!.left)).toBe(true);
 });
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 360, height: 640 },
+  { width: 375, height: 720 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+]) {
+  for (const theme of ['light', 'dark']) {
+    test(`${viewport.width}x${viewport.height} ${theme} keeps the profile avatar above readable content`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.addInitScript((mode) => localStorage.setItem('ponylab-theme-mode', mode), theme);
+      await page.goto('./');
+
+      const scene = page.locator('[data-home-scroll-scene]');
+      const enhanced = viewport.height > 704;
+      await expect(scene).toHaveAttribute('data-home-scroll-mode', enhanced ? 'enhanced' : 'natural');
+
+      const assertProfileLayout = async () => {
+        await expect(page.locator('[data-profile-card]')).toHaveAttribute('data-profile-typing-state', 'complete');
+        const layout = await page.locator('[data-profile-card]').evaluate((card) => {
+          const avatar = card.querySelector<HTMLElement>('[data-profile-avatar]')!;
+          const terminal = card.querySelector<HTMLElement>('[data-profile-terminal]')!;
+          const avatarBox = avatar.getBoundingClientRect();
+          const terminalBox = terminal.getBoundingClientRect();
+          const player = document.querySelector('[data-music-player]')!.getBoundingClientRect();
+          const content = [...card.querySelectorAll<HTMLElement>(
+            '.profile-card__name, .profile-card__bio, .profile-card__status, .profile-card__action',
+          )].map((element) => element.getBoundingClientRect());
+
+          return {
+            avatarBottom: avatarBox.bottom,
+            avatarWidth: avatarBox.width,
+            avatarLayoutWidth: avatar.offsetWidth,
+            terminalTop: terminalBox.top,
+            terminalBottom: terminalBox.bottom,
+            playerTop: player.top,
+            insideTerminal: content.every((box) =>
+              box.left >= terminalBox.left && box.right <= terminalBox.right + 1 &&
+              box.top >= terminalBox.top && box.bottom <= terminalBox.bottom,
+            ),
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          };
+        });
+
+        expect(layout.avatarBottom).toBeLessThan(layout.terminalTop);
+        expect(layout.avatarWidth).toBeCloseTo(layout.avatarLayoutWidth, 1);
+        expect(layout.insideTerminal).toBe(true);
+        expect(layout.overflow).toBeLessThanOrEqual(1);
+        if (enhanced) expect(layout.terminalBottom).toBeLessThan(layout.playerTop);
+      };
+
+      if (enhanced) {
+        await scrollHomeSceneTo(page, 0.48);
+        await expect(scene).toHaveAttribute('data-home-motion-state', 'profile');
+        await assertProfileLayout();
+        await scrollHomeSceneTo(page, 0.86);
+        await expect(scene).toHaveAttribute('data-home-motion-state', 'content');
+        await scrollHomeSceneTo(page, 0.48);
+        await expect(scene).toHaveAttribute('data-home-motion-state', 'profile');
+      } else {
+        await page.locator('[data-profile-card]').scrollIntoViewIfNeeded();
+      }
+      await assertProfileLayout();
+    });
+  }
+}

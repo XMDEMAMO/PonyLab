@@ -71,17 +71,30 @@ const searchIndex = createBlogSearchIndex(posts);
   .blog-page__secondary {
     display: flex;
     justify-content: flex-end;
-    margin-top: calc(-1 * var(--space-4));
-    margin-bottom: var(--space-6);
+    margin-top: calc(-1 * var(--space-8));
+    margin-bottom: var(--space-3);
   }
 
   .blog-page__secondary a {
     display: inline-flex;
-    min-height: 2.75rem;
+    min-height: 2.35rem;
     align-items: center;
     gap: var(--space-2);
     color: var(--color-ink);
+    font-size: 0.88rem;
     font-weight: 700;
     text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .blog-page__secondary a:hover {
+    color: var(--color-pink);
+  }
+
+  @media (max-width: 39.99rem) {
+    .blog-page__secondary {
+      justify-content: flex-start;
+      margin-top: 0;
+    }
   }
 </style>
